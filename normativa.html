@@ -103,19 +103,21 @@
     }
     .discord-fab:hover { transform: translateY(-3px) scale(1.06); }
     .discord-fab svg { width: 100%; height: 100%; display: block; }
-    .creator-badge {
-      display: inline-flex; align-items: center; gap: 9px;
-      padding: 4px 11px 4px 4px; border-radius: 16px;
-      background: rgba(14, 9, 27, 0.88); border: 1px solid rgba(168, 85, 247, 0.35);
-      backdrop-filter: blur(8px);
+
+    .site-footer {
+      position: fixed; left: 0; right: 0; bottom: 14px; z-index: 20;
+      display: flex; justify-content: center; pointer-events: none; padding: 0 16px;
     }
-    .creator-thumb {
-      width: 44px; height: 44px; border-radius: 13px; object-fit: cover; display: block;
-      border: 1px solid rgba(216, 180, 254, 0.45); background: #1a1030;
+    .footer-copy {
+      pointer-events: auto; padding: 7px 16px; border-radius: 999px;
+      background: rgba(14, 9, 27, 0.85); border: 1px solid rgba(168, 85, 247, 0.32);
+      backdrop-filter: blur(8px); color: var(--muted); font-size: 12px; font-weight: 700;
+      letter-spacing: 0.04em; text-align: center; white-space: nowrap;
     }
-    .creator-label {
-      font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
-      color: var(--text); white-space: nowrap;
+    .footer-copy strong { color: var(--text); }
+    @media (max-width: 640px) {
+      .site-footer { position: static; margin-top: 28px; }
+      .footer-copy { white-space: normal; }
     }
   </style>
 </head>
@@ -504,4 +506,246 @@ GANGAS: Robos menores, estafas, drogas callejeras, atracos, tiendas y licorería
 - Solo 1 jefe por organización. No puede ser derrocado. Puede ceder mando solo 2 veces máximo (tras ceder no puede volver a ser jefe). Debe informarse al staff.
 
 5. ROL AGRESIVO
-- Secuestros, tiroteos, amenazas, asesinatos. No ir al hospital y
+- Secuestros, tiroteos, amenazas, asesinatos. No ir al hospital y volver, no ir al gobierno en rol, prohibido DM, esperar 10 minutos entre roles agresivos, prohibido en médico chino y durante eventos.
+
+6. TIROTEOS
+- Si reapareces NO vuelves. Si te alejas 2 cuadras quedas fuera. EMS solo entra cuando acaban los disparos. Reanimado → reincorporado.
+
+7. POLICÍA Y /GCHAT
+- Mínimo 2 policías activos. Uso exclusivo para negociaciones. OOC en /gchat = sanción.
+
+8. ZONAS SEGURAS
+- Prohibido robar, secuestrar, pelear, evadir rol o robar vehículos. Hospital y Gobierno son Zona Segura Oficial.
+
+9. ZONA ROJA
+- Solo criminales. Policía prohibida. No escape ni respawn. RK: si mueres, 30 minutos sin volver.
+
+10. ROBOS
+- Tiendas: 1-4 delincuentes | 2-5 policías | 1-2 rehenes
+- Bancos: 4-8 delincuentes | 5-9 policías | 2-4 rehenes
+- Joyerías: 4-15 delincuentes | 5-16 policías | 6 rehenes
+- Petrolera: 6-15 delincuentes | 7-16 policías | 4 rehenes
+- Yate: 6-15 delincuentes | 7-16 policías | 4 rehenes
+- Espacio de 20 min entre robos. Organizaciones NO pueden unirse sin permiso administrativo.
+
+11. VEHÍCULOS Y ARMAMENTO
+- Modificación mecánica prohibida; solo estética. Gangas: pistolas. Carteles/Mafias: armas largas con rol válido.
+
+12. SECUESTROS
+- Máximo 15 minutos. Protección, comida y agua obligatoria. Tortura solo con consentimiento. Prohibido secuestrar policías rasos. Secuestro a policía activa alerta roja.
+
+13. SANCIONES
+- 1ra: Multa IC | 2da: Prisión 15 min | 3ra: CK Parcial.
+
+14. PROHIBICIONES CLAVE
+- Forzar rol, atracar en movimiento, secuestros pactados, info de zona segura, robar EMS/mineros/taxistas, cacheos sin rol previo.
+
+15. ESTADO DE ABATIMIENTO
+- Abatido → se puede curar. Rematado → PK automático. No recuerda nada.
+
+16. DRIVE-BY
+- Guerra Activa (Gang War), conocer barrio rival IC, /entorno previo. El atacante no puede quedarse en la zona. Abatido no es CK.
+
+17. GANGWAR
+- Rol previo, ticket al staff, lejos de zonas seguras, /entorno previo. Policía interviene a los 15 min y avisa cada 5 min por radio. Prohibido por roces pequeños.
+
+18. AJUSTE DE CUENTAS
+- Conflicto grande y repetido, secuestro previo, amenazas verbales, tortura solo con consentimiento. No dejar inconsciente (abuso = DM).
+
+19. TIROTEOS DENTRO DE INTERIORES (PICK)
+- Máximo 30 min sin avance; ambos bandos salen en máx. 3 min sin abrir fuego, supervisado por staff.
+
+20. ESTADOS DE ABATIMIENTO Y REMATE
+- Abatido: curado por EMS/médico ilegal, recuerda todo. Rematado: tecla E → PK automático. Mentir sobre estado = evasión de PK. Un amigo no puede rematarte para llevarte al médico.
+
+21. ZONA ROJA (AMPLIADA)
+- Solo criminales, policía prohibida, no drones/cámaras/vigilancia, no refugio ni respawn. RK: 30 min fuera.
+
+22. CAMPEO
+- Prohibido en zonas seguras, salidas de interiores, Hospital y Gobierno.
+
+23. HORARIO DE ATRACOS
+- 6:00 PM a 6:00 AM.
+
+24. CIVILES Y DELITOS
+- Solo tiendas pequeñas, licorerías, casas y drogas. No bancos, joyerías, petroleras, yates ni atracar personas. /entorno obligatorio.
+
+25. IDENTIFICACIÓN
+- No cambiar apariencia en rol agresivo. No reconocer por ropa sin investigación. Tatuajes/cicatrices solo tras rol previo.
+
+26. RECONOCIMIENTO POR VEHÍCULO
+- Solo por placa completa y visible. Prohibido por color, modelo, modificaciones, sonidos o estilo.
+
+27. DISPAROS DESDE VEHÍCULOS
+- Conductor solo detenido; 1 pasajero para pinchar ruedas; policía pincha tras 3 avisos.
+
+28. ARMAMENTO POR ORGANIZACIÓN
+- Gangas → Pistolas. Policía → Armas largas solo en alerta roja. Carteles / Mafias → Armas largas con rol válido.
+
+29. INVESTIGACIÓN Y CELULARES
+- Prohibido revisar celulares sin motivo o Dark Chat.
+
+30. CACHEOS
+- Solo organizaciones. Prohibido sin rol o a policías fuera de robos. Robables: armas, drogas, vendas. No robables: ítems VIP, comida, armas médicas.
+
+31. NORMAS PARA TRABAJADORES
+- Prohibido secuestrar EMS, robar mineros, atracar taxistas en servicio o usar ropa de trabajo para delitos.
+
+32. VEHÍCULOS DE ORGANIZACIÓN
+- Prohibido mejorar velocidad, frenado o maniobrabilidad (solo estética). Prohibido usar vehículos VIP en delitos.
+
+33. SISTEMA DE PENALIZACIÓN
+- 1ra: Multa IC | 2da: Cárcel 15 min | 3ra: CK Parcial.</div>
+      </section>
+
+      <section id="s-zonas" class="rule-section">
+        <h2>NORMATIVA OFICIAL – PELEA POR ZONAS ENTRE CARTELES</h2>
+        <div class="raw-rules">1. SOBRE LAS ZONAS Y SU PROPIETARIO
+- Cada zona disputada otorga un ítem exclusivo crafteable por el cartel dueño.
+- Tras conquistarse, entra en 2 días de paz obligatoria (sin conquistas ni robos, secuestros, ataques, tiroteos o acciones criminales). Al tercer día puede disputarse de nuevo.
+2. MECÁNICA DE CONQUISTA DE ZONA
+- Llegar físicamente, usar el NPC de Reclamo de Zona; aviso automático al cartel dueño, que tiene 3 minutos exactos para defender. El ganador del enfrentamiento es el nuevo dueño.
+3. CONTRATACIÓN DE GANGAS
+- 1 sola ganga contratada por zona para protección y crafteo exclusivo asignado.
+4. DINÁMICA DE ROBO DIARIO
+- Robo de ítem diario mediante enfrentamiento; ambas gangas se retiran tras el combate. No significa conquista.
+5. PREPARACIÓN ANTES DE LA CONQUISTA
+- Exploración/enfrentamiento previo con ganga defensora y retiro obligatorio antes del NPC de Conquista.
+6. PROHIBICIONES IMPORTANTES
+- Prohibido campear el día del robo/conquista, glitchear, abusar de bugs, antirrol o huecos en reglas.
+7. FAIR PLAY Y ENTORNO
+- Respeto, realismo, entorno y cero toxicidad.
+8. SANCIONES
+- Advertencias, sanciones administrativas o expulsión permanente.</div>
+      </section>
+
+      <section id="s-ems" class="rule-section">
+        <h2>NORMATIVA EMS CORRUPTO – The City Creatives</h2>
+        <div class="raw-rules">INTRODUCCIÓN: Excepción controlada con autorización expresa y por escrito de la administración.
+JERARQUÍA: Ministra, Supervisor, Especialista, Doctor General, Enfermero, Paramédico, Interno, Estudiante. No otorga autoridad adicional.
+PERMISOS: Autorización escrita del Staff + reporte semanal en Discord.
+PERMITIDO: Venta clandestina de medicamentos ilegales, plantar pruebas, certificados falsos, cobrar por fuera, simular traslados, desaparecer cadáveres, avisar a delincuentes, ignorar evidencia.
+PROHIBIDO: Actuar sin rol previo, ser autor principal en tiroteos/robos, iniciar delitos por cuenta propia, revelar corrupción públicamente, portar armas sin permiso, reanimar sin /me y /do, farmear dinero.
+DOBLE VIDA: Fachada profesional y lenguaje codificado. Descubrimiento IC = juicio, sanción o despido.
+CONSECUENCIAS: Advertencias IC/OOC, despido IC, CK, pérdida del permiso o ban permanente.</div>
+      </section>
+
+      <section id="s-policia" class="rule-section">
+        <h2>NORMATIVA POLICIAL – The City Creatives</h2>
+        <div class="raw-rules">POLICÍA CREATIVA: Cero tolerancia a la corrupción.
+REQUISITOS: Nunca haber sido corrupto, 7 días sin org criminal, sin antecedentes graves, licencias, exámenes, ingreso como CADETE. Salida = PKT POLICIAL obligatorio.
+ZONAS SEGURAS / CAMPEO / INFO: Prohibido evadir rol, extraer info, campear o marcar por apariencia.
+DISCORD OBLIGATORIO: Apodo RANGO | APELLIDO, #ponchar, reloj y canales correctos.
+H-50: Rango más alto activo; último en entrar en tiroteos; todos piden 10-12.
+VESTUARIO / VEHÍCULOS / ÁGUILA: Sin modificar uniforme ni táctico; patrullas solo en servicio; helicóptero Águila solo con permiso de alto rango y +10 oficiales (sin Clave Robert desde el aire).
+ARMAMENTO: Taser (solo civiles desarmados), X19, KVR, PM4, C36, Gas, Humo, Bastón.
+USO DE FUERZA Y DERECHOS: 3 advertencias; nunca dispara primero salvo excepción. Derechos: silencio, abogado, comida, agua, médicos, llamada y confirmación.
+ZONA ROJA: Prohibida para policía; RK 30 min.
+TABLETA / PROCESOS: Sacar armas de evidencia = expulsión automática. Mugshot, incidente, multa y cargos (+15 min sin proceso = liberación).
+ROBOS / REINICIOS: 1 NPC = 2 peticiones; 1 civil = 1 petición. Sin robos 30 min antes/después de reinicio.
+PENALIZACIÓN: 1ra Multa | 2da 15 meses | 3ra Cadena perpetua (PRK / CK).</div>
+      </section>
+
+      <section id="s-sanciones" class="rule-section">
+        <h2>NORMATIVA DE SANCIONES – The City Creatives RP</h2>
+        <div class="raw-rules">1. CRITERIO: Evaluación conjunta e imparcial por comportamiento, gravedad, contexto, intención y afectación. Apelación por ticket con pruebas válidas.
+2. DURACIÓN: PowerGaming (PG), MetaGaming (MG), No Rolear Entorno (NRE), Deathmatch (DM), Antirol, Evasión de rol, Abuso de bugs, Toxicidad grave, Multicuentas, Uso de programas externos y apelaciones bajo revisión del Staff.</div>
+      </section>
+      <div id="empty-rules" class="empty-msg hidden">No se encontraron normativas con ese filtro.</div>
+    </main>
+  </div>
+
+  <div class="left-dock">
+    <a
+      class="discord-fab"
+      href="https://discord.gg/VgyXUKD65E"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Unirse al Discord de TheCityCreatives"
+      title="Discord Oficial"
+    >
+      <svg viewBox="0 0 128 128" aria-hidden="true">
+        <defs>
+          <linearGradient id="dc3dGrad" x1="16%" y1="10%" x2="86%" y2="92%">
+            <stop offset="0%" stop-color="#6c7bff" />
+            <stop offset="55%" stop-color="#4e5cf2" />
+            <stop offset="100%" stop-color="#3641c9" />
+          </linearGradient>
+        </defs>
+        <rect x="10" y="10" width="108" height="108" rx="28" fill="url(#dc3dGrad)" />
+        <path
+          fill="#ffffff"
+          d="M84.4 42.3c-4.2-1.9-8.7-3.3-13.4-4.1-.6 1.1-1.3 2.6-1.8 3.8-5.1-.8-10.1-.8-15.1 0-.5-1.2-1.2-2.7-1.8-3.8-4.7.8-9.2 2.2-13.4 4.1-8.5 12.7-10.8 25.1-9.6 37.3 5.6 4.1 11 6.6 16.3 8.3 1.3-1.8 2.5-3.7 3.5-5.7-1.9-.7-3.8-1.6-5.5-2.7.5-.3.9-.7 1.4-1 10.6 4.9 22.1 4.9 32.6 0 .5.4.9.7 1.4 1-1.8 1.1-3.6 2-5.5 2.7 1 2 2.2 3.9 3.5 5.7 5.3-1.6 10.7-4.2 16.3-8.3 1.4-14.2-2.4-26.5-9.6-37.3zM53.4 73.1c-3.2 0-5.8-2.9-5.8-6.5s2.6-6.5 5.8-6.5 5.9 2.9 5.8 6.5c0 3.6-2.6 6.5-5.8 6.5zm21.2 0c-3.2 0-5.8-2.9-5.8-6.5s2.6-6.5 5.8-6.5 5.9 2.9 5.8 6.5c0 3.6-2.6 6.5-5.8 6.5z"
+        />
+      </svg>
+    </a>
+  </div>
+
+  <footer class="site-footer" aria-label="Derechos de autor">
+    <div class="footer-copy">
+      © 2026 <strong>TheCityCreatives</strong> · Todos los derechos reservados
+    </div>
+  </footer>
+
+  <script>
+    const logoEl = document.getElementById('logo-img');
+    logoEl.onerror = () => { logoEl.style.display = 'none'; };
+
+    const searchInput = document.getElementById('search');
+    const pills = Array.from(document.querySelectorAll('#nav-pills .pill'));
+    const sections = Array.from(document.querySelectorAll('.rule-section'));
+    const emptyMsg = document.getElementById('empty-rules');
+    let activeTarget = 'all';
+
+    function applyFilter() {
+      const q = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      for (const sec of sections) {
+        const matchesTab = activeTarget === 'all' || sec.id === activeTarget;
+        const matchesQuery = q === '' || sec.textContent.toLowerCase().includes(q);
+        const show = matchesTab && matchesQuery;
+        sec.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      }
+
+      emptyMsg.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    for (const pill of pills) {
+      pill.addEventListener('click', () => {
+        activeTarget = pill.dataset.target || 'all';
+        for (const p of pills) p.classList.toggle('active', p === pill);
+        applyFilter();
+        document.getElementById('rules-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    searchInput.addEventListener('input', applyFilter);
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function createFlakes() {
+      flakes = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.5, speedY: 0.6 + Math.random() * 1.3,
+        drift: (Math.random() - 0.5) * 0.6, alpha: 0.3 + Math.random() * 0.5
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
+        f.y += f.speedY; f.x += f.drift;
+        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    resizeSnow(); createFlakes(); drawSnow();
+    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
+  </script>
+</body>
+</html>
