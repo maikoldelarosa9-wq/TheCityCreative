@@ -3,65 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Postular | TCC</title>
+  <title>TCC | Postular</title>
+  <link rel="icon" href="/logo-circle.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh; font-family: system-ui, -apple-system, sans-serif;
-      background: #0b0714; color: #f5f3ff; padding: 28px 16px 60px;
+      min-height: 100vh; font-family: system-ui, -apple-system, sans-serif; color: #f5f3ff;
+      background: linear-gradient(180deg, #090611, #120b22 60%, #090611);
+      display: flex; justify-content: center; padding: 28px 16px; overflow-x: hidden; position: relative;
     }
-    .wrap {
-      max-width: 700px; margin: 0 auto; padding: 26px; border-radius: 16px;
-      background: #150e26; border: 1px solid rgba(168, 85, 247, 0.35);
+    #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .box {
+      position: relative; z-index: 1; width: 100%; max-width: 680px; padding: 28px; border-radius: 18px;
+      background: rgba(20, 13, 38, 0.92); border: 1px solid rgba(168, 85, 247, 0.35);
     }
-    h1 { margin-bottom: 6px; }
-    .sub { color: #b7a8d8; margin-bottom: 18px; font-size: 14px; }
-    label { display: block; margin: 12px 0 6px; font-size: 13px; color: #d8b4fe; }
+    label { display: block; font-size: 13px; color: #d8b4fe; margin: 12px 0 6px; }
     input, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid rgba(168, 85, 247, 0.35); background: #0c0718; color: #f5f3ff;
+      border: 1px solid rgba(168, 85, 247, 0.35); background: #0d081a; color: #f5f3ff;
     }
-    .row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    .row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
     button, a.btn {
-      padding: 10px 16px; border-radius: 10px; border: 0; font-weight: 700;
-      text-decoration: none; cursor: pointer; font-size: 14px;
+      padding: 10px 16px; border-radius: 10px; border: 0; cursor: pointer;
+      text-decoration: none; font-weight: 700; font-size: 14px;
     }
-    .primary { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #fff; }
-    .ghost { background: #23173d; color: #f5f3ff; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .primary { background: linear-gradient(135deg, #9333ea, #c084fc); color: #fff; }
+    .ghost { background: #1e1338; color: #f5f3ff; border: 1px solid rgba(168, 85, 247, 0.35); }
     #msg { margin-top: 14px; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Postulación al Staff</h1>
-    <p id="sub" class="sub">Verificando convocatoria...</p>
-
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="box">
+    <h1>TCC <span style="color:#c084fc">|</span> Postulación al Staff</h1>
+    <p id="estado" style="color:#b7a8d8;">Verificando convocatoria...</p>
     <form id="form">
-      <label>1. Correo electrónico *</label>
-      <input name="q1" type="email" required />
-      <label>2. Edad *</label>
-      <input name="q2" required />
-      <label>3. Usuario de Discord</label>
-      <input name="q3" />
-      <label>4. País / zona horaria</label>
-      <input name="q4" />
-      <label>5. Disponibilidad horaria</label>
-      <input name="q5" />
-      <label>6. Área de interés</label>
-      <input name="q6" />
-      <label>7. Experiencia previa</label>
-      <textarea name="q7" rows="2"></textarea>
-      <label>8. Manejo de conflictos / soporte</label>
-      <textarea name="q8" rows="2"></textarea>
-      <label>9. Conocimientos técnicos</label>
-      <textarea name="q9" rows="2"></textarea>
-      <label>10. ¿Por qué deberíamos aceptarte?</label>
-      <textarea name="q10" rows="2"></textarea>
-      <label>11. Enlaces o portafolio</label>
-      <input name="q11" />
-      <label>12. Comentarios extra</label>
-      <textarea name="q12" rows="2"></textarea>
-
+      <label>1. Correo electrónico *</label><input name="q1" type="email" required />
+      <label>2. Edad *</label><input name="q2" required />
+      <label>3. Usuario y tag de Discord</label><input name="q3" />
+      <label>4. País / zona horaria</label><input name="q4" />
+      <label>5. Horas disponibles al día</label><input name="q5" />
+      <label>6. Área a la que postulas</label><input name="q6" />
+      <label>7. Experiencia previa</label><textarea name="q7" rows="2"></textarea>
+      <label>8. Manejo de conflictos o tickets</label><textarea name="q8" rows="2"></textarea>
+      <label>9. Conocimientos técnicos</label><textarea name="q9" rows="2"></textarea>
+      <label>10. ¿Por qué deberíamos elegierte?</label><textarea name="q10" rows="2"></textarea>
+      <label>11. Referencias o enlaces</label><input name="q11" />
+      <label>12. Comentario adicional</label><textarea name="q12" rows="2"></textarea>
       <div class="row">
         <button id="submit-btn" class="primary" type="submit">Enviar postulación</button>
         <a class="btn ghost" href="/thecity">Volver</a>
@@ -69,42 +57,57 @@
     </form>
     <div id="msg"></div>
   </div>
-
   <script>
     const form = document.getElementById('form');
-    const sub = document.getElementById('sub');
-    const btn = document.getElementById('submit-btn');
+    const estado = document.getElementById('estado');
+    const submitBtn = document.getElementById('submit-btn');
     const msg = document.getElementById('msg');
 
     fetch('/api/config', { cache: 'no-store' })
       .then(r => r.json())
       .then(cfg => {
         if (!cfg.staffOpen) {
-          sub.textContent = 'Las postulaciones están cerradas.';
-          btn.disabled = true;
+          estado.textContent = 'Las postulaciones están cerradas.';
+          submitBtn.disabled = true;
         } else {
-          sub.textContent = 'Convocatoria abierta. Completa q1 y q2 como mínimo.';
+          estado.textContent = 'Convocatoria abierta.';
         }
       });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const body = Object.fromEntries(new FormData(form).entries());
-      const r = await fetch('/api/postulaciones', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
+      const res = await fetch('/api/postulaciones', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
       });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) {
-        msg.style.color = '#f87171';
-        msg.textContent = data.error || 'No se pudo enviar.';
-        return;
-      }
-      msg.style.color = '#34d399';
-      msg.textContent = `Enviada: ${data.id}`;
-      form.reset();
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) { msg.style.color = '#f87171'; msg.textContent = out.error || 'No se pudo enviar.'; return; }
+      msg.style.color = '#34d399'; msg.textContent = `Enviada: ${out.id}`; form.reset();
     });
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function createFlakes() {
+      flakes = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.4, speedY: 0.6 + Math.random() * 1.3,
+        drift: (Math.random() - 0.5) * 0.6, alpha: 0.3 + Math.random() * 0.5
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
+        f.y += f.speedY; f.x += f.drift;
+        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    resizeSnow(); createFlakes(); drawSnow();
+    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
   </script>
 </body>
 </html>
