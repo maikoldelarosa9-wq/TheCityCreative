@@ -73,7 +73,7 @@ function sendPage(res, name) {
   res.status(404).send('Falta ' + name);
 }
 
-app.get('/health', (req, res) => res.json({ ok: true, service: 'thecity' }));
+app.get('/health', (req, res) => res.json({ ok: true }));
 app.get('/', (req, res) => res.redirect(BASE_PATH));
 app.get(BASE_PATH, (req, res) => sendPage(res, 'index.html'));
 app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
@@ -161,4 +161,4 @@ app.delete('/api/postulaciones/:id', authAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
-app.listen(PORT, () => console.log('thecity corriendo en puerto ' + PORT));
+app.listen(PORT, () => console.log('TCC en puerto ' + PORT));
