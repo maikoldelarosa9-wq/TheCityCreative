@@ -38,261 +38,133 @@ function authAdmin(req, res, next) {
   next();
 }
 
-function pageShell(title, subtitle, bodyHtml) {
-  return `<!doctype html>
-<html lang="es">
-<head>
+const SHARED_HEAD = `
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>
 <style>
-:root{color-scheme:dark;--gold:#ffd27b;--cyan:#28d8f7;--pink:#f72bb6;--ok:#22c55e;--bad:#ef4444;--pend:#eab308}
+:root{color-scheme:dark;--gold:#ffd27b;--bg:#09090c;--panel:#121217;--line:#2d2d37;--accent:#f5c2c7;--ok:#22c55e;--bad:#ef4444;--pend:#eab308}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#173e36 0,#0b1920 32%,#0b0918 70%);color:#f6f5fa;font:16px system-ui,sans-serif;min-height:100vh}
-main{max-width:840px;margin:auto;padding:28px 16px 70px}
-.card{border:1px solid #ffffff20;border-radius:20px;background:#101724e8;box-shadow:0 14px 35px #0004;padding:22px;margin-bottom:16px}
-.hero{border-color:#ffd27b55;text-align:center}
-.banner{width:100%;max-height:230px;object-fit:cover;border-radius:14px;margin-bottom:14px;border:1px solid #ffd27b44}
-.brand-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
-.logo{width:56px;height:56px;object-fit:cover;border-radius:50%;border:2px solid var(--gold)}
-h1{margin:0;color:var(--gold);font-size:clamp(24px,4vw,32px)}
-h2{margin:0 0 10px;font-size:16px}
-.muted{color:#b9bfd1;font-size:14px}
-.bar{height:10px;background:#0b101b;border-radius:999px;overflow:hidden;border:1px solid #ffffff1a;margin-top:6px}
-.fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .2s}
-input,textarea{width:100%;background:#0b101b;border:1px solid #ffffff2a;border-radius:10px;padding:12px;color:#fff;font:inherit;outline:none}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#251d0b 0,#0d0e13 42%,#070709 85%);color:#f4f4f6;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 80px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:12px;object-fit:cover;border:1px solid var(--gold)}
+.eyebrow{letter-spacing:.18em;font-size:11px;color:#9ea1ad;text-transform:uppercase}
+h1{margin:2px 0 6px;font-size:clamp(28px,4vw,40px);line-height:1.1;color:#fff}
+.lead{margin:0;color:#b4b7c4;max-width:68ch}
+.banner-box{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:18px 0 26px;background:#0e0f14}
+.banner{display:block;width:100%;max-height:210px;object-fit:cover}
+.section-title{letter-spacing:.18em;font-size:11px;color:#9699a6;text-transform:uppercase;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.slot{position:relative;background:var(--panel);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:245px}
+.slot::before,.slot::after{content:"";position:absolute;width:14px;height:14px;border-color:#d4d4dc;pointer-events:none}
+.slot::before{top:-1px;left:-1px;border-top:2px solid;border-left:2px solid}
+.slot::after{bottom:-1px;right:-1px;border-bottom:2px solid;border-right:2px solid}
+.slot-code{font-size:11px;letter-spacing:.18em;color:#8c909d;text-transform:uppercase;margin-bottom:8px}
+.slot h2{margin:0 0 10px;font-size:20px;color:#fff}
+.pill{display:inline-block;font-size:11px;letter-spacing:.12em;padding:3px 9px;border-radius:4px;background:#22232b;color:#cfd2dc;margin-bottom:12px}
+.pill.open{background:rgba(255,210,123,.16);color:var(--gold);border:1px solid rgba(255,210,123,.35)}
+.meta{font-size:11px;letter-spacing:.14em;color:#8c909d;text-transform:uppercase;margin:14px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#1b1c24;color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer;font-size:14px}
+.btn-accent{background:var(--accent);color:#141013;border-color:transparent}
+.btn-ghost{background:transparent}
+.btn-ok{background:rgba(34,197,94,.18);color:var(--ok);border-color:rgba(34,197,94,.4)}
+.btn-bad{background:rgba(239,68,68,.18);color:var(--bad);border-color:rgba(239,68,68,.4)}
+.hidden{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:14px}
+input,textarea{width:100%;background:#0a0b0f;border:1px solid var(--line);border-radius:8px;padding:11px;color:#fff;font:inherit}
 textarea{min-height:90px;resize:vertical}
 .radios{display:flex;gap:12px;flex-wrap:wrap}
-.radio-opt{display:inline-flex;align-items:center;gap:8px;background:#0b101b;border:1px solid #ffffff24;border-radius:10px;padding:10px 14px;cursor:pointer}
-.radio-opt input{width:auto;margin:0}
-button{border:0;border-radius:10px;background:linear-gradient(100deg,#24cde9,#b83edc);color:#fff;padding:11px 18px;font-weight:700;cursor:pointer;font-size:14px}
-.btn-sec{background:#ffffff16}
-.btn-ok{background:rgba(34,197,94,.2);color:var(--ok);border:1px solid rgba(34,197,94,.4)}
-.btn-bad{background:rgba(239,68,68,.2);color:var(--bad);border:1px solid rgba(239,68,68,.4)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
-.stat{background:#0b101b;border:1px solid #ffffff1a;border-radius:14px;padding:14px;text-align:center}
-.stat b{display:block;font-size:24px;color:var(--gold)}
-.item{background:#0b101b;border:1px solid #ffffff1c;border-radius:16px;padding:16px;margin-bottom:12px}
-.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
-.Pendiente{background:rgba(234,179,8,.18);color:var(--pend)}
-.Aceptada{background:rgba(34,197,94,.18);color:var(--ok)}
-.Rechazada{background:rgba(239,68,68,.18);color:var(--bad)}
-.ans{color:#d1d4e0;font-size:14px;line-height:1.55;white-space:pre-line}
-.hidden{display:none}
-footer{text-align:center;color:#9699ad;font-size:12px;margin-top:20px}
+.radio{display:inline-flex;align-items:center;gap:8px;background:#0a0b0f;border:1px solid var(--line);padding:9px 14px;border-radius:8px}
+.radio input{width:auto}
+.bar{height:8px;background:#0a0b0f;border-radius:999px;overflow:hidden;margin-top:8px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--accent));transition:.2s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#0a0b0f;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--gold)}
+.badge{padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.Pendiente{background:rgba(234,179,8,.2);color:var(--pend)}
+.Aceptada{background:rgba(34,197,94,.2);color:var(--ok)}
+.Rechazada{background:rgba(239,68,68,.2);color:var(--bad)}
+.ans{white-space:pre-line;color:#d0d3de;font-size:14px;margin-top:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 </style>
-</head>
-<body>
-<main>
-  <div class="card hero">
-    <img class="banner" src="${BANNER_SRC}" alt="The City Creatives Banner">
-    <div class="brand-row">
-      <img class="logo" src="${LOGO_SRC}" alt="Logo TCC">
-      <h1>${title}</h1>
-    </div>
-    <div class="muted">${subtitle}</div>
-  </div>
-  ${bodyHtml}
-  <footer>THE CITY CREATIVES · STAFF SYSTEM</footer>
-</main>
-</body>
-</html>`;
-}
-
-const INDEX_HTML = pageShell(
-  'THE CITY CREATIVES',
-  'Formulario de Postulación — Soporte MTA:SA (12 preguntas)',
-  `<div class="card">
-    <div class="head" style="margin:0"><span>Progreso</span><strong id="pct">0%</strong></div>
-    <div class="bar"><div class="fill" id="fill"></div></div>
-  </div>
-  <form id="form">
-    <div class="card question"><h2>1. Correo electrónico de contacto</h2><input name="q1" type="email" required></div>
-    <div class="card question"><h2>2. Edad</h2><input name="q2" required></div>
-    <div class="card question"><h2>3. ¿Cuántas horas al día puedes dedicar?</h2><input name="q3" required></div>
-    <div class="card question"><h2>4. ¿Por qué quieres ser Staff de Soporte?</h2><textarea name="q4" required></textarea></div>
-    <div class="card question"><h2>5. ¿Has sido Staff en otro MTA:SA?</h2><textarea name="q5" required></textarea></div>
-    <div class="card question"><h2>6. Describe tu experiencia previa</h2><textarea name="q6" required></textarea></div>
-    <div class="card question"><h2>7. ¿Cómo manejas varios tickets a la vez?</h2><textarea name="q7" required></textarea></div>
-    <div class="card question"><h2>8. ¿Qué haces si desconoces una regla?</h2><textarea name="q8"></textarea></div>
-    <div class="card question"><h2>9. ¿Por qué deberíamos seleccionarte?</h2><textarea name="q9" required></textarea></div>
-    <div class="card question"><h2>10. Tiempo jugando en el servidor</h2><input name="q10" required></div>
-    <div class="card question"><h2>11. Extra</h2><textarea name="q11"></textarea></div>
-    <div class="card question">
-      <h2>12. ¿Cumplirás normativas y actividad?</h2>
-      <div class="radios">
-        <label class="radio-opt"><input type="radio" name="q12" value="Sí" required> Sí</label>
-        <label class="radio-opt"><input type="radio" name="q12" value="No"> No</label>
-      </div>
-    </div>
-    <div class="actions">
-      <button type="submit">Enviar postulación</button>
-      <a href="/admin.html"><button type="button" class="btn-sec">Panel Admin</button></a>
-    </div>
-    <p id="status" style="font-weight:700"></p>
-  </form>
-  <script>
-    const f = document.getElementById('form');
-    const st = document.getElementById('status');
-    function update() {
-      const qs = [...f.querySelectorAll('.question')];
-      const done = qs.filter(s => [...s.querySelectorAll('input,textarea')].some(x => x.type === 'radio' ? x.checked : x.value.trim())).length;
-      const p = Math.round((done / qs.length) * 100);
-      document.getElementById('pct').textContent = p + '%';
-      document.getElementById('fill').style.width = p + '%';
-    }
-    f.addEventListener('input', update);
-    f.onsubmit = async e => {
-      e.preventDefault();
-      st.style.color = '#ffd27b';
-      st.textContent = 'Enviando...';
-      const res = await fetch('/api/postulaciones', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(f).entries()))
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) { st.style.color = 'var(--bad)'; st.textContent = data.error || 'Error'; return; }
-      st.style.color = 'var(--ok)';
-      st.textContent = 'Enviada. Código: ' + data.id;
-      f.reset();
-      update();
-    };
-  </script>`
-);
-
-const ADMIN_HTML = pageShell(
-  'PANEL ADMIN · TCC',
-  'Gestión de postulaciones para Soporte MTA:SA',
-  `<div class="card" id="loginCard">
-    <h2>Acceso Administrativo</h2>
-    <input type="password" id="passInput" placeholder="Contraseña (TCC)">
-    <div class="actions"><button type="button" onclick="login()">Entrar</button></div>
-    <p id="err" style="color:var(--bad)"></p>
-  </div>
-  <div id="panel" class="hidden">
-    <div class="stats">
-      <div class="stat"><b id="sTotal">0</b><span class="muted">Total</span></div>
-      <div class="stat"><b id="sPend">0</b><span class="muted">Pendientes</span></div>
-      <div class="stat"><b id="sOk">0</b><span class="muted">Aceptadas</span></div>
-      <div class="stat"><b id="sBad">0</b><span class="muted">Rechazadas</span></div>
-    </div>
-    <div class="card">
-      <div class="head">
-        <h2 style="margin:0">Postulaciones recibidas</h2>
-        <div class="actions" style="margin:0">
-          <button type="button" class="btn-sec" onclick="loadData()">Actualizar</button>
-          <button type="button" class="btn-sec" onclick="logout()">Salir</button>
-        </div>
-      </div>
-      <div id="list"></div>
-    </div>
-  </div>
-  <script>
-    let pass = localStorage.getItem('tcc_admin_pass') || '';
-    if (pass) { document.getElementById('passInput').value = pass; login(); }
-    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    async function login() {
-      pass = document.getElementById('passInput').value.trim();
-      const res = await fetch('/api/postulaciones', { headers: { 'x-admin-pass': pass } });
-      if (!res.ok) { document.getElementById('err').textContent = 'Contraseña incorrecta'; return; }
-      localStorage.setItem('tcc_admin_pass', pass);
-      document.getElementById('loginCard').classList.add('hidden');
-      document.getElementById('panel').classList.remove('hidden');
-      render(await res.json());
-    }
-    function logout() { localStorage.removeItem('tcc_admin_pass'); location.reload(); }
-    async function loadData() {
-      const res = await fetch('/api/postulaciones', { headers: { 'x-admin-pass': pass } });
-      if (res.ok) render(await res.json());
-    }
-    async function setStatus(id, status) {
-      await fetch('/api/postulaciones/' + encodeURIComponent(id), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass },
-        body: JSON.stringify({ status })
-      });
-      loadData();
-    }
-    async function removeItem(id) {
-      if (!confirm('¿Eliminar ' + id + '?')) return;
-      await fetch('/api/postulaciones/' + encodeURIComponent(id), {
-        method: 'DELETE',
-        headers: { 'x-admin-pass': pass }
-      });
-      loadData();
-    }
-    function render(items) {
-      document.getElementById('sTotal').textContent = items.length;
-      document.getElementById('sPend').textContent = items.filter(x => x.status === 'Pendiente').length;
-      document.getElementById('sOk').textContent = items.filter(x => x.status === 'Aceptada').length;
-      document.getElementById('sBad').textContent = items.filter(x => x.status === 'Rechazada').length;
-      const list = document.getElementById('list');
-      if (!items.length) { list.innerHTML = '<p class="muted">Sin postulaciones todavía.</p>'; return; }
-      list.innerHTML = items.map(a =>
-        '<div class="item">' +
-          '<div class="head"><div><strong style="color:var(--gold)">' + esc(a.id) + '</strong> · ' + esc(a.q1) + ' <span class="muted">(' + esc(a.createdAt) + ')</span></div><span class="badge ' + esc(a.status) + '">' + esc(a.status) + '</span></div>' +
-          '<div class="ans">Edad: ' + esc(a.q2) + ' | Horas: ' + esc(a.q3) + ' | Tiempo: ' + esc(a.q10) + ' | Activo: ' + esc(a.q12) +
-          '\nMotivo: ' + esc(a.q4) + '\nMTA:SA: ' + esc(a.q5) + '\nExperiencia: ' + esc(a.q6) + '\nTickets: ' + esc(a.q7) +
-          '\nReglas: ' + esc(a.q8 || '-') + '\nSelección: ' + esc(a.q9) + '\nExtra: ' + esc(a.q11 || '-') + '</div>' +
-          '<div class="actions">' +
-            '<button class="btn-ok" onclick="setStatus(\'' + a.id + '\',\'Aceptada\')">Aceptar</button>' +
-            '<button class="btn-bad" onclick="setStatus(\'' + a.id + '\',\'Rechazada\')">Rechazar</button>' +
-            '<button class="btn-sec" onclick="setStatus(\'' + a.id + '\',\'Pendiente\')">Pendiente</button>' +
-            '<button class="btn-sec" onclick="removeItem(\'' + a.id + '\')">Eliminar</button>' +
-          '</div>' +
-        '</div>'
-      ).join('');
-    }
-  </script>`
-);
-
-app.get('/health', (req, res) => res.json({ ok: true, service: 'TCC Staff Web' }));
-app.get('/', (req, res) => res.type('html').send(INDEX_HTML));
-app.get('/admin.html', (req, res) => res.type('html').send(ADMIN_HTML));
-
-app.post('/api/postulaciones', (req, res) => {
-  const b = req.body || {};
-  if (!b.q1 || !b.q2) return res.status(400).json({ error: 'Completa correo y edad.' });
-  const db = readDB();
-  const id = '#TCC-' + String(db.length + 1).padStart(4, '0');
-  db.unshift({
-    id,
-    status: 'Pendiente',
-    createdAt: new Date().toLocaleString('es-DO'),
-    q1: String(b.q1 || '').trim(),
-    q2: String(b.q2 || '').trim(),
-    q3: String(b.q3 || '').trim(),
-    q4: String(b.q4 || '').trim(),
-    q5: String(b.q5 || '').trim(),
-    q6: String(b.q6 || '').trim(),
-    q7: String(b.q7 || '').trim(),
-    q8: String(b.q8 || '').trim(),
-    q9: String(b.q9 || '').trim(),
-    q10: String(b.q10 || '').trim(),
-    q11: String(b.q11 || '').trim(),
-    q12: String(b.q12 || '').trim()
+<script>
+function bindMediaFallbacks(){
+  document.querySelectorAll('img[data-fallback]').forEach(img=>{
+    img.addEventListener('error',()=>{
+      if(img.dataset.applied) return;
+      img.dataset.applied='1';
+      img.src=img.dataset.fallback;
+    });
   });
-  writeDB(db);
-  res.json({ ok: true, id });
-});
+}
+window.addEventListener('DOMContentLoaded',bindMediaFallbacks);
+</script>`;
 
-app.get('/api/postulaciones', authAdmin, (req, res) => res.json(readDB()));
+const SVG_LOGO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' rx='24' fill='%23121217'/%3E%3Ctext x='60' y='74' font-size='44' text-anchor='middle' fill='%23ffd27b' font-family='sans-serif'%3ETCC%3C/text%3E%3C/svg%3E";
+const SVG_BANNER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='220'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b160a'/%3E%3Cstop offset='1' stop-color='%230c0d12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1000' height='220' fill='url(%23g)'/%3E%3Ctext x='500' y='125' font-size='44' text-anchor='middle' fill='%23ffd27b' font-family='sans-serif'%3ETHE CITY CREATIVES%3C/text%3E%3C/svg%3E";
 
-app.patch('/api/postulaciones/:id', authAdmin, (req, res) => {
-  const db = readDB();
-  const item = db.find(x => x.id === req.params.id);
-  if (!item) return res.status(404).json({ error: 'No encontrada' });
-  item.status = req.body?.status || 'Pendiente';
-  writeDB(db);
-  res.json({ ok: true });
-});
+const HUB_HTML = `<!doctype html><html lang="es"><head><title>TCC | Solicitudes</title>${SHARED_HEAD}</head><body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <img class="logo" src="${LOGO_SRC}" data-fallback="${SVG_LOGO}" alt="Logo TCC">
+      <div><div class="eyebrow">Facciones, trabajos y más</div><strong style="color:var(--gold)">THE CITY CREATIVES</strong></div>
+    </div>
+    <a class="btn btn-ghost" href="/admin.html">Panel Admin</a>
+  </div>
+  <h1>Solicitudes</h1>
+  <p class="lead">Rellena el formulario, el staff lo revisa y gestiona tu solicitud desde el panel administrativo.</p>
+  <div class="banner-box"><img class="banner" src="${BANNER_SRC}" data-fallback="${SVG_BANNER}" alt="Banner TCC"></div>
 
-app.delete('/api/postulaciones/:id', authAdmin, (req, res) => {
-  writeDB(readDB().filter(x => x.id !== req.params.id));
-  res.json({ ok: true });
-});
+  <div class="section-title">Comunidad</div>
+  <div class="grid">
+    <article class="slot">
+      <div>
+        <div class="slot-code">Formulario-Soporte-TCC</div>
+        <h2>Soporte MTA:SA</h2>
+        <span class="pill open">ABIERTA</span>
+        <p class="lead">Formulario para formar parte del staff de soporte de The City Creatives.</p>
+        <div class="meta">12 preguntas · Revisión staff</div>
+      </div>
+      <div class="actions"><a class="btn btn-accent" href="/postular.html">Solicitar ↗</a></div>
+    </article>
+    <article class="slot">
+      <div>
+        <div class="slot-code">Formulario-De-Streamers</div>
+        <h2>Formulario de Streamers</h2>
+        <span class="pill">BLOQUEADA</span>
+        <p class="lead">Necesitas cumplir requisitos de comunidad para abrir esta convocatoria.</p>
+        <div class="meta">5 preguntas · Requiere aprobación</div>
+      </div>
+      <div class="actions"><button class="btn" type="button" disabled>No disponible</button></div>
+    </article>
+  </div>
 
-app.listen(PORT, () => console.log('TCC listo en puerto ' + PORT));
+  <div class="section-title">Trabajos</div>
+  <div class="grid">
+    <article class="slot">
+      <div>
+        <div class="slot-code">Aplicacion-De-EMS</div>
+        <h2>Aplicación de EMS</h2>
+        <span class="pill">BLOQUEADA</span>
+        <p class="lead">Convocatoria médica temporalmente cerrada.</p>
+        <div class="meta">13 preguntas · Cerrada</div>
+      </div>
+      <div class="actions"><button class="btn" type="button" disabled>No disponible</button></div>
+    </article>
+    <article class="slot">
+      <div>
+        <div class="slot-code">Formulario-Policia</div>
+        <h2>Formulario Policía</h2>
+        <span class="pill">BLOQUEADA</span>
+        <p class="lead">Convocatoria policial temporalmente cerrada.</p>
+        <div class="meta">15 preguntas · Cerrada</div>
+      </div>
+      <div class="actions"><button class="btn" type="button" disabled>No disponible</button></div>
+    </article>
+  </div>
+</div></body></html>`;
+
+const FORM_HTML = `<!doctype html><html lang="es
