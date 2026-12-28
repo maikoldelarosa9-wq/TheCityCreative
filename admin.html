@@ -3,77 +3,198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin | TCC</title>
+  <title>TCC | Admin</title>
+  <link rel="icon" href="/logo-circle.png" />
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0d0b14; color: #f4f2ff; }
-    .wrap { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
-    input { padding: 10px; border-radius: 8px; border: 1px solid #352957; background: #161224; color: #fff; }
-    button, a { padding: 10px 14px; border-radius: 8px; border: 0; background: #7c3aed; color: #fff; text-decoration: none; cursor: pointer; }
-    .item { padding: 12px; border-radius: 8px; background: #161224; border: 1px solid #352957; margin-top: 10px; }
-    pre { margin: 0; white-space: pre-wrap; }
+    :root {
+      --bg-0: #090611; --bg-1: #120b22; --card: rgba(20, 13, 38, 0.9);
+      --border: rgba(168, 85, 247, 0.34); --purple-bright: #c084fc;
+      --text: #f5f3ff; --muted: #b7a8d8; --ok: #34d399; --err: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; font-family: system-ui, sans-serif; color: var(--text);
+      background: linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-0));
+    }
+    .app { max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 16px; background: rgba(14, 9, 27, 0.85);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 999px; object-fit: cover;
+      border: 2px solid var(--purple-bright); box-shadow: 0 0 12px rgba(192, 132, 252, 0.55);
+    }
+    .panel {
+      margin-top: 20px; padding: 22px; border-radius: 18px;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    input {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.4);
+      background: #0b0716; color: var(--text); min-width: 210px;
+    }
+    button, a.btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.35);
+      background: #1b1133; color: var(--text); font-weight: 600; font-size: 13px;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #9333ea, #c084fc); border: 0; color: #fff; }
+    .status-msg { margin-top: 12px; font-weight: 700; min-height: 20px; }
+    .ok { color: var(--ok); } .err { color: var(--err); }
+    .card { margin-top: 14px; padding: 16px; border-radius: 14px; background: #0d081a; border: 1px solid rgba(168, 85, 247, 0.25); }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="row">
-      <a href="/thecity">Volver</a>
-      <input id="pass" type="password" value="TCC" placeholder="Clave admin" />
-      <button id="toggle" type="button">Cargando...</button>
-      <button id="refresh" type="button">Actualizar</button>
-    </div>
-    <div id="msg"></div>
-    <h3>Postulaciones</h3>
-    <div id="lista"></div>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/thecity">
+        <img id="logo-img" class="brand-logo" src="/logo-circle.png" alt="Logo TCC" />
+        <div>
+          <div style="font-size:11px;color:#b7a8d8;letter-spacing:.12em;">PANEL ADMIN</div>
+          <div style="font-size:14px;font-weight:800;color:#c084fc;">The City Creatives</div>
+        </div>
+      </a>
+      <a class="btn" href="/thecity">Volver a TCC</a>
+    </header>
+
+    <section class="panel">
+      <h2>Convocatoria</h2>
+      <div class="row">
+        <input id="pass" type="password" value="TCC" placeholder="Clave admin" />
+        <button id="btn-save" class="btn" type="button">Guardar clave</button>
+        <button id="btn-toggle" class="btn btn-primary" type="button">Cargando...</button>
+        <button id="btn-refresh" class="btn" type="button">Actualizar</button>
+      </div>
+      <div id="msg" class="status-msg"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Postulaciones (<span id="count">0</span>)</h2>
+      <div id="lista"></div>
+    </section>
   </div>
+
   <script>
+    const logoEl = document.getElementById('logo-img');
+    logoEl.onerror = () => { logoEl.style.display = 'none'; };
+
     const passEl = document.getElementById('pass');
-    const toggleEl = document.getElementById('toggle');
-    const refreshEl = document.getElementById('refresh');
     const msgEl = document.getElementById('msg');
+    const toggleBtn = document.getElementById('btn-toggle');
     const listaEl = document.getElementById('lista');
+    const countEl = document.getElementById('count');
+
+    const saved = localStorage.getItem('tcc_admin_pass');
+    if (saved) passEl.value = saved;
+
     let staffOpen = true;
+    const getPass = () => (passEl.value || 'TCC').trim();
+    const setMsg = (t, isErr = false) => {
+      msgEl.textContent = t;
+      msgEl.className = `status-msg ${isErr ? 'err' : 'ok'}`;
+    };
+    const renderToggle = () => {
+      toggleBtn.textContent = staffOpen
+        ? 'Convocatoria: ABIERTA (Click para cerrar)'
+        : 'Convocatoria: CERRADA (Click para abrir)';
+    };
 
-    function renderBtn() {
-      toggleEl.textContent = staffOpen ? 'Convocatoria: ABIERTA (Cerrar)' : 'Convocatoria: CERRADA (Abrir)';
+    async function cargarConfig() {
+      const r = await fetch('/api/config', { cache: 'no-store' });
+      const d = await r.json();
+      staffOpen = d.staffOpen !== false;
+      renderToggle();
     }
 
-    async function cargar() {
-      const pass = passEl.value.trim();
-      const cfg = await fetch('/api/config').then(r => r.json());
-      staffOpen = cfg.staffOpen !== false;
-      renderBtn();
-
-      const res = await fetch('/api/postulaciones', { headers: { 'x-admin-pass': pass } });
-      if (!res.ok) {
-        listaEl.innerHTML = '<div class="item">No autorizado o error al cargar.</div>';
-        return;
-      }
-      const rows = await res.json();
-      listaEl.innerHTML = rows.length
-        ? rows.slice().reverse().map(p => `<div class="item"><pre>${JSON.stringify(p, null, 2)}</pre></div>`).join('')
-        : '<div class="item">Sin postulaciones.</div>';
-    }
-
-    toggleEl.addEventListener('click', async () => {
-      const pass = passEl.value.trim();
-      const res = await fetch('/api/config', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass },
-        body: JSON.stringify({ staffOpen: !staffOpen })
+    async function cargarPostulaciones() {
+      const r = await fetch('/api/postulaciones', {
+        headers: { 'x-admin-pass': getPass() },
+        cache: 'no-store'
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        msgEl.textContent = data.error || 'No se pudo cambiar el estado de la convocatoria.';
+      if (r.status === 401) {
+        countEl.textContent = '0';
+        listaEl.innerHTML = '<div class="card err">Acceso denegado: revisa la clave.</div>';
         return;
       }
-      staffOpen = data.staffOpen !== false;
-      renderBtn();
-      msgEl.textContent = `Estado guardado: ${staffOpen ? 'ABIERTA' : 'CERRADA'}`;
+      const rows = await r.json();
+      countEl.textContent = String(rows.length);
+      if (!rows.length) {
+        listaEl.innerHTML = '<div class="card">No hay postulaciones.</div>';
+        return;
+      }
+      listaEl.innerHTML = rows.map(item => `
+        <div class="card">
+          <div class="meta"><strong>${item.id}</strong> · Estado: <strong>${item.status}</strong> · ${item.createdAt || ''}</div>
+          <div class="answers">
+            <div><b>Correo:</b> ${item.q1 || ''}</div>
+            <div><b>Edad:</b> ${item.q2 || ''}</div>
+            <div><b>Discord:</b> ${item.q3 || ''}</div>
+            <div><b>Área:</b> ${item.q6 || ''}</div>
+          </div>
+          <div class="row">
+            <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Pendiente')">Pendiente</button>
+            <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Aceptada')">Aceptada</button>
+            <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Rechazada')">Rechazada</button>
+            <button type="button" onclick="borrar('${encodeURIComponent(item.id)}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.setEstado = async (encodedId, status) => {
+      const r = await fetch(`/api/postulaciones/${encodedId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': getPass() },
+        body: JSON.stringify({ status })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(d.error || 'No se pudo actualizar estado.', true);
+      setMsg(`Estado cambiado a ${status}.`);
+      cargarPostulaciones();
+    };
+
+    window.borrar = async (encodedId) => {
+      const r = await fetch(`/api/postulaciones/${encodedId}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-pass': getPass() }
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(d.error || 'No se pudo eliminar.', true);
+      setMsg('Postulación eliminada.');
+      cargarPostulaciones();
+    };
+
+    toggleBtn.addEventListener('click', async () => {
+      const next = !staffOpen;
+      const r = await fetch('/api/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': getPass() },
+        body: JSON.stringify({ staffOpen: next })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(d.error || 'No se pudo cambiar el estado de la convocatoria.', true);
+      staffOpen = Boolean(d.staffOpen);
+      renderToggle();
+      setMsg(`Convocatoria ${staffOpen ? 'ABIERTA' : 'CERRADA'}.`);
     });
 
-    refreshEl.addEventListener('click', cargar);
-    cargar();
+    document.getElementById('btn-save').addEventListener('click', () => {
+      localStorage.setItem('tcc_admin_pass', getPass());
+      setMsg('Clave guardada.');
+      cargarPostulaciones();
+    });
+    document.getElementById('btn-refresh').addEventListener('click', () => {
+      cargarConfig();
+      cargarPostulaciones();
+    });
+
+    cargarConfig();
+    cargarPostulaciones();
   </script>
 </body>
 </html>
