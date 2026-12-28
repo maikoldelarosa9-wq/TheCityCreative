@@ -16,9 +16,31 @@ const ALLOWED_STATUS = new Set(['Pendiente', 'Aceptada', 'Rechazada']);
 const ALLOWED_TYPES = new Set(['staff', 'whitelist']);
 
 app.use(express.json());
-app.use(express.static(__dirname, { index: false }));
+app.use(
+  express.static(__dirname, {
+    index: false,
+    etag: false,
+    maxAge: 0,
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      }
+    }
+  })
+);
 if (fs.existsSync(PUBLIC_DIR)) {
-  app.use(express.static(PUBLIC_DIR, { index: false }));
+  app.use(
+    express.static(PUBLIC_DIR, {
+      index: false,
+      etag: false,
+      maxAge: 0,
+      setHeaders(res, filePath) {
+        if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        }
+      }
+    })
+  );
 }
 
 function nowRD() {
@@ -191,6 +213,7 @@ function authOwnerOnly(req, res, next) {
 }
 
 function sendPage(res, name) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const p2 = path.join(__dirname, name);
   const p1 = path.join(PUBLIC_DIR, name);
   if (fs.existsSync(p2)) return res.type('html').sendFile(p2);
@@ -304,6 +327,7 @@ app.delete('/api/logs', authAdmin, (req, res) => {
 });
 
 app.get('/api/config', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const cfg = readConfig();
   res.json({ staffOpen: cfg.staffOpen, whitelistOpen: false });
 });
