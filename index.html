@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TCC | Solicitudes</title>
+<title>TCC WEB</title>
+<link rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d">
 <style>
 :root{color-scheme:dark;--purple:#a855f7;--purple-bright:#c084fc;--panel:#130f1f;--line:#32244d}
 *{box-sizing:border-box}
@@ -43,11 +44,11 @@ h1{margin:2px 0 6px;font-size:clamp(28px,4vw,40px)}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" type="button" id="spinBtn" onclick="toggleBannerSpin()">Girar banner: OFF</button>
-      <a class="btn" href="/admin.html">Panel Admin</a>
+      <a class="btn" href="/thecity/admin">Panel Admin</a>
     </div>
   </div>
 
-  <h1>Solicitudes</h1>
+  <h1>TCC WEB</h1>
   <p class="lead">Portal oficial de The City Creatives.</p>
 
   <div class="banner-frame">
@@ -76,7 +77,7 @@ h1{margin:2px 0 6px;font-size:clamp(28px,4vw,40px)}
         <span class="pill" id="staffPill">CARGANDO...</span>
         <p class="lead" id="staffDesc">Completa las 12 preguntas para solicitar ingreso al staff de TCC.</p>
       </div>
-      <div style="margin-top:14px" id="staffAction"><a class="btn btn-accent" href="/postular.html">Solicitar ↗</a></div>
+      <div style="margin-top:14px" id="staffAction"><a class="btn btn-accent" href="/thecity/postular">Solicitar ↗</a></div>
     </article>
   </div>
 </div>
@@ -108,7 +109,7 @@ fetch('/api/config').then(r=>r.json()).then(cfg=>{
     pill.textContent='ABIERTA';
     pill.classList.remove('closed');
     desc.textContent='Completa las 12 preguntas para solicitar ingreso al staff de TCC.';
-    act.innerHTML='<a class="btn btn-accent" href="/postular.html">Solicitar ↗</a>';
+    act.innerHTML='<a class="btn btn-accent" href="/thecity/postular">Solicitar ↗</a>';
   }else{
     pill.textContent='CERRADA';
     pill.classList.add('closed');
