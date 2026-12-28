@@ -3,44 +3,104 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Postular | TCC</title>
+  <title>TCC | Postular</title>
+  <link rel="icon" href="/logo-circle.png" />
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0d0b14; color: #f4f2ff; }
-    .wrap { max-width: 560px; margin: 0 auto; padding: 32px 20px; }
-    label { display: block; margin: 12px 0 6px; }
-    input, textarea, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #352957; background: #161224; color: #fff; }
-    button, a { margin-top: 14px; padding: 10px 14px; border-radius: 8px; border: 0; background: #7c3aed; color: #fff; text-decoration: none; cursor: pointer; display: inline-block; }
-    #msg { margin-top: 12px; }
+    body {
+      min-height: 100vh; margin: 0; font-family: system-ui, sans-serif;
+      color: #f5f3ff; background: linear-gradient(180deg, #090611, #120b22 60%, #090611);
+      display: flex; justify-content: center; padding: 28px 16px;
+    }
+    .box {
+      width: 100%; max-width: 680px; padding: 28px; border-radius: 18px;
+      background: rgba(20, 13, 38, 0.92); border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+    label { display: block; font-size: 13px; color: #d8b4fe; margin: 12px 0 6px; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(168, 85, 247, 0.35); background: #0d081a; color: #f5f3ff;
+    }
+    .row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    button, a.btn {
+      padding: 10px 16px; border-radius: 10px; border: 0; cursor: pointer;
+      text-decoration: none; font-weight: 700; font-size: 14px;
+    }
+    .primary { background: linear-gradient(135deg, #9333ea, #c084fc); color: #fff; }
+    .ghost { background: #1e1338; color: #f5f3ff; border: 1px solid rgba(168, 85, 247, 0.35); }
+    #msg { margin-top: 14px; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Postulación al Staff</h1>
-    <form id="f">
-      <label>Discord</label>
-      <input name="discord" required />
-      <label>Edad</label>
-      <input name="edad" type="number" required />
-      <label>Motivo</label>
-      <textarea name="motivo" rows="4" required></textarea>
-      <button type="submit">Enviar</button>
-      <a href="/thecity">Volver</a>
+  <div class="box">
+    <h1>TCC <span style="color:#c084fc">|</span> Postulación al Staff</h1>
+    <p id="estado" style="color:#b7a8d8;">Verificando convocatoria...</p>
+    <form id="form">
+      <label>1. Correo electrónico *</label>
+      <input name="q1" type="email" required />
+      <label>2. Edad *</label>
+      <input name="q2" required />
+      <label>3. Usuario y tag de Discord</label>
+      <input name="q3" />
+      <label>4. País / zona horaria</label>
+      <input name="q4" />
+      <label>5. Horas disponibles al día</label>
+      <input name="q5" />
+      <label>6. Área a la que postulas</label>
+      <input name="q6" />
+      <label>7. Experiencia previa en staff o moderación</label>
+      <textarea name="q7" rows="2"></textarea>
+      <label>8. ¿Cómo manejas conflictos o tickets?</label>
+      <textarea name="q8" rows="2"></textarea>
+      <label>9. Conocimientos técnicos (bots, scripts, diseño, etc.)</label>
+      <textarea name="q9" rows="2"></textarea>
+      <label>10. ¿Por qué deberíamos elegierte?</label>
+      <textarea name="q10" rows="2"></textarea>
+      <label>11. Referencias o enlaces</label>
+      <input name="q11" />
+      <label>12. Comentario adicional</label>
+      <textarea name="q12" rows="2"></textarea>
+      <div class="row">
+        <button id="submit-btn" class="primary" type="submit">Enviar postulación</button>
+        <a class="btn ghost" href="/thecity">Volver</a>
+      </div>
     </form>
     <div id="msg"></div>
   </div>
+
   <script>
-    const f = document.getElementById('f');
+    const form = document.getElementById('form');
+    const estado = document.getElementById('estado');
+    const submitBtn = document.getElementById('submit-btn');
     const msg = document.getElementById('msg');
-    f.addEventListener('submit', async (e) => {
+
+    fetch('/api/config', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(cfg => {
+        if (!cfg.staffOpen) {
+          estado.textContent = 'Las postulaciones están cerradas.';
+          submitBtn.disabled = true;
+        } else {
+          estado.textContent = 'Convocatoria abierta.';
+        }
+      });
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const body = Object.fromEntries(new FormData(f).entries());
-      const r = await fetch('/api/postulaciones', {
+      const body = Object.fromEntries(new FormData(form).entries());
+      const res = await fetch('/api/postulaciones', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
-      const data = await r.json().catch(() => ({}));
-      msg.textContent = r.ok ? 'Enviado.' : (data.error || 'Error al enviar.');
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        msg.style.color = '#f87171';
+        msg.textContent = out.error || 'No se pudo enviar.';
+        return;
+      }
+      msg.style.color = '#34d399';
+      msg.textContent = `Enviada: ${out.id}`;
+      form.reset();
     });
   </script>
 </body>
