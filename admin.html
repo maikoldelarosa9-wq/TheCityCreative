@@ -72,7 +72,14 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
-    .answer-box b { color: var(--purple-bright); display: block; margin-bottom: 3px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .answer-box b {
+      color: var(--purple-bright);
+      display: block;
+      margin-bottom: 3px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
     .hidden { display: none; }
     .log-item {
       display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center;
@@ -91,3 +98,317 @@
           class="brand-logo"
           src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d"
           alt="Logo TheCityCreatives"
+        />
+        <div>
+          <div style="font-size:11px;color:#b7a8d8;letter-spacing:.12em;">PANEL ADMIN</div>
+          <div style="font-size:14px;font-weight:800;color:#c084fc;">TheCityCreatives</div>
+        </div>
+      </a>
+      <div class="row" style="margin-top:0;">
+        <span id="session-badge" class="meta" style="margin:0;">Sin sesión</span>
+        <button id="btn-logout" class="hidden" type="button">Salir</button>
+        <a class="btn" href="/thecity">Volver</a>
+      </div>
+    </header>
+
+    <section id="login-panel" class="panel">
+      <h2>Iniciar sesión</h2>
+      <p class="meta" style="margin-top:6px;">Owner: deja usuario vacío (o <strong>OWNER</strong>) y clave maestra. Cuenta secundaria: usuario y contraseña.</p>
+      <form id="login-form" class="row">
+        <input id="login-user" type="text" placeholder="Usuario (vacío = OWNER)" autocomplete="username" />
+        <input id="login-pass" type="password" placeholder="Contraseña" autocomplete="current-password" />
+        <button id="btn-login" class="btn-primary" type="submit">Entrar</button>
+      </form>
+      <div id="login-msg" class="status-msg"></div>
+    </section>
+
+    <div id="admin-workspace" class="hidden">
+      <section class="panel">
+        <h2>Convocatoria</h2>
+        <div class="row">
+          <button id="btn-toggle" class="btn-primary" type="button">Cargando...</button>
+          <button id="btn-refresh" type="button">Actualizar todo</button>
+        </div>
+        <div id="msg" class="status-msg"></div>
+      </section>
+
+      <section id="owner-accounts-panel" class="panel hidden">
+        <h2>Cuentas y permisos</h2>
+        <div class="row">
+          <input id="new-user" type="text" placeholder="Usuario" />
+          <input id="new-pass" type="password" placeholder="Contraseña" />
+          <label class="check">
+            <input id="new-can-clear" type="checkbox" />
+            Permitir borrar logs
+          </label>
+          <button id="btn-create-acc" class="btn-primary" type="button">Crear cuenta</button>
+        </div>
+        <div id="acc-msg" class="status-msg"></div>
+        <div id="acc-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Postulaciones (<span id="count">0</span>)</h2>
+        <div id="lista"></div>
+      </section>
+
+      <section class="panel">
+        <div class="row" style="justify-content:space-between; margin-top:0;">
+          <h2>Logs (Hora Dominicana)</h2>
+          <button id="btn-clear-logs" class="danger hidden" type="button">Limpiar logs</button>
+        </div>
+        <div id="logs-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const logoEl = document.getElementById('logo-img');
+    logoEl.onerror = () => { logoEl.style.display = 'none'; };
+
+    const loginPanel = document.getElementById('login-panel');
+    const loginForm = document.getElementById('login-form');
+    const workspace = document.getElementById('admin-workspace');
+    const ownerPanel = document.getElementById('owner-accounts-panel');
+    const sessionBadge = document.getElementById('session-badge');
+    const logoutBtn = document.getElementById('btn-logout');
+    const clearLogsBtn = document.getElementById('btn-clear-logs');
+    const loginUserEl = document.getElementById('login-user');
+    const loginPassEl = document.getElementById('login-pass');
+    const loginMsgEl = document.getElementById('login-msg');
+    const msgEl = document.getElementById('msg');
+    const accMsgEl = document.getElementById('acc-msg');
+    const toggleBtn = document.getElementById('btn-toggle');
+    const listaEl = document.getElementById('lista');
+    const countEl = document.getElementById('count');
+    const logsEl = document.getElementById('logs-list');
+    const accListEl = document.getElementById('acc-list');
+
+    const LABELS = [
+      ['q1', '1. Correo'],
+      ['q2', '2. Edad'],
+      ['q3', '3. Discord'],
+      ['q4', '4. Pregunta 4'],
+      ['q5', '5. Pregunta 5'],
+      ['q6', '6. Área'],
+      ['q7', '7. Experiencia'],
+      ['q8', '8. Pregunta 8'],
+      ['q9', '9. Pregunta 9'],
+      ['q10', '10. Motivo'],
+      ['q11', '11. Pregunta 11'],
+      ['q12', '12. Pregunta 12']
+    ];
+
+    let session = null;
+    let staffOpen = true;
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setMsg(el, text, isErr) {
+      el.textContent = text;
+      el.className = 'status-msg ' + (isErr ? 'err' : 'ok');
+    }
+
+    function authHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'x-admin-user': session && session.username && !session.isOwner ? session.username : '',
+        'x-admin-pass': (session && session.password) || ''
+      };
+    }
+
+    function syncRoleUI() {
+      const isOwner = Boolean(session && session.isOwner);
+      const canClear = isOwner || Boolean(session && session.canClearLogs);
+      ownerPanel.classList.toggle('hidden', !isOwner);
+      clearLogsBtn.classList.toggle('hidden', !canClear);
+    }
+
+    function showWorkspace() {
+      loginPanel.classList.add('hidden');
+      workspace.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+      syncRoleUI();
+      sessionBadge.textContent = 'Sesión: ' + session.username;
+    }
+
+    function clearSession() {
+      session = null;
+      sessionStorage.removeItem('tcc_admin_session');
+      workspace.classList.add('hidden');
+      ownerPanel.classList.add('hidden');
+      clearLogsBtn.classList.add('hidden');
+      logoutBtn.classList.add('hidden');
+      loginPanel.classList.remove('hidden');
+      sessionBadge.textContent = 'Sin sesión';
+    }
+
+    function renderToggle() {
+      toggleBtn.textContent = staffOpen
+        ? 'Convocatoria: ABIERTA (Click para cerrar)'
+        : 'Convocatoria: CERRADA (Click para abrir)';
+    }
+
+    async function cargarConfig() {
+      const r = await fetch('/api/config', { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      staffOpen = d.staffOpen !== false;
+      renderToggle();
+    }
+
+    async function cargarPostulaciones() {
+      const r = await fetch('/api/postulaciones', { headers: authHeaders(), cache: 'no-store' });
+      if (r.status === 401) {
+        clearSession();
+        setMsg(loginMsgEl, 'Sesión inválida. Entra de nuevo.', true);
+        return false;
+      }
+      if (!r.ok) return false;
+      const rows = await r.json();
+      countEl.textContent = String(rows.length);
+      listaEl.innerHTML = rows.length
+        ? rows.map(item => {
+            const boxes = LABELS.map(([key, label]) =>
+              '<div class="answer-box"><b>' + esc(label) + '</b>' + esc(item[key] || '—') + '</div>'
+            ).join('');
+            const encId = encodeURIComponent(item.id);
+            return (
+              '<div class="card">' +
+                '<div class="meta"><strong>' + esc(item.id) + '</strong> · Estado: <strong>' + esc(item.status) + '</strong> · ' + esc(item.createdAt || '') + '</div>' +
+                '<div class="answers">' + boxes + '</div>' +
+                '<div class="row">' +
+                  '<button type="button" onclick="setEstado(\'' + encId + '\', \'Pendiente\')">Pendiente</button>' +
+                  '<button type="button" onclick="setEstado(\'' + encId + '\', \'Aceptada\')">Aceptada</button>' +
+                  '<button type="button" onclick="setEstado(\'' + encId + '\', \'Rechazada\')">Rechazada</button>' +
+                  '<button class="danger" type="button" onclick="borrar(\'' + encId + '\')">Eliminar</button>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="card">No hay postulaciones.</div>';
+      return true;
+    }
+
+    async function cargarLogs() {
+      const r = await fetch('/api/logs', { headers: authHeaders(), cache: 'no-store' });
+      if (!r.ok) return;
+      const logs = await r.json();
+      logsEl.innerHTML = logs.length
+        ? logs.map(l =>
+            '<div class="log-item">' +
+              '<div><strong>' + esc(l.actor) + '</strong> · ' + esc(l.action) + ' · <strong>' + esc(l.targetId) + '</strong></div>' +
+              '<span class="meta" style="margin:0;">' + esc(l.createdAt) + '</span>' +
+            '</div>'
+          ).join('')
+        : '<div class="log-item">Sin logs todavía.</div>';
+    }
+
+    async function cargarCuentas() {
+      if (!session || !session.isOwner) return;
+      const r = await fetch('/api/admins', { headers: authHeaders(), cache: 'no-store' });
+      if (!r.ok) return;
+      const admins = await r.json();
+      accListEl.innerHTML = admins.length
+        ? admins.map(a => {
+            const encUser = encodeURIComponent(a.username);
+            const nextPerm = !a.canClearLogs;
+            return (
+              '<div class="log-item">' +
+                '<div>' +
+                  'Cuenta: <strong>' + esc(a.username) + '</strong> · Borrar logs: <strong>' + (a.canClearLogs ? 'SÍ' : 'NO') + '</strong>' +
+                  '<span class="meta" style="margin-left:8px;">' + esc(a.createdAt || '') + '</span>' +
+                '</div>' +
+                '<button type="button" onclick="toggleLogPerm(\'' + encUser + '\', ' + nextPerm + ')">' +
+                  (a.canClearLogs ? 'Quitar permiso logs' : 'Dar permiso logs') +
+                '</button>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="log-item">No hay cuentas secundarias creadas.</div>';
+    }
+
+    async function refreshAll() {
+      await cargarConfig();
+      const ok = await cargarPostulaciones();
+      if (!ok) return;
+      await Promise.all([cargarLogs(), cargarCuentas()]);
+    }
+
+    window.toggleLogPerm = async (encodedUser, nextPerm) => {
+      const r = await fetch('/api/admins/' + encodedUser + '/permissions', {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ canClearLogs: Boolean(nextPerm) })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(accMsgEl, d.error || 'No se pudo cambiar permiso.', true);
+      setMsg(accMsgEl, d.username + ': borrar logs ' + (nextPerm ? 'ACTIVADO' : 'QUITADO'));
+      await Promise.all([cargarCuentas(), cargarLogs()]);
+    };
+
+    window.setEstado = async (encodedId, status) => {
+      const r = await fetch('/api/postulaciones/' + encodedId, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ status })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(msgEl, d.error || 'No se pudo actualizar estado.', true);
+      setMsg(msgEl, decodeURIComponent(encodedId) + ' -> ' + status);
+      await Promise.all([cargarPostulaciones(), cargarLogs()]);
+    };
+
+    window.borrar = async (encodedId) => {
+      const r = await fetch('/api/postulaciones/' + encodedId, {
+        method: 'DELETE',
+        headers: authHeaders()
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(msgEl, d.error || 'No se pudo eliminar.', true);
+      setMsg(msgEl, decodeURIComponent(encodedId) + ' eliminada.');
+      await Promise.all([cargarPostulaciones(), cargarLogs()]);
+    };
+
+    clearLogsBtn.addEventListener('click', async () => {
+      if (!confirm('¿Limpiar todos los logs?')) return;
+      const r = await fetch('/api/logs', { method: 'DELETE', headers: authHeaders() });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(msgEl, d.error || 'Sin permiso para limpiar logs.', true);
+      setMsg(msgEl, 'Logs limpiados (' + d.cleared + ' registros).');
+      await cargarLogs();
+    });
+
+    toggleBtn.addEventListener('click', async () => {
+      const next = !staffOpen;
+      const r = await fetch('/api/config', {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify({ staffOpen: next })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(msgEl, d.error || 'No se pudo cambiar convocatoria.', true);
+      staffOpen = Boolean(d.staffOpen);
+      renderToggle();
+      setMsg(msgEl, 'Convocatoria ' + (staffOpen ? 'ABIERTA' : 'CERRADA') + '.');
+      await cargarLogs();
+    });
+
+    document.getElementById('btn-create-acc').addEventListener('click', async () => {
+      const username = document.getElementById('new-user').value.trim();
+      const password = document.getElementById('new-pass').value.trim();
+      const canClearLogs = document.getElementById('new-can-clear').checked;
+      const r = await fetch('/api/admins', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ username, password, canClearLogs })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(accMsgEl, d.error || 'No se pudo crear la cuenta.', true);
+      document.getElementById('new-user').value = '';
