@@ -3,54 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin | TCC</title>
+  <title>TCC | Admin</title>
+  <link rel="icon" href="/logo-circle.png" />
   <style>
+    :root {
+      --bg-0: #090611; --bg-1: #120b22; --card: rgba(20, 13, 38, 0.9);
+      --border: rgba(168, 85, 247, 0.34); --purple-bright: #c084fc;
+      --text: #f5f3ff; --muted: #b7a8d8; --ok: #34d399; --err: #f87171;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh; font-family: system-ui, -apple-system, sans-serif;
-      background: #0b0714; color: #f5f3ff; padding: 24px 16px 60px;
+      min-height: 100vh; font-family: system-ui, sans-serif; color: var(--text);
+      background: linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-0));
+      overflow-x: hidden; position: relative;
     }
-    .wrap { max-width: 1020px; margin: 0 auto; }
+    #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .app { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 16px; background: rgba(14, 9, 27, 0.85);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 999px; object-fit: cover;
+      border: 2px solid var(--purple-bright); box-shadow: 0 0 12px rgba(192, 132, 252, 0.55);
+    }
     .panel {
-      padding: 20px; border-radius: 16px; background: #150e26;
-      border: 1px solid rgba(168, 85, 247, 0.35); margin-bottom: 18px;
+      margin-top: 20px; padding: 22px; border-radius: 18px;
+      background: var(--card); border: 1px solid var(--border);
     }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
     input {
       padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.4);
-      background: #0c0718; color: #f5f3ff; min-width: 220px;
+      background: #0b0716; color: var(--text); min-width: 210px;
     }
     button, a.btn {
       padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.35);
-      background: #23173d; color: #f5f3ff; font-weight: 600; font-size: 13px;
+      background: #1b1133; color: var(--text); font-weight: 600; font-size: 13px;
       cursor: pointer; text-decoration: none;
     }
-    .primary { background: linear-gradient(135deg, #7e22ce, #a855f7); border-color: transparent; color: #fff; }
-    .danger { background: #3b1220; border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
-    .card {
-      padding: 16px; border-radius: 14px; background: #0d081a;
-      border: 1px solid rgba(168, 85, 247, 0.25); margin-top: 12px;
-    }
-    .meta { font-size: 12px; color: #b7a8d8; margin-bottom: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; font-size: 13px; }
-    #msg { margin-top: 12px; font-weight: 700; min-height: 20px; }
+    .btn-primary { background: linear-gradient(135deg, #9333ea, #c084fc); border: 0; color: #fff; }
+    .status-msg { margin-top: 12px; font-weight: 700; min-height: 20px; }
+    .ok { color: var(--ok); } .err { color: var(--err); }
+    .card { margin-top: 14px; padding: 16px; border-radius: 14px; background: #0d081a; border: 1px solid rgba(168, 85, 247, 0.25); }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <h1>Panel Admin — TCC</h1>
-        <a class="btn" href="/thecity">Volver a /thecity</a>
-      </div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/thecity">
+        <img id="logo-img" class="brand-logo" src="/logo-circle.png" alt="Logo TCC" />
+        <div>
+          <div style="font-size:11px;color:#b7a8d8;letter-spacing:.12em;">PANEL ADMIN</div>
+          <div style="font-size:14px;font-weight:800;color:#c084fc;">The City Creatives</div>
+        </div>
+      </a>
+      <a class="btn" href="/thecity">Volver a TCC</a>
+    </header>
 
+    <section class="panel">
+      <h2>Convocatoria</h2>
       <div class="row">
-        <input id="pass" type="password" value="TCC" placeholder="Clave admin (x-admin-pass)" />
-        <button id="btn-save" type="button">Guardar clave</button>
-        <button id="btn-toggle" class="primary" type="button">Cargando...</button>
-        <button id="btn-refresh" type="button">Actualizar</button>
+        <input id="pass" type="password" value="TCC" placeholder="Clave admin" />
+        <button id="btn-save" class="btn" type="button">Guardar clave</button>
+        <button id="btn-toggle" class="btn btn-primary" type="button">Cargando...</button>
+        <button id="btn-refresh" class="btn" type="button">Actualizar</button>
       </div>
-      <div id="msg"></div>
+      <div id="msg" class="status-msg"></div>
     </section>
 
     <section class="panel">
@@ -60,6 +83,9 @@
   </div>
 
   <script>
+    const logoEl = document.getElementById('logo-img');
+    logoEl.onerror = () => { logoEl.style.display = 'none'; };
+
     const passEl = document.getElementById('pass');
     const msgEl = document.getElementById('msg');
     const toggleBtn = document.getElementById('btn-toggle');
@@ -71,14 +97,11 @@
 
     let staffOpen = true;
     const getPass = () => (passEl.value || 'TCC').trim();
-    const setMsg = (text, isErr = false) => {
-      msgEl.textContent = text;
-      msgEl.style.color = isErr ? '#f87171' : '#34d399';
+    const setMsg = (t, isErr = false) => {
+      msgEl.textContent = t; msgEl.className = `status-msg ${isErr ? 'err' : 'ok'}`;
     };
     const renderToggle = () => {
-      toggleBtn.textContent = staffOpen
-        ? 'Convocatoria: ABIERTA (Click para cerrar)'
-        : 'Convocatoria: CERRADA (Click para abrir)';
+      toggleBtn.textContent = staffOpen ? 'Convocatoria: ABIERTA (Cerrar)' : 'Convocatoria: CERRADA (Abrir)';
     };
 
     async function cargarConfig() {
@@ -89,69 +112,54 @@
     }
 
     async function cargarPostulaciones() {
-      const r = await fetch('/api/postulaciones', {
-        headers: { 'x-admin-pass': getPass() },
-        cache: 'no-store'
-      });
+      const r = await fetch('/api/postulaciones', { headers: { 'x-admin-pass': getPass() }, cache: 'no-store' });
       if (r.status === 401) {
         countEl.textContent = '0';
-        listaEl.innerHTML = '<div class="card" style="color:#f87171;">Acceso denegado: revisa la clave.</div>';
+        listaEl.innerHTML = '<div class="card err">Acceso denegado: revisa la clave.</div>';
         return;
       }
       const rows = await r.json();
       countEl.textContent = String(rows.length);
-      if (!rows.length) {
-        listaEl.innerHTML = '<div class="card">No hay postulaciones.</div>';
-        return;
-      }
+      if (!rows.length) { listaEl.innerHTML = '<div class="card">No hay postulaciones.</div>'; return; }
       listaEl.innerHTML = rows.map(item => `
         <div class="card">
           <div class="meta"><strong>${item.id}</strong> · Estado: <strong>${item.status}</strong> · ${item.createdAt || ''}</div>
-          <div class="grid">
-            <div><b>q1 (Correo):</b> ${item.q1 || ''}</div>
-            <div><b>q2 (Edad):</b> ${item.q2 || ''}</div>
-            <div><b>q3 (Discord):</b> ${item.q3 || ''}</div>
-            <div><b>q4 (País):</b> ${item.q4 || ''}</div>
-            <div><b>q5 (Horas):</b> ${item.q5 || ''}</div>
-            <div><b>q6 (Área):</b> ${item.q6 || ''}</div>
-            <div><b>q7 (Exp):</b> ${item.q7 || ''}</div>
-            <div><b>q8 (Conflictos):</b> ${item.q8 || ''}</div>
-            <div><b>q9 (Técnico):</b> ${item.q9 || ''}</div>
-            <div><b>q10 (Motivo):</b> ${item.q10 || ''}</div>
-            <div><b>q11 (Enlaces):</b> ${item.q11 || ''}</div>
-            <div><b>q12 (Extra):</b> ${item.q12 || ''}</div>
+          <div class="answers">
+            <div><b>q1:</b> ${item.q1 || ''}</div><div><b>q2:</b> ${item.q2 || ''}</div>
+            <div><b>q3:</b> ${item.q3 || ''}</div><div><b>q4:</b> ${item.q4 || ''}</div>
+            <div><b>q5:</b> ${item.q5 || ''}</div><div><b>q6:</b> ${item.q6 || ''}</div>
+            <div><b>q7:</b> ${item.q7 || ''}</div><div><b>q8:</b> ${item.q8 || ''}</div>
+            <div><b>q9:</b> ${item.q9 || ''}</div><div><b>q10:</b> ${item.q10 || ''}</div>
+            <div><b>q11:</b> ${item.q11 || ''}</div><div><b>q12:</b> ${item.q12 || ''}</div>
           </div>
           <div class="row">
-            <button type="button" onclick="cambiarEstado('${encodeURIComponent(item.id)}', 'Pendiente')">Pendiente</button>
-            <button type="button" onclick="cambiarEstado('${encodeURIComponent(item.id)}', 'Aceptada')">Aceptada</button>
-            <button type="button" onclick="cambiarEstado('${encodeURIComponent(item.id)}', 'Rechazada')">Rechazada</button>
-            <button class="danger" type="button" onclick="borrar('${encodeURIComponent(item.id)}')">Eliminar</button>
+            <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Pendiente')">Pendiente</button>
+            <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Aceptada')">Aceptada</button>
+            <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Rechazada')">Rechazada</button>
+            <button type="button" onclick="borrar('${encodeURIComponent(item.id)}')">Eliminar</button>
           </div>
         </div>
       `).join('');
     }
 
-    window.cambiarEstado = async (encodedId, status) => {
+    window.setEstado = async (encodedId, status) => {
       const r = await fetch(`/api/postulaciones/${encodedId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'x-admin-pass': getPass() },
         body: JSON.stringify({ status })
       });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) return setMsg(d.error || 'No se pudo actualizar el estado.', true);
-      setMsg(`${decodeURIComponent(encodedId)} -> ${status}`);
-      cargarPostulaciones();
+      if (!r.ok) return setMsg(d.error || 'No se pudo actualizar estado.', true);
+      setMsg(`Estado cambiado a ${status}.`); cargarPostulaciones();
     };
 
     window.borrar = async (encodedId) => {
       const r = await fetch(`/api/postulaciones/${encodedId}`, {
-        method: 'DELETE',
-        headers: { 'x-admin-pass': getPass() }
+        method: 'DELETE', headers: { 'x-admin-pass': getPass() }
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) return setMsg(d.error || 'No se pudo eliminar.', true);
-      setMsg(`${decodeURIComponent(encodedId)} eliminada.`);
-      cargarPostulaciones();
+      setMsg('Postulación eliminada.'); cargarPostulaciones();
     };
 
     toggleBtn.addEventListener('click', async () => {
@@ -163,24 +171,40 @@
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) return setMsg(d.error || 'No se pudo cambiar el estado de la convocatoria.', true);
-      staffOpen = Boolean(d.staffOpen);
-      renderToggle();
+      staffOpen = Boolean(d.staffOpen); renderToggle();
       setMsg(`Convocatoria ${staffOpen ? 'ABIERTA' : 'CERRADA'}.`);
     });
 
     document.getElementById('btn-save').addEventListener('click', () => {
-      localStorage.setItem('tcc_admin_pass', getPass());
-      setMsg('Clave guardada.');
-      cargarPostulaciones();
+      localStorage.setItem('tcc_admin_pass', getPass()); setMsg('Clave guardada.'); cargarPostulaciones();
     });
+    document.getElementById('btn-refresh').addEventListener('click', () => { cargarConfig(); cargarPostulaciones(); });
 
-    document.getElementById('btn-refresh').addEventListener('click', () => {
-      cargarConfig();
-      cargarPostulaciones();
-    });
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function createFlakes() {
+      flakes = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.4, speedY: 0.6 + Math.random() * 1.3,
+        drift: (Math.random() - 0.5) * 0.6, alpha: 0.3 + Math.random() * 0.5
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
+        f.y += f.speedY; f.x += f.drift;
+        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    resizeSnow(); createFlakes(); drawSnow();
+    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
 
-    cargarConfig();
-    cargarPostulaciones();
+    cargarConfig(); cargarPostulaciones();
   </script>
 </body>
 </html>
