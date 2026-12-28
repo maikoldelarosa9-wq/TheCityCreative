@@ -1,141 +1,186 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TCC WEB | Admin</title>
-<link rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d">
-<style>
-:root{color-scheme:dark;--purple-bright:#c084fc;--panel:#130f1f;--line:#32244d;--ok:#22c55e;--bad:#ef4444;--pend:#eab308}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#3b1666 0,#140c24 42%,#07060c 85%);color:#f5f3ff;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:900px;margin:0 auto;padding:28px 18px 80px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--purple-bright)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
-input{width:100%;background:#0b0814;border:1px solid var(--line);border-radius:8px;padding:10px;color:#fff;margin-bottom:10px}
-.btn{border:1px solid var(--line);background:#1d1530;color:#fff;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;cursor:pointer}
-.btn-accent{background:linear-gradient(100deg,#7e22ce,#a855f7);color:#fff;border-color:transparent}
-.btn-ok{background:rgba(34,197,94,.2);color:var(--ok)}
-.btn-bad{background:rgba(239,68,68,.2);color:var(--bad)}
-.badge{padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
-.Pendiente{background:rgba(234,179,8,.2);color:var(--pend)}
-.Aceptada{background:rgba(34,197,94,.2);color:var(--ok)}
-.Rechazada{background:rgba(239,68,68,.2);color:var(--bad)}
-.hidden{display:none}
-.ans{white-space:pre-line;color:#ddd6fe;margin-top:8px}
-#toast{margin-bottom:12px;font-weight:700;color:var(--purple-bright)}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCC | Admin</title>
+  <link id="favicon" rel="icon" href="/logo-circle.png" />
+  <style>
+    :root {
+      --bg-0: #090611; --bg-1: #120b22; --card: rgba(20, 13, 38, 0.9);
+      --border: rgba(168, 85, 247, 0.34); --purple-bright: #c084fc;
+      --text: #f5f3ff; --muted: #b7a8d8; --ok: #34d399; --err: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; font-family: system-ui, sans-serif; color: var(--text);
+      background: linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-0));
+      overflow-x: hidden; position: relative;
+    }
+    #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .app { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 20px 20px 64px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 16px; background: rgba(14, 9, 27, 0.82);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 999px; object-fit: cover;
+      border: 2px solid var(--purple-bright); box-shadow: 0 0 14px rgba(192, 132, 252, 0.55);
+    }
+    .btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.35);
+      background: rgba(27, 17, 51, 0.92); color: var(--text); font-weight: 600;
+      font-size: 13px; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #9333ea, #c084fc); border: 0; color: #fff; }
+    .panel {
+      margin-top: 22px; padding: 24px; border-radius: 18px;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+    input {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.4);
+      background: #0b0716; color: var(--text); min-width: 210px;
+    }
+    .status-msg { margin-top: 12px; font-weight: 700; min-height: 20px; }
+    .ok { color: var(--ok); } .err { color: var(--err); }
+    .list { display: grid; gap: 12px; margin-top: 14px; }
+    .item { padding: 14px; border-radius: 12px; background: #0c0818; border: 1px solid rgba(168, 85, 247, 0.25); }
+    pre { white-space: pre-wrap; font-size: 13px; margin-top: 6px; }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="brand">
-      <img class="logo" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" alt="Logo TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/logo.png'}">
-      <a class="btn" href="/thecity">← Volver</a>
-    </div>
-    <button class="btn hidden" id="outBtn" type="button" onclick="logout()">Salir</button>
-  </div>
-  <h1 style="color:var(--purple-bright)">Panel Admin · TCC WEB</h1>
-
-  <div class="card" id="loginCard">
-    <input type="password" id="pass" placeholder="Contraseña" autocomplete="off">
-    <button class="btn btn-accent" type="button" onclick="login()">Entrar</button>
-    <p id="err" style="color:var(--bad)"></p>
-  </div>
-
-  <div id="panel" class="hidden">
-    <div class="card">
-      <div class="topbar" style="margin:0">
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/thecity">
+        <img id="logo-img" class="brand-logo" src="/logo-circle.png" alt="Logo TCC" />
         <div>
-          <strong>Estado de Postulación al Staff</strong>
-          <div id="stateText" style="color:#c4b5fd;font-size:14px">Cargando...</div>
+          <div style="font-size:11px;color:#b7a8d8;letter-spacing:.12em;">PANEL ADMIN</div>
+          <div style="font-size:14px;font-weight:800;color:#c084fc;">The City Creatives</div>
         </div>
-        <button class="btn btn-accent" id="toggleBtn" type="button" onclick="toggleStaff()">Cambiar estado</button>
+      </a>
+      <div class="row" style="margin:0;">
+        <a class="btn" href="/thecity">Volver a TCC</a>
+        <a class="btn" href="/thecity/postular">Ver Formulario</a>
       </div>
-    </div>
+    </header>
 
-    <div id="toast"></div>
-    <div class="topbar"><strong>Postulaciones al Staff</strong><button class="btn" type="button" onclick="load()">Actualizar</button></div>
-    <div id="list"></div>
+    <section class="panel">
+      <h2>Control de Convocatoria</h2>
+      <div class="row">
+        <input id="admin-pass" type="password" value="TCC" placeholder="Clave admin" />
+        <button id="btn-save-pass" class="btn" type="button">Guardar clave</button>
+        <button id="btn-toggle" class="btn btn-primary" type="button">Cargando...</button>
+        <button id="btn-refresh" class="btn" type="button">Actualizar</button>
+      </div>
+      <div id="status-msg" class="status-msg"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Postulaciones (<span id="count">0</span>)</h2>
+      <div id="postulaciones-list" class="list"></div>
+    </section>
   </div>
-</div>
-<script>
-let pass='';
-let staffOpen=true;
-const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const jsStr=s=>JSON.stringify(String(s||''));
 
-function notify(msg,isErr=false){
-  const t=document.getElementById('toast');
-  t.style.color=isErr?'var(--bad)':'var(--ok)';
-  t.textContent=msg;
-}
+  <script>
+    const logoEl = document.getElementById('logo-img');
+    logoEl.onerror = () => { logoEl.style.display = 'none'; };
 
-async function login(){
-  pass=document.getElementById('pass').value.trim();
-  const r=await fetch('/api/postulaciones',{headers:{'x-admin-pass':pass}});
-  if(!r.ok){document.getElementById('err').textContent='Contraseña incorrecta';return;}
-  document.getElementById('loginCard').classList.add('hidden');
-  document.getElementById('panel').classList.remove('hidden');
-  document.getElementById('outBtn').classList.remove('hidden');
-  await loadConfig();
-  render(await r.json());
-}
-function logout(){pass='';location.reload();}
-async function loadConfig(){
-  const r=await fetch('/api/config');
-  const c=await r.json();
-  staffOpen=Boolean(c.staffOpen);
-  paintConfig();
-}
-function paintConfig(){
-  document.getElementById('stateText').textContent=staffOpen?'Estado actual: ABIERTA':'Estado actual: CERRADA';
-  document.getElementById('toggleBtn').textContent=staffOpen?'Cerrar postulación':'Abrir postulación';
-}
-async function toggleStaff(){
-  const r=await fetch('/api/config',{
-    method:'PUT',
-    headers:{'Content-Type':'application/json','x-admin-pass':pass},
-    body:JSON.stringify({staffOpen:!staffOpen})
-  });
-  if(!r.ok){notify('No se pudo cambiar el estado de la convocatoria.',true);return;}
-  const d=await r.json();
-  staffOpen=Boolean(d.staffOpen);
-  paintConfig();
-  notify(staffOpen?'Postulación abierta.':'Postulación cerrada.');
-}
-async function load(){
-  const r=await fetch('/api/postulaciones',{headers:{'x-admin-pass':pass}});
-  if(r.ok)render(await r.json());
-}
-async function setStatus(id,status){
-  const r=await fetch('/api/postulaciones/'+encodeURIComponent(id),{
-    method:'PATCH',
-    headers:{'Content-Type':'application/json','x-admin-pass':pass},
-    body:JSON.stringify({status})
-  });
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok){notify(d.error||'No se pudo actualizar el estado.',true);return;}
-  notify(`${id} marcada como ${status}.`);
-  await load();
-}
-async function delItem(id){
-  if(!confirm('¿Eliminar '+id+'?'))return;
-  const r=await fetch('/api/postulaciones/'+encodeURIComponent(id),{
-    method:'DELETE',
-    headers:{'x-admin-pass':pass}
-  });
-  if(!r.ok){notify('No se pudo eliminar.',true);return;}
-  notify(`${id} eliminada.`);
-  await load();
-}
-function render(items){
-  const el=document.getElementById('list');
-  if(!items.length){el.innerHTML='<div class="card">Sin postulaciones todavía.</div>';return;}
-  el.innerHTML=items.map(a=>`<div class="card"><div class="topbar" style="margin:0"><div><strong style="color:var(--purple-bright)">${esc(a.id)}</strong> · ${esc(a.q1)} (${esc(a.createdAt)})</div><span class="badge ${esc(a.status)}">${esc(a.status)}</span></div><div class="ans">Edad: ${esc(a.q2)} | Horas: ${esc(a.q3)} | Tiempo: ${esc(a.q10)} | Activo: ${esc(a.q12)}\nMotivo: ${esc(a.q4)}\nExperiencia previa: ${esc(a.q5)}\nDetalle: ${esc(a.q6)}\nTickets: ${esc(a.q7)}\nReglas: ${esc(a.q8||'-')}\nSelección: ${esc(a.q9)}\nExtra: ${esc(a.q11||'-')}</div><div class="topbar" style="justify-content:flex-start;margin-top:10px"><button class="btn btn-ok" type="button" onclick='setStatus(${jsStr(a.id)},"Aceptada")'>Aceptar</button><button class="btn btn-bad" type="button" onclick='setStatus(${jsStr(a.id)},"Rechazada")'>Rechazar</button><button class="btn" type="button" onclick='setStatus(${jsStr(a.id)},"Pendiente")'>Pendiente</button><button class="btn" type="button" onclick='delItem(${jsStr(a.id)})'>Eliminar</button></div></div>`).join('');
-}
-</script>
+    const passInput = document.getElementById('admin-pass');
+    const toggleBtn = document.getElementById('btn-toggle');
+    const refreshBtn = document.getElementById('btn-refresh');
+    const savePassBtn = document.getElementById('btn-save-pass');
+    const statusMsg = document.getElementById('status-msg');
+    const countEl = document.getElementById('count');
+    const listEl = document.getElementById('postulaciones-list');
+
+    const saved = localStorage.getItem('tcc_admin_pass');
+    if (saved) passInput.value = saved;
+
+    let staffOpen = true;
+    const getPass = () => (passInput.value || 'TCC').trim();
+    const setMsg = (t, err = false) => { statusMsg.textContent = t; statusMsg.className = `status-msg ${err ? 'err' : 'ok'}`; };
+    const renderBtn = () => {
+      toggleBtn.textContent = staffOpen ? 'Convocatoria: ABIERTA (Cerrar)' : 'Convocatoria: CERRADA (Abrir)';
+    };
+
+    savePassBtn.addEventListener('click', () => {
+      localStorage.setItem('tcc_admin_pass', getPass());
+      setMsg('Clave guardada.');
+      cargarTodo();
+    });
+
+    async function cargarConfig() {
+      const r = await fetch('/api/config', { cache: 'no-store' });
+      const d = await r.json();
+      staffOpen = d.staffOpen !== false;
+      renderBtn();
+    }
+
+    async function cargarPostulaciones() {
+      const r = await fetch('/api/postulaciones', { headers: { 'x-admin-pass': getPass() }, cache: 'no-store' });
+      if (r.status === 401) {
+        countEl.textContent = '0';
+        listEl.innerHTML = '<div class="item err">Clave incorrecta.</div>';
+        return;
+      }
+      const rows = await r.json();
+      countEl.textContent = String(rows.length);
+      listEl.innerHTML = rows.length
+        ? rows.slice().reverse().map(p => `<div class="item"><small>#${p.id} — ${p.createdAt || ''}</small><pre>${JSON.stringify(p, null, 2)}</pre></div>`).join('')
+        : '<div class="item">Sin postulaciones.</div>';
+    }
+
+    async function cambiarEstado() {
+      const next = !staffOpen;
+      const r = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': getPass() },
+        body: JSON.stringify({ staffOpen: next })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return setMsg(`No se pudo cambiar el estado de la convocatoria. (${d.error || r.status})`, true);
+      staffOpen = d.staffOpen !== false;
+      renderBtn();
+      setMsg(`Convocatoria actualizada: ${staffOpen ? 'ABIERTA' : 'CERRADA'}.`);
+    }
+
+    async function cargarTodo() {
+      try { await Promise.all([cargarConfig(), cargarPostulaciones()]); }
+      catch (e) { setMsg(`Error: ${e.message}`, true); }
+    }
+
+    toggleBtn.addEventListener('click', cambiarEstado);
+    refreshBtn.addEventListener('click', cargarTodo);
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function createFlakes() {
+      flakes = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.5, speedY: 0.6 + Math.random() * 1.4,
+        drift: (Math.random() - 0.5) * 0.6, alpha: 0.3 + Math.random() * 0.5
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
+        f.y += f.speedY; f.x += f.drift;
+        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    resizeSnow(); createFlakes(); drawSnow();
+    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
+
+    cargarTodo();
+  </script>
 </body>
 </html>
