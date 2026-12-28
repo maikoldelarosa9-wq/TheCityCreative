@@ -9,11 +9,14 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 const DB_FILE = path.join(__dirname, 'postulaciones.json');
 const CFG_FILE = path.join(__dirname, 'config.json');
 
+const BASE_PATH = '/thecity';
 const ALLOWED_STATUS = new Set(['Pendiente', 'Aceptada', 'Rechazada']);
 
 app.use(express.json());
-app.use(express.static(__dirname));
-if (fs.existsSync(PUBLIC_DIR)) app.use(express.static(PUBLIC_DIR));
+app.use(express.static(__dirname, { index: false }));
+if (fs.existsSync(PUBLIC_DIR)) {
+  app.use(express.static(PUBLIC_DIR, { index: false }));
+}
 
 function readDB() {
   if (!fs.existsSync(DB_FILE)) return [];
@@ -36,10 +39,7 @@ function readConfig() {
     const c = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8'));
     const nextNumber =
       Number.isInteger(c.nextNumber) && c.nextNumber >= 1 ? c.nextNumber : 1;
-    return {
-      staffOpen: c.staffOpen !== false,
-      nextNumber
-    };
+    return { staffOpen: c.staffOpen !== false, nextNumber };
   } catch {
     return fallback;
   }
@@ -74,9 +74,10 @@ function sendPage(res, name) {
 }
 
 app.get('/health', (req, res) => res.json({ ok: true }));
-app.get('/', (req, res) => sendPage(res, 'index.html'));
-app.get('/postular.html', (req, res) => sendPage(res, 'postular.html'));
-app.get('/admin.html', (req, res) => sendPage(res, 'admin.html'));
+app.get('/', (req, res) => res.redirect(BASE_PATH));
+app.get(BASE_PATH, (req, res) => sendPage(res, 'index.html'));
+app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
+app.get(`${BASE_PATH}/admin`, (req, res) => sendPage(res, 'admin.html'));
 
 app.get('/api/config', (req, res) => {
   const cfg = readConfig();
