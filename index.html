@@ -3,136 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The City Creatives | Postulación Soporte</title>
+<title>TCC | Solicitudes</title>
 <style>
-:root{color-scheme:dark;--gold:#ffd27b;--cyan:#28d8f7;--pink:#f72bb6;--ok:#22c55e;--bad:#ef4444}
+:root{color-scheme:dark;--gold:#ffd27b;--bg:#09090c;--panel:#121217;--line:#2d2d37;--accent:#f5c2c7}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#173e36 0,#0b1920 32%,#0b0918 70%);color:#f6f5fa;font:16px system-ui,sans-serif;min-height:100vh}
-main{max-width:780px;margin:auto;padding:28px 16px 70px}
-.card{border:1px solid #ffffff20;border-radius:20px;background:#101724e8;box-shadow:0 14px 35px #0004;padding:24px;margin-bottom:16px}
-.hero{border-color:#ffd27b55;text-align:center}
-.banner{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:14px;border:1px solid #ffffff22}
-h1{margin:0 0 6px;color:var(--gold);font-size:clamp(24px,4vw,32px)}
-.muted{color:#b9bfd1;font-size:14px}
-.progress-wrap{margin-top:14px}
-.progress-top{display:flex;justify-content:space-between;font-size:13px;color:#d1d4e0;margin-bottom:6px}
-.bar{height:10px;background:#0b101b;border-radius:999px;overflow:hidden;border:1px solid #ffffff1a}
-.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .2s}
-.question h2{margin:0 0 10px;font-size:16px;color:#fff}
-input,textarea{width:100%;background:#0b101b;border:1px solid #ffffff2a;border-radius:10px;padding:12px;color:#fff;font:inherit;outline:none}
-input:focus,textarea:focus{border-color:var(--cyan)}
-textarea{min-height:92px;resize:vertical}
-.radios{display:flex;gap:14px;flex-wrap:wrap}
-.radio-opt{display:inline-flex;align-items:center;gap:8px;background:#0b101b;border:1px solid #ffffff24;border-radius:10px;padding:10px 14px;cursor:pointer}
-.radio-opt input{width:auto;margin:0}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-button{border:0;border-radius:10px;background:linear-gradient(100deg,#24cde9,#b83edc);color:#fff;padding:12px 20px;font-weight:700;cursor:pointer;font-size:14px}
-.btn-sec{background:#ffffff16}
-#status{margin-top:14px;font-weight:600;min-height:22px}
-footer{text-align:center;color:#9699ad;font-size:12px;margin-top:20px}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#251d0b 0,#0d0e13 42%,#070709 85%);color:#f4f4f6;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 80px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:12px;object-fit:cover;border:1px solid var(--gold)}
+h1{margin:2px 0 6px;font-size:clamp(28px,4vw,40px)}
+.lead{margin:0;color:#b4b7c4}
+.banner{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--line);margin:18px 0 26px}
+.sec{letter-spacing:.18em;font-size:11px;color:#9699a6;text-transform:uppercase;margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.slot{position:relative;background:var(--panel);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:230px}
+.slot::before,.slot::after{content:"";position:absolute;width:14px;height:14px;border-color:#d4d4dc;pointer-events:none}
+.slot::before{top:-1px;left:-1px;border-top:2px solid;border-left:2px solid}
+.slot::after{bottom:-1px;right:-1px;border-bottom:2px solid;border-right:2px solid}
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:4px;background:#22232b;color:#cfd2dc;margin:8px 0 10px}
+.pill.open{background:rgba(255,210,123,.16);color:var(--gold);border:1px solid rgba(255,210,123,.35)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#1b1c24;color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn-accent{background:var(--accent);color:#141013;border-color:transparent}
 </style>
 </head>
 <body>
-<main>
-  <div class="card hero">
-    <img class="banner" src="https://media.discordapp.net/attachments/1366100160928677890/1567745614345801759/gg.png?ex=6aed4c61&is=6aebfae1&hm=12cb5697d04f34fb56b90f3780d5ab4d2ec375d79faa47106b57f764afa1a2ed&=&format=webp&quality=lossless&width=1280&height=960" alt="The City Creatives Banner">
-    <h1>THE CITY CREATIVES</h1>
-    <div class="muted">Formulario de Postulación — Soporte MTA:SA (12 preguntas)</div>
-    <div class="progress-wrap">
-      <div class="progress-top"><span>Progreso</span><strong id="pct">0%</strong></div>
-      <div class="bar"><div class="fill" id="fill"></div></div>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <img class="logo" src="/LOGO_GIRATORIO_GORRO.gif" onerror="this.style.display='none'" alt="Logo TCC">
+      <div><div style="font-size:11px;letter-spacing:.18em;color:#9ea1ad">FACCIONES, TRABAJOS Y MÁS</div><strong style="color:var(--gold)">THE CITY CREATIVES</strong></div>
     </div>
+    <a class="btn" href="/admin.html">Panel Admin</a>
+  </div>
+  <h1>Solicitudes</h1>
+  <p class="lead">Rellena el formulario, el staff lo revisa y gestiona tu solicitud desde el panel administrativo.</p>
+  <img class="banner" src="/BANNER_PERFIL_NAVIDAD.gif" onerror="this.style.display='none'" alt="Banner TCC">
+
+  <div class="sec">Comunidad</div>
+  <div class="grid">
+    <article class="slot">
+      <div>
+        <div style="font-size:11px;letter-spacing:.18em;color:#8c909d">FORMULARIO-SOPORTE-TCC</div>
+        <h2 style="margin:6px 0 0">Soporte MTA:SA</h2>
+        <span class="pill open">ABIERTA</span>
+        <p class="lead">Formulario para formar parte del staff de soporte de TCC.</p>
+      </div>
+      <div style="margin-top:14px"><a class="btn btn-accent" href="/postular.html">Solicitar ↗</a></div>
+    </article>
+    <article class="slot">
+      <div>
+        <div style="font-size:11px;letter-spacing:.18em;color:#8c909d">FORMULARIO-DE-STREAMERS</div>
+        <h2 style="margin:6px 0 0">Formulario de Streamers</h2>
+        <span class="pill">BLOQUEADA</span>
+        <p class="lead">Necesitas cumplir requisitos de comunidad.</p>
+      </div>
+      <div style="margin-top:14px"><button class="btn" disabled>No disponible</button></div>
+    </article>
   </div>
 
-  <form id="form">
-    <div class="card question"><h2>1. Correo electrónico de contacto</h2><input name="q1" type="email" required placeholder="tu@correo.com"></div>
-    <div class="card question"><h2>2. Edad</h2><input name="q2" type="text" required placeholder="Ej: 17 años"></div>
-    <div class="card question"><h2>3. ¿Cuántas horas al día puedes dedicar al servidor?</h2><input name="q3" type="text" required placeholder="Ej: 3 a 5 horas"></div>
-    <div class="card question"><h2>4. ¿Por qué quieres formar parte del Staff de Soporte?</h2><textarea name="q4" required></textarea></div>
-    <div class="card question"><h2>5. ¿Has sido Staff en otro servidor de MTA:SA?</h2><textarea name="q5" required></textarea></div>
-    <div class="card question"><h2>6. Describe tu experiencia previa como Staff</h2><textarea name="q6" required></textarea></div>
-    <div class="card question"><h2>7. ¿Cómo manejas varios reportes o tickets al mismo tiempo?</h2><textarea name="q7" required></textarea></div>
-    <div class="card question"><h2>8. ¿Qué haces si desconoces una regla o respuesta?</h2><textarea name="q8"></textarea></div>
-    <div class="card question"><h2>9. ¿Por qué deberíamos seleccionarte?</h2><textarea name="q9" required></textarea></div>
-    <div class="card question"><h2>10. ¿Cuánto tiempo llevas jugando en el servidor?</h2><input name="q10" type="text" required></div>
-    <div class="card question"><h2>11. Algo extra que quieras añadir sobre tu postulación</h2><textarea name="q11"></textarea></div>
-    <div class="card question">
-      <h2>12. ¿Estás dispuesto a mantenerte activo y cumplir normativas?</h2>
-      <div class="radios">
-        <label class="radio-opt"><input type="radio" name="q12" value="Sí" required> Sí</label>
-        <label class="radio-opt"><input type="radio" name="q12" value="No"> No</label>
+  <div class="sec">Trabajos</div>
+  <div class="grid">
+    <article class="slot">
+      <div>
+        <div style="font-size:11px;letter-spacing:.18em;color:#8c909d">APLICACION-DE-EMS</div>
+        <h2 style="margin:6px 0 0">Aplicación de EMS</h2>
+        <span class="pill">BLOQUEADA</span>
+        <p class="lead">Convocatoria médica cerrada por ahora.</p>
       </div>
-    </div>
-
-    <div class="actions">
-      <button type="submit">Enviar postulación</button>
-      <button type="button" class="btn-sec" id="save">Descargar TXT</button>
-    </div>
-    <div id="status"></div>
-  </form>
-
-  <footer>THE CITY CREATIVES · STAFF SYSTEM</footer>
-</main>
-<script>
-const f = document.getElementById('form');
-const statusEl = document.getElementById('status');
-
-function update() {
-  const qs = [...f.querySelectorAll('.question')];
-  const done = qs.filter(s => [...s.querySelectorAll('input,textarea')].some(x => x.type === 'radio' ? x.checked : x.value.trim())).length;
-  const p = Math.round((done / qs.length) * 100);
-  document.getElementById('pct').textContent = p + '%';
-  document.getElementById('fill').style.width = p + '%';
-}
-
-f.addEventListener('input', update);
-
-function buildTxt() {
-  return 'THE CITY CREATIVES — POSTULACIÓN SOPORTE\n\n' +
-    [...f.querySelectorAll('.question')].map(s => {
-      const title = s.querySelector('h2').innerText;
-      const checked = s.querySelector('input[type="radio"]:checked');
-      const field = s.querySelector('input:not([type="radio"]),textarea');
-      const val = checked ? checked.value : (field ? field.value.trim() : '');
-      return title + '\n' + (val || 'Sin responder');
-    }).join('\n\n');
-}
-
-document.getElementById('save').onclick = () => {
-  const blob = new Blob([buildTxt()], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'postulacion-TCC.txt';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  statusEl.textContent = 'TXT descargado.';
-};
-
-f.onsubmit = async e => {
-  e.preventDefault();
-  statusEl.style.color = '#d1d4e0';
-  statusEl.textContent = 'Enviando postulación...';
-  try {
-    const res = await fetch('/api/postulaciones', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(f).entries()))
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      statusEl.style.color = 'var(--bad)';
-      statusEl.textContent = data.error || 'No se pudo enviar.';
-      return;
-    }
-    statusEl.style.color = 'var(--ok)';
-    statusEl.textContent = 'Postulación enviada. Código: ' + data.id;
-    f.reset();
-    update();
-  } catch {
-    statusEl.style.color = 'var(--bad)';
-    statusEl.textContent = 'Error de conexión.';
-  }
-};
-</script>
+      <div style="margin-top:14px"><button class="btn" disabled>No disponible</button></div>
+    </article>
+    <article class="slot">
+      <div>
+        <div style="font-size:11px;letter-spacing:.18em;color:#8c909d">FORMULARIO-POLICIA</div>
+        <h2 style="margin:6px 0 0">Formulario Policía</h2>
+        <span class="pill">BLOQUEADA</span>
+        <p class="lead">Convocatoria policial cerrada por ahora.</p>
+      </div>
+      <div style="margin-top:14px"><button class="btn" disabled>No disponible</button></div>
+    </article>
+  </div>
+</div>
 </body>
 </html>
