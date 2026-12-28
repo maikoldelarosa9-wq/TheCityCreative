@@ -307,6 +307,12 @@ app.get('/api/tcc/logs', authTccGate, (req, res) => {
   res.json(readLogs());
 });
 
+app.delete('/api/tcc/logs', authTccGate, (req, res) => {
+  const prevCount = readLogs().length;
+  safeWriteJson(LOGS_FILE, []);
+  res.json({ ok: true, cleared: prevCount });
+});
+
 app.post('/api/auth/login', (req, res) => {
   const user = String(req.body?.username || '').trim();
   const pass = String(req.body?.password || '').trim();
