@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TheCityCreatives</title>
-  <link id="favicon" rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=3" />
-  <link rel="shortcut icon" href="/favicon.png?v=3" />
+  <link id="favicon" rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" />
+  <link rel="shortcut icon" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" />
   <style>
     :root {
       --bg-0: #090611; --bg-1: #120b22; --card: rgba(20, 13, 38, 0.88);
@@ -99,7 +99,12 @@
   <div class="app">
     <header class="topbar">
       <a class="brand" href="/thecity">
-        <img id="logo-img" class="brand-logo" src="/logo-circle.png?v=3" alt="Logo TheCityCreatives" />
+        <img
+          id="logo-img"
+          class="brand-logo"
+          src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d"
+          alt="Logo TheCityCreatives"
+        />
         <div>
           <div class="brand-sub">Servidor</div>
           <div class="brand-name">TheCityCreatives</div>
@@ -114,7 +119,12 @@
     </section>
 
     <div class="banner-wrap">
-      <img id="banner-img" class="banner-img" src="/banner.png?v=3" alt="Banner TheCityCreatives" />
+      <img
+        id="banner-img"
+        class="banner-img"
+        src="https://media.discordapp.net/attachments/1582904890378817689/1583715543507148800/BANNER_PERFIL_NAVIDAD.gif?ex=6b329a49&is=6b3148c9&hm=6c6695063e48afef9885e3cb4544e19d11938d4071975f042d1450e9689db71a"
+        alt="Banner TheCityCreatives"
+      />
     </div>
 
     <main class="grid">
@@ -152,4 +162,79 @@
         <label for="wl-nick">Nombre en el servidor / Discord</label>
         <input id="wl-nick" type="text" placeholder="Ej: Mafia#0000" required />
         <label for="wl-age">Edad</label>
-        <input id="wl-age" type="text" placeholder="Ej
+        <input id="wl-age" type="text" placeholder="Ej: 18" required />
+        <div class="card-footer">
+          <button class="btn btn-primary" type="submit">Hacer Whitelist</button>
+          <button id="close-wl-btn" class="btn" type="button">Cerrar</button>
+        </div>
+      </form>
+      <div id="wl-coming" class="coming-box">COMING SOON</div>
+    </div>
+  </div>
+
+  <script>
+    const logoEl = document.getElementById('logo-img');
+    const bannerEl = document.getElementById('banner-img');
+    logoEl.onerror = () => { logoEl.style.display = 'none'; };
+    bannerEl.onerror = () => { bannerEl.style.display = 'none'; };
+
+    const wlModal = document.getElementById('wl-modal');
+    const wlForm = document.getElementById('wl-form');
+    const wlComing = document.getElementById('wl-coming');
+
+    document.getElementById('open-wl-btn').addEventListener('click', () => {
+      wlComing.classList.remove('show');
+      wlModal.classList.add('open');
+    });
+    document.getElementById('close-wl-btn').addEventListener('click', () => {
+      wlModal.classList.remove('open');
+    });
+    wlModal.addEventListener('click', (e) => {
+      if (e.target === wlModal) wlModal.classList.remove('open');
+    });
+    wlForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      wlComing.classList.add('show');
+    });
+
+    fetch('/api/config', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(cfg => {
+        const open = cfg.staffOpen !== false;
+        const badge = document.getElementById('staff-badge');
+        const btn = document.getElementById('postular-btn');
+        badge.textContent = open ? 'Staff Abierta' : 'Staff Cerrada';
+        if (!open) {
+          btn.textContent = 'Cerrada';
+          btn.style.pointerEvents = 'none';
+          btn.style.opacity = '0.55';
+        }
+      })
+      .catch(() => { document.getElementById('staff-badge').textContent = 'Staff Abierta'; });
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function createFlakes() {
+      flakes = Array.from({ length: 100 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.6, speedY: 0.6 + Math.random() * 1.4,
+        drift: (Math.random() - 0.5) * 0.6, alpha: 0.35 + Math.random() * 0.55
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
+        f.y += f.speedY; f.x += f.drift;
+        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    resizeSnow(); createFlakes(); drawSnow();
+    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
+  </script>
+</body>
+</html>
