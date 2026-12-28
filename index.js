@@ -1,153 +1,369 @@
+const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const express = require('express');
-const {
-    Client,
-    Collection,
-    GatewayIntentBits,
-    PermissionFlagsBits,
-    REST,
-    Routes
-} = require('discord.js');
 
-const TOKEN = process.env.TOKEN;
-const PORT = process.env.PORT || 3000;
-const TRAP_FILE = path.join(__dirname, 'trapChannels.json');
-const COMMANDS_DIR = path.join(__dirname, 'commands');
-
-if (!TOKEN) {
-    console.error('Error: No se encontró process.env.TOKEN | .gg | By: Mafia');
-    process.exit(1);
-}
-
-const client = new Client({
-    intents: [
-        GatewayIntentBits.Guilds,
-        GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent
-    ]
-});
-
-client.commands = new Collection();
-
-// --- LEER CANALES TRAMPA DESDE JSON ---
-function getTrapChannels() {
-    if (!fs.existsSync(TRAP_FILE)) return [];
-    try {
-        const data = JSON.parse(fs.readFileSync(TRAP_FILE, 'utf8'));
-        return Array.isArray(data) ? data : [];
-    } catch {
-        return [];
-    }
-}
-
-// --- CARGAR COMANDOS DESDE ./commands ---
-const commandsPayload = [];
-
-if (fs.existsSync(COMMANDS_DIR)) {
-    const commandFiles = fs
-        .readdirSync(COMMANDS_DIR)
-        .filter(file => file.endsWith('.js'));
-
-    for (const file of commandFiles) {
-        const filePath = path.join(COMMANDS_DIR, file);
-        const command = require(filePath);
-
-        if (command && command.data && typeof command.execute === 'function') {
-            client.commands.set(command.data.name, command);
-            commandsPayload.push(command.data.toJSON());
-        } else {
-            console.warn(`Aviso: ${file} no exporta { data, execute } correctamente.`);
-        }
-    }
-}
-
-// --- REGISTRAR SLASH COMMANDS AL ENCENDER ---
-client.once('clientReady', async () => {
-    const rest = new REST({ version: '10' }).setToken(TOKEN);
-
-    try {
-        await rest.put(
-            Routes.applicationCommands(client.user.id),
-            { body: commandsPayload }
-        );
-        console.log(`Bot conectado como ${client.user.tag} | Comandos cargados: ${commandsPayload.length} | .gg | By: Mafia`);
-    } catch (error) {
-        console.error('Error al registrar comandos en Discord:', error);
-    }
-});
-
-// --- EJECUTAR SLASH COMMANDS ---
-client.on('interactionCreate', async (interaction) => {
-    if (!interaction.isChatInputCommand()) return;
-
-    const command = client.commands.get(interaction.commandName);
-    if (!command) return;
-
-    try {
-        await command.execute(interaction);
-    } catch (error) {
-        console.error(`Error ejecutando /${interaction.commandName}:`, error);
-        const replyData = {
-            content: '❌ Hubo un error al ejecutar este comando.',
-            ephemeral: true
-        };
-
-        if (interaction.replied || interaction.deferred) {
-            await interaction.followUp(replyData).catch(() => {});
-        } else {
-            await interaction.reply(replyData).catch(() => {});
-        }
-    }
-});
-
-// --- AUTO-BAN EN CANALES TRAMPA ---
-client.on('messageCreate', async (message) => {
-    if (message.author.bot || !message.guild) return;
-
-    const trapChannels = getTrapChannels();
-    if (!trapChannels.includes(message.channel.id)) return;
-
-    const member = message.member;
-    const botMember = message.guild.members.me;
-    if (!member || !botMember) return;
-
-    if (
-        member.permissions.has(PermissionFlagsBits.Administrator) ||
-        member.roles.highest.position >= botMember.roles.highest.position
-    ) {
-        return;
-    }
-
-    try {
-        await message.delete().catch(() => {});
-        await member.ban({
-            reason: 'Escribió en el canal trampa (/canalban) — .gg | By: Mafia'
-        });
-
-        const notice = await message.channel.send({
-            content: `🔨 **${message.author.tag}** fue baneado automáticamente por escribir en el canal trampa.`
-        });
-        setTimeout(() => notice.delete().catch(() => {}), 5000);
-    } catch (error) {
-        console.error('Error al banear en canal trampa:', error);
-    }
-});
-
-// --- SERVIDOR HTTP BÁSICO (PARA RENDER / WEB) ---
 const app = express();
-app.use(express.json());
+const PORT = process.env.PORT || 10000;
+const ADMIN_PASS = process.env.ADMIN_PASS || 'TCC';
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const DB_FILE = path.join(__dirname, 'postulaciones.json');
+const CFG_FILE = path.join(__dirname, 'config.json');
+const ADMINS_FILE = path.join(__dirname, 'admins.json');
+const LOGS_FILE = path.join(__dirname, 'logs.json');
 
-if (fs.existsSync(path.join(__dirname, 'public'))) {
-    app.use(express.static(path.join(__dirname, 'public')));
+const BASE_PATH = '/thecity';
+const ALLOWED_STATUS = new Set(['Pendiente', 'Aceptada', 'Rechazada']);
+
+app.use(express.json());
+app.use(express.static(__dirname, { index: false }));
+if (fs.existsSync(PUBLIC_DIR)) {
+  app.use(express.static(PUBLIC_DIR, { index: false }));
 }
 
-app.get('/health', (req, res) => {
-    res.status(200).json({ status: 'ok', brand: '.gg | By: Mafia' });
+function nowRD() {
+  return new Date().toLocaleString('es-DO', {
+    timeZone: 'America/Santo_Domingo',
+    hour12: true
+  });
+}
+
+function readDB() {
+  if (!fs.existsSync(DB_FILE)) return [];
+  try {
+    const d = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    return Array.isArray(d) ? d : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeDB(d) {
+  fs.writeFileSync(DB_FILE, JSON.stringify(d, null, 2), 'utf8');
+}
+
+function readConfig() {
+  const fallback = { staffOpen: true, nextNumber: 1 };
+  if (!fs.existsSync(CFG_FILE)) return fallback;
+  try {
+    const c = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8'));
+    const nextNumber =
+      Number.isInteger(c.nextNumber) && c.nextNumber >= 1 ? c.nextNumber : 1;
+    return { staffOpen: c.staffOpen !== false, nextNumber };
+  } catch {
+    return fallback;
+  }
+}
+
+function writeConfig(c) {
+  const current = readConfig();
+  const merged = {
+    staffOpen: c.staffOpen !== undefined ? Boolean(c.staffOpen) : current.staffOpen,
+    nextNumber:
+      Number.isInteger(c.nextNumber) && c.nextNumber >= 1
+        ? c.nextNumber
+        : current.nextNumber
+  };
+  fs.writeFileSync(CFG_FILE, JSON.stringify(merged, null, 2), 'utf8');
+  return merged;
+}
+
+function ensureDefaultAdmins() {
+  const blackyDefault = {
+    username: 'Blacky',
+    password: '0333',
+    canClearLogs: false,
+    createdAt: nowRD()
+  };
+
+  if (!fs.existsSync(ADMINS_FILE)) {
+    const initial = [blackyDefault];
+    fs.writeFileSync(ADMINS_FILE, JSON.stringify(initial, null, 2), 'utf8');
+    return initial;
+  }
+
+  try {
+    const existing = JSON.parse(fs.readFileSync(ADMINS_FILE, 'utf8'));
+    if (!Array.isArray(existing)) return [blackyDefault];
+
+    const hasBlacky = existing.some(
+      a => String(a.username || '').toLowerCase() === 'blacky'
+    );
+    if (!hasBlacky) {
+      existing.push(blackyDefault);
+      fs.writeFileSync(ADMINS_FILE, JSON.stringify(existing, null, 2), 'utf8');
+    }
+    return existing;
+  } catch {
+    return [blackyDefault];
+  }
+}
+
+function readAdmins() {
+  return ensureDefaultAdmins();
+}
+
+function writeAdmins(d) {
+  fs.writeFileSync(ADMINS_FILE, JSON.stringify(d, null, 2), 'utf8');
+}
+
+function readLogs() {
+  if (!fs.existsSync(LOGS_FILE)) return [];
+  try {
+    const d = JSON.parse(fs.readFileSync(LOGS_FILE, 'utf8'));
+    return Array.isArray(d) ? d : [];
+  } catch {
+    return [];
+  }
+}
+
+function pushLog(actor, action, targetId) {
+  const logs = readLogs();
+  logs.unshift({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    actor,
+    action,
+    targetId,
+    createdAt: nowRD()
+  });
+  fs.writeFileSync(LOGS_FILE, JSON.stringify(logs.slice(0, 500), null, 2), 'utf8');
+}
+
+function resolveActor(req) {
+  const user = String(req.headers['x-admin-user'] || '').trim();
+  const pass = String(req.headers['x-admin-pass'] || '').trim();
+  if (!pass) return null;
+
+  if ((!user || user.toUpperCase() === 'OWNER') && pass === ADMIN_PASS) {
+    return { username: 'OWNER (TCC)', isOwner: true, canClearLogs: true };
+  }
+
+  const found = readAdmins().find(
+    a => a.username.toLowerCase() === user.toLowerCase() && a.password === pass
+  );
+  if (found) {
+    return {
+      username: found.username,
+      isOwner: false,
+      canClearLogs: Boolean(found.canClearLogs)
+    };
+  }
+  return null;
+}
+
+function authAdmin(req, res, next) {
+  const actor = resolveActor(req);
+  if (!actor) return res.status(401).json({ error: 'Acceso denegado' });
+  req.adminActor = actor;
+  next();
+}
+
+function authOwnerOnly(req, res, next) {
+  const actor = resolveActor(req);
+  if (!actor || !actor.isOwner) {
+    return res.status(403).json({ error: 'Solo el dueño puede administrar cuentas' });
+  }
+  req.adminActor = actor;
+  next();
+}
+
+function sendPage(res, name) {
+  const p2 = path.join(__dirname, name);
+  const p1 = path.join(PUBLIC_DIR, name);
+  if (fs.existsSync(p2)) return res.type('html').sendFile(p2);
+  if (fs.existsSync(p1)) return res.type('html').sendFile(p1);
+  res.status(404).send('Falta ' + name);
+}
+
+ensureDefaultAdmins();
+
+app.get('/health', (req, res) => res.json({ ok: true, service: 'thecity' }));
+app.get('/', (req, res) => res.redirect(BASE_PATH));
+app.get(BASE_PATH, (req, res) => sendPage(res, 'index.html'));
+app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
+app.get(`${BASE_PATH}/admin`, (req, res) => sendPage(res, 'admin.html'));
+
+app.post('/api/auth/login', (req, res) => {
+  const user = String(req.body?.username || '').trim();
+  const pass = String(req.body?.password || '').trim();
+  if ((!user || user.toUpperCase() === 'OWNER') && pass === ADMIN_PASS) {
+    return res.json({
+      ok: true,
+      username: 'OWNER (TCC)',
+      isOwner: true,
+      canClearLogs: true
+    });
+  }
+  const found = readAdmins().find(
+    a => a.username.toLowerCase() === user.toLowerCase() && a.password === pass
+  );
+  if (!found) {
+    return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+  }
+  res.json({
+    ok: true,
+    username: found.username,
+    isOwner: false,
+    canClearLogs: Boolean(found.canClearLogs)
+  });
 });
 
-app.listen(PORT, () => {
-    console.log(`Servidor escuchando en puerto ${PORT} | .gg | By: Mafia`);
+app.get('/api/admins', authOwnerOnly, (req, res) => {
+  res.json(
+    readAdmins().map(a => ({
+      username: a.username,
+      canClearLogs: Boolean(a.canClearLogs),
+      createdAt: a.createdAt
+    }))
+  );
 });
 
-client.login(TOKEN);
+app.post('/api/admins', authOwnerOnly, (req, res) => {
+  const username = String(req.body?.username || '').trim();
+  const password = String(req.body?.password || '').trim();
+  const canClearLogs = Boolean(req.body?.canClearLogs);
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Completa usuario y contraseña.' });
+  }
+  const admins = readAdmins();
+  if (admins.some(a => a.username.toLowerCase() === username.toLowerCase())) {
+    return res.status(409).json({ error: 'Ese usuario ya existe.' });
+  }
+  admins.push({ username, password, canClearLogs, createdAt: nowRD() });
+  writeAdmins(admins);
+  pushLog(
+    req.adminActor.username,
+    'Creó cuenta admin',
+    `${username} (logs:${canClearLogs ? 'SI' : 'NO'})`
+  );
+  res.status(201).json({ ok: true, username, canClearLogs });
+});
+
+app.patch('/api/admins/:username/permissions', authOwnerOnly, (req, res) => {
+  const target = decodeURIComponent(req.params.username).toLowerCase();
+  const canClearLogs = Boolean(req.body?.canClearLogs);
+  const admins = readAdmins();
+  const acc = admins.find(a => a.username.toLowerCase() === target);
+  if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
+
+  acc.canClearLogs = canClearLogs;
+  writeAdmins(admins);
+  pushLog(
+    req.adminActor.username,
+    canClearLogs ? 'Dio permiso borrar logs' : 'Quitó permiso borrar logs',
+    acc.username
+  );
+  res.json({ ok: true, username: acc.username, canClearLogs });
+});
+
+app.get('/api/logs', authAdmin, (req, res) => {
+  res.json(readLogs());
+});
+
+app.delete('/api/logs', authAdmin, (req, res) => {
+  if (!req.adminActor.canClearLogs) {
+    return res.status(403).json({ error: 'Tu cuenta no tiene permiso para limpiar logs.' });
+  }
+  const prevCount = readLogs().length;
+  const fresh = [
+    {
+      id: `${Date.now()}-clear`,
+      actor: req.adminActor.username,
+      action: `Limpió logs (${prevCount} previos)`,
+      targetId: 'logs.json',
+      createdAt: nowRD()
+    }
+  ];
+  fs.writeFileSync(LOGS_FILE, JSON.stringify(fresh, null, 2), 'utf8');
+  res.json({ ok: true, cleared: prevCount });
+});
+
+app.get('/api/config', (req, res) => {
+  const cfg = readConfig();
+  res.json({ staffOpen: cfg.staffOpen });
+});
+
+app.put('/api/config', authAdmin, (req, res) => {
+  const staffOpen = Boolean(req.body?.staffOpen);
+  const updated = writeConfig({ staffOpen });
+  pushLog(
+    req.adminActor.username,
+    staffOpen ? 'Abrió convocatoria' : 'Cerró convocatoria',
+    'config'
+  );
+  res.json({ ok: true, staffOpen: updated.staffOpen });
+});
+
+app.post('/api/postulaciones', (req, res) => {
+  const cfg = readConfig();
+  if (!cfg.staffOpen) {
+    return res.status(403).json({ error: 'Las postulaciones están cerradas.' });
+  }
+  const b = req.body || {};
+  if (!b.q1 || !b.q2) {
+    return res.status(400).json({ error: 'Completa correo y edad.' });
+  }
+
+  const db = readDB();
+  const maxExisting = db.reduce((max, item) => {
+    const match = String(item.id || '').match(/(\d+)$/);
+    const num = match ? parseInt(match[1], 10) : 0;
+    return num > max ? num : max;
+  }, 0);
+
+  const num = Math.max(cfg.nextNumber, maxExisting + 1);
+  const id = `POSTULACION ${num}`;
+  writeConfig({ nextNumber: num + 1 });
+
+  db.unshift({
+    id,
+    status: 'Pendiente',
+    createdAt: nowRD(),
+    q1: String(b.q1 || '').trim(),
+    q2: String(b.q2 || '').trim(),
+    q3: String(b.q3 || '').trim(),
+    q4: String(b.q4 || '').trim(),
+    q5: String(b.q5 || '').trim(),
+    q6: String(b.q6 || '').trim(),
+    q7: String(b.q7 || '').trim(),
+    q8: String(b.q8 || '').trim(),
+    q9: String(b.q9 || '').trim(),
+    q10: String(b.q10 || '').trim(),
+    q11: String(b.q11 || '').trim(),
+    q12: String(b.q12 || '').trim()
+  });
+
+  writeDB(db);
+  res.json({ ok: true, id });
+});
+
+app.get('/api/postulaciones', authAdmin, (req, res) => res.json(readDB()));
+
+app.patch('/api/postulaciones/:id', authAdmin, (req, res) => {
+  const nextStatus = String(req.body?.status || '').trim();
+  if (!ALLOWED_STATUS.has(nextStatus)) {
+    return res.status(400).json({ error: 'Estado no válido' });
+  }
+  const targetId = decodeURIComponent(req.params.id);
+  const db = readDB();
+  const item = db.find(x => x.id === targetId);
+  if (!item) return res.status(404).json({ error: 'No encontrada' });
+
+  item.status = nextStatus;
+  writeDB(db);
+  pushLog(req.adminActor.username, `Marcó ${nextStatus}`, item.id);
+  res.json({ ok: true, id: item.id, status: item.status });
+});
+
+app.delete('/api/postulaciones/:id', authAdmin, (req, res) => {
+  const targetId = decodeURIComponent(req.params.id);
+  const db = readDB();
+  const filtered = db.filter(x => x.id !== targetId);
+  if (filtered.length === db.length) {
+    return res.status(404).json({ error: 'No encontrada' });
+  }
+  writeDB(filtered);
+  pushLog(req.adminActor.username, 'Eliminó', targetId);
+  res.json({ ok: true });
+});
+
+app.listen(PORT, () => console.log('thecity corriendo en puerto ' + PORT));
