@@ -11,7 +11,7 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0,#3b1666 0,#140c24 42%,
 .wrap{max-width:820px;margin:0 auto;padding:28px 18px 80px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--purple-bright)}
+.logo{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--purple-bright)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
 h2{margin:0 0 8px;font-size:15px}
 input,textarea{width:100%;background:#0b0814;border:1px solid var(--line);border-radius:8px;padding:10px;color:#fff;font:inherit}
@@ -28,7 +28,7 @@ textarea{min-height:84px;resize:vertical}
 <div class="wrap">
   <div class="topbar">
     <div class="brand">
-      <img class="logo" src="https://media.discordapp.net/attachments/1366100160928677890/1586999332429627413/Captura_de_pantalla_2026-12-27_204417.png?ex=6b3357cd&is=6b32064d&hm=01ab75ab888ee6470c1c09dc3d01dd64c6512a5be051fa8ae2cf33dfd3a0d6cb&format=webp&quality=lossless" alt="Logo TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/logo.png'}">
+      <img class="logo" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" alt="Logo TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/logo.png'}">
       <a class="btn" href="/">← Volver</a>
     </div>
     <a class="btn" href="/admin.html">Panel Admin</a>
@@ -76,7 +76,7 @@ f.onsubmit=async e=>{
   const r=await fetch('/api/postulaciones',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f).entries()))});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){st.style.color='var(--bad)';st.textContent=d.error||'Error';return;}
-  st.style.color='var(--ok)';st.textContent='Enviada. Código: '+d.id;f.reset();
+  st.style.color='var(--ok)';st.textContent='Enviada. Registro: '+d.id;f.reset();
 };
 </script>
 </body>
