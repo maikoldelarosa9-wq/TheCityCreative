@@ -1,273 +1,148 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TheCityCreatives | Panel TCC</title>
-  <link id="favicon" rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TheCity Creative — TCC</title>
   <style>
-    :root {
-      --bg-0: #090514; --bg-1: #140a29; --card: rgba(20, 13, 38, 0.92);
-      --border: rgba(168, 85, 247, 0.34); --border-strong: rgba(216, 180, 254, 0.65);
-      --purple-bright: #c084fc; --text: #f5f3ff; --muted: #c4b5fd;
-      --ok: #34d399; --bad: #f87171;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 50% 10%, rgba(147, 51, 234, 0.28), transparent 55%),
-        linear-gradient(180deg, var(--bg-0), var(--bg-1) 58%, var(--bg-0));
-      padding: 20px 24px 96px;
-    }
-    .app { max-width: 1220px; margin: 0 auto; }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-      padding: 14px 22px; border-radius: 20px; background: rgba(13, 8, 26, 0.94);
-      border: 1px solid rgba(168, 85, 247, 0.36); margin-bottom: 28px;
-    }
-    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-right: 10px; }
-    .brand-logo { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; border: 2px solid var(--purple-bright); }
-    .brand-sub { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 800; display: block; }
-    .brand-name { font-size: 17px; font-weight: 900; color: #f3e8ff; }
-    .top-btn {
-      appearance: none; text-decoration: none; color: var(--text); font-size: 14px; font-weight: 700;
-      padding: 10px 18px; border-radius: 12px; background: rgba(25, 16, 48, 0.94);
-      border: 1px solid rgba(168, 85, 247, 0.34); cursor: pointer; white-space: nowrap;
-    }
-    .top-btn:hover, .top-btn.active { border-color: var(--border-strong); background: rgba(147, 51, 234, 0.36); }
-    .btn {
-      appearance: none; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(27, 17, 51, 0.92);
-      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
-    }
-    .btn:hover { border-color: var(--border-strong); background: rgba(147, 51, 234, 0.3); }
-    .btn-primary { background: linear-gradient(135deg, #9333ea, #c084fc); border-color: transparent; color: #fff; }
-    .btn-danger { border-color: rgba(248, 113, 113, 0.55); background: rgba(127, 29, 29, 0.45); color: #fecaca; }
-    .card {
-      padding: 24px; border-radius: 18px; background: var(--card);
-      border: 1px solid var(--border); margin-bottom: 20px;
-    }
-    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-    .login-box { max-width: 440px; margin: 40px auto; }
-    h1 { font-size: 26px; color: var(--purple-bright); margin-bottom: 6px; }
-    .muted { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; text-transform: uppercase; }
-    input[type="text"], input[type="password"] {
-      width: 100%; padding: 11px 13px; border-radius: 10px;
-      border: 1px solid rgba(168, 85, 247, 0.35); background: #0b0716; color: var(--text); font-size: 14px;
-    }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; color: var(--text); }
-    .err { color: var(--bad); font-size: 13px; margin-top: 10px; min-height: 18px; }
-    .ok { color: var(--ok); font-size: 13px; margin-top: 10px; min-height: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
-    .acc-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      padding: 12px 14px; border-radius: 12px; background: #0d081a; border: 1px solid rgba(168, 85, 247, 0.22);
-      margin-bottom: 10px;
-    }
-    .acc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .log-item { padding: 10px 12px; border-radius: 10px; background: #0d081a; border: 1px solid rgba(168, 85, 247, 0.18); margin-bottom: 8px; font-size: 13px; }
-    .hidden { display: none !important; }
+    :root { --bg:#0c0d10; --card:#14161c; --line:#262a35; --txt:#f3f5f8; --muted:#9aa3b2; --acc:#f5c451; --bad:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); background:#101217; }
+    .brand { font-weight:700; letter-spacing:.5px; color:var(--acc); }
+    nav { display:flex; flex-wrap:wrap; gap:8px; }
+    nav a { color:var(--muted); text-decoration:none; padding:6px 12px; border-radius:8px; border:1px solid transparent; font-size:14px; }
+    nav a:hover, nav a.active { color:var(--txt); border-color:var(--line); background:var(--card); }
+    main { max-width:960px; margin:24px auto; padding:0 16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+    input { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:#0c0d10; color:var(--txt); margin-bottom:12px; }
+    button { cursor:pointer; border:1px solid var(--line); background:#1d212b; color:var(--txt); padding:9px 14px; border-radius:8px; font-weight:600; }
+    button.primary { background:var(--acc); color:#111; border-color:var(--acc); }
+    button.danger { background:#3a1418; border-color:#7f1d1d; color:#fecaca; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+    .msg { min-height:20px; font-size:13px; color:#fca5a5; }
+    .meta { font-size:12px; color:var(--muted); }
+    .hidden { display:none; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="topbar-left">
-        <a class="brand" href="/thecity">
-          <img class="brand-logo" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" alt="Logo" />
-          <span>
-            <span class="brand-sub">Servidor</span>
-            <span class="brand-name">TheCityCreatives</span>
-          </span>
-        </a>
-        <a class="top-btn" href="/thecity">Inicio</a>
-        <a class="top-btn" href="/thecity/normativa">Normativa</a>
-        <a class="top-btn" href="/thecity/whitelist">Whitelist</a>
-        <a class="top-btn" href="/thecity/equipo">Equipo</a>
-      </div>
-      <div class="topbar-right">
-        <a class="top-btn" href="/thecity/admin">Panel Admin</a>
-        <a class="top-btn active" href="/thecity/tcc">TCC</a>
-        <button id="logout-btn" class="top-btn hidden" type="button">Salir</button>
-      </div>
-    </header>
+  <header>
+    <div class="brand">THECITY CREATIVE</div>
+    <nav>
+      <a href="/thecity">Inicio</a>
+      <a href="/thecity/postular">Postular</a>
+      <a href="/thecity/whitelist">Whitelist</a>
+      <a href="/thecity/normativa">Normativa</a>
+      <a href="/thecity/equipo">Equipo</a>
+      <a href="/thecity/admin">Admin</a>
+      <a href="/thecity/tcc" class="active">TCC</a>
+    </nav>
+  </header>
 
-    <section id="login-view" class="card login-box">
-      <h1>Acceso TCC</h1>
-      <p class="muted">Acceso restringido.</p>
-      <form id="login-form">
-        <label for="tcc-pass">Clave</label>
-        <input id="tcc-pass" type="password" autocomplete="off" required />
-        <div style="margin-top:16px;">
-          <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center;">Entrar</button>
-        </div>
-        <div id="login-err" class="err"></div>
+  <main>
+    <section id="loginBox" class="card" style="max-width:420px;margin:40px auto;">
+      <h1 style="margin:0 0 12px;font-size:20px;">Acceso TCC</h1>
+      <form id="loginForm" autocomplete="off">
+        <label for="username">Usuario</label>
+        <input id="username" name="username" type="text" autocomplete="off" required />
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button class="primary" type="submit" style="width:100%;">Entrar</button>
+        <div id="loginMsg" class="msg"></div>
       </form>
     </section>
 
-    <section id="panel-view" class="hidden">
-      <div class="grid-2">
-        <article class="card">
-          <h1>Crear cuenta</h1>
-          <p class="muted">Gestión de cuentas y permisos.</p>
-          <form id="create-form">
-            <label for="new-user">Usuario</label>
-            <input id="new-user" type="text" autocomplete="off" required />
-            <label for="new-pass">Contraseña</label>
-            <input id="new-pass" type="password" autocomplete="off" required />
-            <label class="check-row"><input id="new-logs" type="checkbox" /> Permitir limpiar logs</label>
-            <div style="margin-top:16px;"><button class="btn btn-primary" type="submit">Crear cuenta</button></div>
-            <div id="create-msg" class="ok"></div>
-            <div id="create-err" class="err"></div>
-          </form>
-        </article>
-
-        <article class="card">
-          <h2>Cuentas registradas</h2>
-          <p class="muted">Administrar permisos o eliminar cuentas.</p>
-          <div id="accounts-msg" class="ok"></div>
-          <div id="accounts-err" class="err"></div>
-          <div id="accounts-list"></div>
-        </article>
-      </div>
-
-      <article class="card">
-        <div class="card-head">
-          <div>
-            <h2>Auditoría</h2>
-            <p class="muted" style="margin-bottom:0;">Registro de acciones del servidor.</p>
-          </div>
-          <button id="clear-logs-btn" class="btn btn-danger" type="button">Limpiar logs</button>
+    <section id="panelBox" class="hidden">
+      <div class="card row">
+        <div>
+          <h1 style="margin:0;font-size:20px;">Registros TCC</h1>
+          <div class="meta">Sesión firmada activa</div>
         </div>
-        <div id="logs-msg" class="ok"></div>
-        <div id="logs-err" class="err"></div>
-        <div id="logs-list"></div>
-      </article>
+        <div class="row">
+          <button id="clearLogsBtn" class="danger">Limpiar logs</button>
+          <button id="logoutBtn">Cerrar sesión</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="logsList"></div>
+      </div>
     </section>
-  </div>
+  </main>
 
   <script>
-    const TOKEN_KEY = 'tcc_panel_token';
-    let tccToken = sessionStorage.getItem(TOKEN_KEY) || '';
-    const loginView = document.getElementById('login-view');
-    const panelView = document.getElementById('panel-view');
-    const logoutBtn = document.getElementById('logout-btn');
-    const loginForm = document.getElementById('login-form');
-    const loginErr = document.getElementById('login-err');
-    const createForm = document.getElementById('create-form');
-    const createMsg = document.getElementById('create-msg');
-    const createErr = document.getElementById('create-err');
-    const accountsMsg = document.getElementById('accounts-msg');
-    const accountsErr = document.getElementById('accounts-err');
-    const accountsList = document.getElementById('accounts-list');
-    const logsList = document.getElementById('logs-list');
-    const clearLogsBtn = document.getElementById('clear-logs-btn');
-    const logsMsg = document.getElementById('logs-msg');
-    const logsErr = document.getElementById('logs-err');
+    const TOKEN_KEY = 'thecity_panel_token';
+    const $ = id => document.getElementById(id);
+    const getToken = () => sessionStorage.getItem(TOKEN_KEY) || '';
+    const setToken = t => t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY);
 
-    function headers() {
-      return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${tccToken}` };
-    }
-    function showPanel() { loginView.classList.add('hidden'); panelView.classList.remove('hidden'); logoutBtn.classList.remove('hidden'); }
-    function showLogin() { panelView.classList.add('hidden'); logoutBtn.classList.add('hidden'); loginView.classList.remove('hidden'); }
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    async function loadData() {
-      const [accRes, logRes] = await Promise.all([
-        fetch('/api/tcc/admins', { headers: headers(), cache: 'no-store' }),
-        fetch('/api/tcc/logs', { headers: headers(), cache: 'no-store' })
-      ]);
-      if (!accRes.ok || !logRes.ok) { sessionStorage.removeItem(TOKEN_KEY); tccToken = ''; showLogin(); return; }
-      const accounts = await accRes.json();
-      const logs = await logRes.json();
-
-      accountsList.innerHTML = accounts.length
-        ? accounts.map(a => `
-            <div class="acc-item">
-              <div>
-                <strong>${escapeHtml(a.username)}</strong>
-                <div class="muted" style="margin:0;">Creada: ${escapeHtml(a.createdAt || '-')}</div>
-              </div>
-              <div class="acc-actions">
-                <button class="btn" type="button" data-action="perm" data-user="${encodeURIComponent(a.username)}" data-logs="${a.canClearLogs ? '0' : '1'}">
-                  ${a.canClearLogs ? 'Quitar permiso logs' : 'Dar permiso logs'}
-                </button>
-                <button class="btn btn-danger" type="button" data-action="delete" data-user="${encodeURIComponent(a.username)}">Borrar</button>
-              </div>
-            </div>
-          `).join('')
-        : '<p class="muted">No hay cuentas creadas.</p>';
-
-      logsList.innerHTML = logs.length
-        ? logs.slice(0, 50).map(l => `
-            <div class="log-item">
-              <strong>${escapeHtml(l.actor)}</strong> · ${escapeHtml(l.action)} · <span class="muted">${escapeHtml(l.targetId || '')}</span>
-              <div class="muted" style="margin:2px 0 0;">${escapeHtml(l.createdAt || '')}</div>
-            </div>
-          `).join('')
-        : '<p class="muted">Sin registros.</p>';
-    }
-
-    loginForm.addEventListener('submit', async e => {
-      e.preventDefault();
-      loginErr.textContent = '';
-      const pass = document.getElementById('tcc-pass').value.trim();
-      const res = await fetch('/api/tcc/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass }) });
+    async function api(url, opts = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+      const token = getToken();
+      if (token) headers.Authorization = 'Bearer ' + token;
+      const res = await fetch(url, Object.assign({}, opts, { headers }));
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.token) { loginErr.textContent = data.error || 'Credenciales inválidas.'; return; }
-      tccToken = data.token; sessionStorage.setItem(TOKEN_KEY, tccToken); showPanel(); await loadData();
-    });
-
-    createForm.addEventListener('submit', async e => {
-      e.preventDefault();
-      createMsg.textContent = ''; createErr.textContent = '';
-      const username = document.getElementById('new-user').value.trim();
-      const password = document.getElementById('new-pass').value.trim();
-      const canClearLogs = document.getElementById('new-logs').checked;
-      const res = await fetch('/api/tcc/admins', { method: 'POST', headers: headers(), body: JSON.stringify({ username, password, canClearLogs }) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) { createErr.textContent = data.error || 'No se pudo crear la cuenta.'; return; }
-      createMsg.textContent = `Cuenta "${username}" creada.`; createForm.reset(); await loadData();
-    });
-
-    accountsList.addEventListener('click', async e => {
-      const btn = e.target.closest('button[data-user]');
-      if (!btn) return;
-      accountsMsg.textContent = ''; accountsErr.textContent = '';
-      const encodedUser = btn.dataset.user;
-      const username = decodeURIComponent(encodedUser);
-      if (btn.dataset.action === 'perm') {
-        const res = await fetch(`/api/tcc/admins/${encodedUser}/permissions`, { method: 'PATCH', headers: headers(), body: JSON.stringify({ canClearLogs: btn.dataset.logs === '1' }) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) { accountsErr.textContent = data.error || 'No se pudo actualizar el permiso.'; return; }
-        accountsMsg.textContent = `Permisos actualizados para "${username}".`; await loadData();
-      } else if (btn.dataset.action === 'delete') {
-        if (!confirm(`¿Seguro que quieres borrar la cuenta "${username}"?`)) return;
-        const res = await fetch(`/api/tcc/admins/${encodedUser}`, { method: 'DELETE', headers: headers() });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) { accountsErr.textContent = data.error || 'No se pudo borrar la cuenta.'; return; }
-        accountsMsg.textContent = `Cuenta "${username}" eliminada.`; await loadData();
+      if (res.status === 401) {
+        setToken('');
+        $('panelBox').classList.add('hidden');
+        $('loginBox').classList.remove('hidden');
+        $('loginMsg').textContent = 'Sesión expirada o inválida.';
       }
+      return { res, data };
+    }
+
+    async function loadLogs() {
+      const { res, data } = await api('/api/tcc/logs');
+      if (!res.ok) return;
+      const box = $('logsList');
+      if (!Array.isArray(data) || !data.length) {
+        box.innerHTML = '<div class="meta">Sin registros.</div>';
+        return;
+      }
+      box.innerHTML = data.map(l => `
+        <div class="meta" style="padding:6px 0;border-bottom:1px solid #1e222c;">[${escapeHtml(l.createdAt || '')}] <strong>${escapeHtml(l.actor || '')}</strong> — ${escapeHtml(l.action || '')} (${escapeHtml(l.targetId || '')})</div>
+      `).join('');
+    }
+
+    $('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('loginMsg').textContent = '';
+      const { res, data } = await api('/api/tcc/login', {
+        method: 'POST',
+        body: JSON.stringify({ username: $('username').value.trim(), password: $('password').value.trim() })
+      });
+      if (!res.ok || !data.token) {
+        $('loginMsg').textContent = data.error || 'Credenciales inválidas';
+        return;
+      }
+      setToken(data.token);
+      $('loginBox').classList.add('hidden');
+      $('panelBox').classList.remove('hidden');
+      loadLogs();
     });
 
-    clearLogsBtn.addEventListener('click', async () => {
-      logsMsg.textContent = ''; logsErr.textContent = '';
-      if (!confirm('¿Seguro que quieres borrar todos los logs del servidor?')) return;
-      const res = await fetch('/api/tcc/logs', { method: 'DELETE', headers: headers() });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) { logsErr.textContent = data.error || 'No se pudieron limpiar los logs.'; return; }
-      logsMsg.textContent = `Se eliminaron ${data.cleared ?? 0} logs.`; await loadData();
+    $('clearLogsBtn').addEventListener('click', async () => {
+      await api('/api/tcc/logs', { method: 'DELETE' });
+      loadLogs();
     });
 
-    logoutBtn.addEventListener('click', () => { sessionStorage.removeItem(TOKEN_KEY); tccToken = ''; showLogin(); });
-    if (tccToken) { showPanel(); loadData(); }
+    $('logoutBtn').addEventListener('click', () => {
+      setToken('');
+      $('username').value = '';
+      $('password').value = '';
+      $('panelBox').classList.add('hidden');
+      $('loginBox').classList.remove('hidden');
+    });
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    if (getToken()) {
+      $('loginBox').classList.add('hidden');
+      $('panelBox').classList.remove('hidden');
+      loadLogs();
+    }
   </script>
 </body>
 </html>
