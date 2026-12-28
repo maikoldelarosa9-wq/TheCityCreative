@@ -1,84 +1,99 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TCC WEB | Postulación</title>
-<link rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d">
-<style>
-:root{color-scheme:dark;--purple:#a855f7;--purple-bright:#c084fc;--panel:#130f1f;--line:#32244d;--ok:#22c55e;--bad:#ef4444}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#3b1666 0,#140c24 42%,#07060c 85%);color:#f5f3ff;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:820px;margin:0 auto;padding:28px 18px 80px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--purple-bright)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
-h2{margin:0 0 8px;font-size:15px}
-input,textarea{width:100%;background:#0b0814;border:1px solid var(--line);border-radius:8px;padding:10px;color:#fff;font:inherit}
-textarea{min-height:84px;resize:vertical}
-.radios{display:flex;gap:12px}
-.radio{display:inline-flex;align-items:center;gap:6px;background:#0b0814;border:1px solid var(--line);padding:8px 12px;border-radius:8px}
-.radio input{width:auto}
-.btn{border:1px solid var(--line);background:#1d1530;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;cursor:pointer}
-.btn-accent{background:linear-gradient(100deg,#7e22ce,#a855f7);color:#fff;border-color:transparent}
-.hidden{display:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCC | Postular</title>
+  <link rel="icon" href="/logo-circle.png" />
+  <style>
+    body {
+      min-height: 100vh; margin: 0; font-family: system-ui, sans-serif;
+      color: #f5f3ff; background: linear-gradient(180deg, #090611, #120b22 60%, #090611);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .box {
+      width: 100%; max-width: 560px; padding: 28px; border-radius: 18px;
+      background: rgba(20, 13, 38, 0.92); border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    .muted { color: #b7a8d8; font-size: 14px; margin-bottom: 18px; }
+    label { display: block; font-size: 13px; color: #d8b4fe; margin: 12px 0 6px; }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(168, 85, 247, 0.35); background: #0d081a; color: #f5f3ff;
+    }
+    .row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    button, a.btn {
+      padding: 10px 16px; border-radius: 10px; border: 0; cursor: pointer;
+      text-decoration: none; font-weight: 700; font-size: 14px;
+    }
+    .primary { background: linear-gradient(135deg, #9333ea, #c084fc); color: #fff; }
+    .ghost { background: #1e1338; color: #f5f3ff; border: 1px solid rgba(168, 85, 247, 0.35); }
+    #msg { margin-top: 14px; font-weight: 700; }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="brand">
-      <img class="logo" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" alt="Logo TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/logo.png'}">
-      <a class="btn" href="/thecity">← Volver</a>
-    </div>
-    <a class="btn" href="/thecity/admin">Panel Admin</a>
-  </div>
-  <h1 style="color:var(--purple-bright)">Postulación al Staff · TCC WEB</h1>
-
-  <div class="card hidden" id="closedBox">
-    <h2>Postulaciones cerradas</h2>
-    <p style="color:#c4b5fd">Por ahora no se reciben solicitudes. Vuelve a intentarlo más tarde.</p>
-  </div>
-
-  <form id="form">
-    <div class="card q"><h2>1. Correo electrónico</h2><input name="q1" type="email" required></div>
-    <div class="card q"><h2>2. Edad</h2><input name="q2" required></div>
-    <div class="card q"><h2>3. Horas al día disponibles</h2><input name="q3" required></div>
-    <div class="card q"><h2>4. ¿Por qué quieres formar parte del Staff?</h2><textarea name="q4" required></textarea></div>
-    <div class="card q"><h2>5. ¿Has sido Staff en otra comunidad o proyecto?</h2><textarea name="q5" required></textarea></div>
-    <div class="card q"><h2>6. Describe tu experiencia previa</h2><textarea name="q6" required></textarea></div>
-    <div class="card q"><h2>7. ¿Cómo manejas varios tickets o consultas a la vez?</h2><textarea name="q7" required></textarea></div>
-    <div class="card q"><h2>8. ¿Qué haces si desconoces una regla?</h2><textarea name="q8"></textarea></div>
-    <div class="card q"><h2>9. ¿Por qué deberíamos seleccionarte?</h2><textarea name="q9" required></textarea></div>
-    <div class="card q"><h2>10. Tiempo participando en la comunidad</h2><input name="q10" required></div>
-    <div class="card q"><h2>11. Extra</h2><textarea name="q11"></textarea></div>
-    <div class="card q"><h2>12. ¿Cumplirás normativas y actividad?</h2>
-      <div class="radios">
-        <label class="radio"><input type="radio" name="q12" value="Sí" required> Sí</label>
-        <label class="radio"><input type="radio" name="q12" value="No"> No</label>
+  <div class="box">
+    <h1>TCC <span style="color:#c084fc">|</span> Postulación</h1>
+    <p id="estado" class="muted">Verificando convocatoria...</p>
+    <form id="form">
+      <label>Usuario de Discord</label>
+      <input name="discord" required placeholder="ej. kevin_tcc" />
+      <label>Edad</label>
+      <input name="edad" type="number" min="12" max="99" required />
+      <label>Área</label>
+      <select name="area">
+        <option value="Staff / Moderación">Staff / Moderación</option>
+        <option value="Soporte">Soporte</option>
+        <option value="Desarrollo / Scripts">Desarrollo / Scripts</option>
+        <option value="Diseño / Multimedia">Diseño / Multimedia</option>
+      </select>
+      <label>¿Por qué quieres unirte?</label>
+      <textarea name="motivo" rows="4" required></textarea>
+      <div class="row">
+        <button id="submit-btn" class="primary" type="submit">Enviar postulación</button>
+        <a class="btn ghost" href="/thecity">Volver</a>
       </div>
-    </div>
-    <button class="btn btn-accent" type="submit">Enviar postulación</button>
-    <p id="st" style="font-weight:700"></p>
-  </form>
-</div>
-<script>
-fetch('/api/config').then(r=>r.json()).then(cfg=>{
-  if(!cfg.staffOpen){
-    document.getElementById('form').classList.add('hidden');
-    document.getElementById('closedBox').classList.remove('hidden');
-  }
-}).catch(()=>{});
-const f=document.getElementById('form'),st=document.getElementById('st');
-f.onsubmit=async e=>{
-  e.preventDefault();
-  st.style.color='var(--purple-bright)';st.textContent='Enviando...';
-  const r=await fetch('/api/postulaciones',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f).entries()))});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok){st.style.color='var(--bad)';st.textContent=d.error||'Error';return;}
-  st.style.color='var(--ok)';st.textContent='Enviada. Registro: '+d.id;f.reset();
-};
-</script>
+    </form>
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const estado = document.getElementById('estado');
+    const submitBtn = document.getElementById('submit-btn');
+    const msg = document.getElementById('msg');
+
+    fetch('/api/config', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(cfg => {
+        if (cfg.staffOpen === false) {
+          estado.textContent = 'La convocatoria está CERRADA por el momento.';
+          submitBtn.disabled = true;
+        } else {
+          estado.textContent = 'Convocatoria ABIERTA. Completa tus datos.';
+        }
+      })
+      .catch(() => { estado.textContent = 'Completa tus datos para postular.'; });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries());
+      const res = await fetch('/api/postulaciones', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        msg.style.color = '#f87171';
+        msg.textContent = out.error || 'No se pudo enviar.';
+        return;
+      }
+      msg.style.color = '#34d399';
+      msg.textContent = 'Postulación enviada correctamente.';
+      form.reset();
+    });
+  </script>
 </body>
 </html>
