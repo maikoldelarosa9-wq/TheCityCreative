@@ -315,6 +315,21 @@ app.patch('/api/tcc/admins/:username/permissions', authTccGate, (req, res) => {
   res.json({ ok: true, username: acc.username, canClearLogs });
 });
 
+app.delete('/api/tcc/admins/:username', authTccGate, (req, res) => {
+  const target = decodeURIComponent(req.params.username).trim().toLowerCase();
+  if (!target || target === 'owner') {
+    return res.status(400).json({ error: 'No se puede borrar esa cuenta.' });
+  }
+  const admins = readAdmins();
+  const acc = admins.find(a => a.username.toLowerCase() === target);
+  if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
+
+  const filtered = admins.filter(a => a.username.toLowerCase() !== target);
+  writeAdmins(filtered);
+  pushLog(req.tccActor.username, 'Eliminó cuenta admin (TCC)', acc.username);
+  res.json({ ok: true, username: acc.username });
+});
+
 app.get('/api/tcc/logs', authTccGate, (req, res) => {
   res.json(readLogs());
 });
@@ -402,6 +417,21 @@ app.patch('/api/admins/:username/permissions', authOwnerOnly, (req, res) => {
     acc.username
   );
   res.json({ ok: true, username: acc.username, canClearLogs });
+});
+
+app.delete('/api/admins/:username', authOwnerOnly, (req, res) => {
+  const target = decodeURIComponent(req.params.username).trim().toLowerCase();
+  if (!target || target === 'owner') {
+    return res.status(400).json({ error: 'No se puede borrar esa cuenta.' });
+  }
+  const admins = readAdmins();
+  const acc = admins.find(a => a.username.toLowerCase() === target);
+  if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
+
+  const filtered = admins.filter(a => a.username.toLowerCase() !== target);
+  writeAdmins(filtered);
+  pushLog(req.adminActor.username, 'Eliminó cuenta admin', acc.username);
+  res.json({ ok: true, username: acc.username });
 });
 
 app.get('/api/logs', authAdmin, (req, res) => {
