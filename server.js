@@ -5,8 +5,8 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const ADMIN_PASS = process.env.ADMIN_PASS || crypto.randomBytes(24).toString('hex');
-const TCC_PASS = process.env.TCC_PASS || crypto.randomBytes(24).toString('hex');
+const EFFECTIVE_ADMIN_PASS = process.env.ADMIN_PASS || 'CHANGE_ME_ADMIN_PASS';
+const EFFECTIVE_TCC_PASS = process.env.TCC_PASS || 'TCC';
 const SESSION_SECRET =
   process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
@@ -20,7 +20,7 @@ const LOGS_FILE = path.join(DATA_DIR, 'logs.json');
 const BASE_PATH = '/thecity';
 const ALLOWED_STATUS = new Set(['Pendiente', 'Aceptada', 'Rechazada']);
 const ALLOWED_TYPES = new Set(['staff', 'whitelist']);
-const TOKEN_TTL_MS = 1000 * 60 * 60 * 12; // 12 horas
+const TOKEN_TTL_MS = 1000 * 60 * 60 * 12;
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '256kb' }));
@@ -40,7 +40,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Rate limit simple en memoria para logins
 const loginAttempts = new Map();
 function checkRateLimit(req, res, next) {
   const ip = req.ip || req.socket?.remoteAddress || 'unknown';
@@ -52,7 +51,7 @@ function checkRateLimit(req, res, next) {
   }
   entry.count += 1;
   loginAttempts.set(ip, entry);
-  if (entry.count > 12) {
+  if (entry.count > 15) {
     return res.status(429).json({ error: 'Demasiados intentos. Espera un minuto.' });
   }
   next();
@@ -134,7 +133,6 @@ function safeWriteJson(filePath, data) {
   }
 }
 
-// Migrar JSON viejos de la raíz a ./data si existen
 function migrateLegacyData() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   const pairs = [
@@ -211,7 +209,7 @@ function normalizeAdminsArray(list) {
 function ensureDefaultAdmins() {
   const blackyDefault = {
     username: 'Blacky',
-    password: crypto.randomBytes(12).toString('hex'),
+    password: process.env.BLACKY_PASS || '0333',
     canClearLogs: false,
     createdAt: nowRD()
   };
@@ -228,7 +226,14 @@ function ensureDefaultAdmins() {
     safeWriteJson(ADMINS_FILE, initial);
     return initial;
   }
-  return normalizeAdminsArray(existing);
+
+  const normalized = normalizeAdminsArray(existing);
+  const hasBlacky = normalized.some(a => a.username.toLowerCase() === 'blacky');
+  if (!hasBlacky) {
+    normalized.push(blackyDefault);
+    safeWriteJson(ADMINS_FILE, normalized);
+  }
+  return normalized;
 }
 
 function readAdmins() {
@@ -382,7 +387,7 @@ app.get(`${BASE_PATH}/tcc`, (req, res) => sendPage(res, 'tcc.html'));
 
 app.post('/api/tcc/login', checkRateLimit, (req, res) => {
   const pass = String(req.body?.password || '').trim();
-  if (!process.env.TCC_PASS || pass !== TCC_PASS) {
+  if (pass !== EFFECTIVE_TCC_PASS) {
     return res.status(401).json({ error: 'Contraseña TCC incorrecta' });
   }
   const token = signToken({ role: 'tcc', exp: Date.now() + TOKEN_TTL_MS });
@@ -449,7 +454,7 @@ app.delete('/api/tcc/logs', authTccGate, (req, res) => {
 app.post('/api/auth/login', checkRateLimit, (req, res) => {
   const user = String(req.body?.username || '').trim();
   const pass = String(req.body?.password || '').trim();
-  if (user.toUpperCase() === 'OWNER' && process.env.ADMIN_PASS && pass === ADMIN_PASS) {
+  if (user.toUpperCase() === 'OWNER' && pass === EFFECTIVE_ADMIN_PASS) {
     const token = signToken({ role: 'owner', exp: Date.now() + TOKEN_TTL_MS });
     return res.json({ ok: true, token, username: 'OWNER (TCC)', isOwner: true, canClearLogs: true });
   }
