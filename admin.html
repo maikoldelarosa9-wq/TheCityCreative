@@ -1,438 +1,226 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TheCityCreatives | Panel Admin</title>
-  <link id="favicon" rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TheCity Creative — Admin</title>
   <style>
-    :root {
-      --bg-0: #090514;
-      --bg-1: #140a29;
-      --card: rgba(18, 10, 36, 0.92);
-      --border: rgba(168, 85, 247, 0.34);
-      --border-strong: rgba(216, 180, 254, 0.72);
-      --purple-bright: #c084fc;
-      --text: #f5f3ff;
-      --muted: #c4b5fd;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --bad: #f87171;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 50% 10%, rgba(147, 51, 234, 0.28), transparent 55%),
-        linear-gradient(180deg, var(--bg-0), var(--bg-1) 58%, var(--bg-0));
-      padding: 20px 24px 96px;
-      overflow-x: hidden;
-      position: relative;
-    }
-    #stars { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-    .app { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; }
-
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-      padding: 14px 22px; border-radius: 20px;
-      background: rgba(13, 8, 26, 0.94); border: 1px solid rgba(168, 85, 247, 0.36);
-      margin-bottom: 28px;
-    }
-    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-right: 10px; }
-    .brand-logo { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; border: 2px solid var(--purple-bright); }
-    .brand-sub { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 800; display: block; }
-    .brand-name { font-size: 17px; font-weight: 900; color: #f3e8ff; }
-    .top-btn {
-      appearance: none; text-decoration: none; color: var(--text); font-size: 14px; font-weight: 700;
-      padding: 10px 18px; border-radius: 12px; background: rgba(25, 16, 48, 0.94);
-      border: 1px solid rgba(168, 85, 247, 0.34); cursor: pointer; white-space: nowrap;
-    }
-    .top-btn:hover, .top-btn.active { border-color: var(--border-strong); background: rgba(147, 51, 234, 0.36); }
-
-    .card {
-      padding: 24px; border-radius: 18px; background: var(--card);
-      border: 1px solid var(--border); margin-bottom: 20px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
-    }
-    .login-box { max-width: 440px; margin: 40px auto; }
-    h1 { font-size: 28px; color: var(--purple-bright); margin-bottom: 6px; }
-    h2 { font-size: 20px; color: #fff; margin-bottom: 6px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; text-transform: uppercase; }
-    input[type="text"], input[type="password"], select {
-      width: 100%; padding: 11px 13px; border-radius: 10px;
-      border: 1px solid rgba(168, 85, 247, 0.35); background: #0b0716; color: var(--text); font-size: 14px;
-    }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; }
-    .btn {
-      appearance: none; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(27, 17, 51, 0.94);
-      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    }
-    .btn:hover { border-color: var(--border-strong); background: rgba(147, 51, 234, 0.32); }
-    .btn-primary { background: linear-gradient(135deg, #9333ea, #c084fc); border-color: transparent; color: #fff; }
-    .btn-ok { border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
-    .btn-warn { border-color: rgba(251, 191, 36, 0.5); color: #fde68a; }
-    .btn-danger { border-color: rgba(248, 113, 113, 0.55); background: rgba(127, 29, 29, 0.45); color: #fecaca; }
-
-    .err { color: var(--bad); font-size: 13px; margin-top: 10px; min-height: 18px; }
-    .ok { color: var(--ok); font-size: 13px; margin-top: 10px; min-height: 18px; }
-    .hidden { display: none !important; }
-
-    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-
-    .post-card {
-      padding: 18px; border-radius: 14px; background: #0d081b;
-      border: 1px solid rgba(168, 85, 247, 0.24); margin-bottom: 14px;
-    }
-    .post-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-    .status-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      border: 1px solid rgba(192, 132, 252, 0.35); background: rgba(88, 28, 135, 0.4);
-    }
-    .qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
-    @media (max-width: 780px) { .qa-grid { grid-template-columns: 1fr; } }
-    .qa { padding: 10px 12px; border-radius: 10px; background: rgba(20, 12, 40, 0.85); font-size: 13px; }
-    .qa span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
-    .acc-item, .log-item {
-      padding: 12px 14px; border-radius: 12px; background: #0d081a;
-      border: 1px solid rgba(168, 85, 247, 0.22); margin-bottom: 10px; font-size: 13px;
-    }
-    .acc-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    :root { --bg:#0c0d10; --card:#14161c; --line:#262a35; --txt:#f3f5f8; --muted:#9aa3b2; --acc:#f5c451; --ok:#22c55e; --bad:#ef4444; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); background:#101217; }
+    .brand { font-weight:700; letter-spacing:.5px; color:var(--acc); }
+    nav { display:flex; flex-wrap:wrap; gap:8px; }
+    nav a { color:var(--muted); text-decoration:none; padding:6px 12px; border-radius:8px; border:1px solid transparent; font-size:14px; }
+    nav a:hover, nav a.active { color:var(--txt); border-color:var(--line); background:var(--card); }
+    main { max-width:1060px; margin:24px auto; padding:0 16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
+    h1,h2 { margin:0 0 12px; font-size:20px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+    input { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:#0c0d10; color:var(--txt); margin-bottom:12px; }
+    button { cursor:pointer; border:1px solid var(--line); background:#1d212b; color:var(--txt); padding:9px 14px; border-radius:8px; font-weight:600; }
+    button.primary { background:var(--acc); color:#111; border-color:var(--acc); }
+    button.danger { background:#3a1418; border-color:#7f1d1d; color:#fecaca; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+    .msg { min-height:20px; font-size:13px; color:#fca5a5; margin-top:6px; }
+    .item { border:1px solid var(--line); border-radius:10px; padding:14px; margin-top:10px; background:#101217; }
+    .meta { font-size:12px; color:var(--muted); margin-bottom:8px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid var(--line); }
+    .hidden { display:none; }
+    pre { margin:0; white-space:pre-wrap; font-size:12px; color:#d1d5db; }
   </style>
 </head>
 <body>
-  <canvas id="stars"></canvas>
-  <div class="app">
-    <header class="topbar">
-      <div class="topbar-left">
-        <a class="brand" href="/thecity">
-          <img class="brand-logo" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" alt="Logo" />
-          <span>
-            <span class="brand-sub">Servidor</span>
-            <span class="brand-name">TheCityCreatives</span>
-          </span>
-        </a>
-        <a class="top-btn" href="/thecity">Inicio</a>
-        <a class="top-btn" href="/thecity/normativa">Normativa</a>
-        <a class="top-btn" href="/thecity/whitelist">Whitelist</a>
-        <a class="top-btn" href="/thecity/equipo">Equipo</a>
-      </div>
-      <div class="topbar-right">
-        <a class="top-btn active" href="/thecity/admin">Panel Admin</a>
-        <a class="top-btn" href="/thecity/tcc">TCC</a>
-        <button id="logout-btn" class="top-btn hidden" type="button">Salir</button>
-      </div>
-    </header>
+  <header>
+    <div class="brand">THECITY CREATIVE</div>
+    <nav>
+      <a href="/thecity">Inicio</a>
+      <a href="/thecity/postular">Postular</a>
+      <a href="/thecity/whitelist">Whitelist</a>
+      <a href="/thecity/normativa">Normativa</a>
+      <a href="/thecity/equipo">Equipo</a>
+      <a href="/thecity/admin" class="active">Admin</a>
+      <a href="/thecity/tcc">TCC</a>
+    </nav>
+  </header>
 
-    <section id="login-view" class="card login-box">
+  <main>
+    <section id="loginBox" class="card" style="max-width:420px;margin:40px auto;">
       <h1>Panel Admin</h1>
-      <p class="muted" style="margin-bottom:14px;">Acceso restringido.</p>
-      <form id="login-form">
-        <label for="admin-user">Usuario</label>
-        <input id="admin-user" type="text" autocomplete="off" required />
-        <label for="admin-pass">Contraseña</label>
-        <input id="admin-pass" type="password" autocomplete="off" required />
-        <div style="margin-top:16px;">
-          <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center;">Entrar</button>
-        </div>
-        <div id="login-err" class="err"></div>
+      <form id="loginForm" autocomplete="off">
+        <label for="username">Usuario</label>
+        <input id="username" name="username" type="text" autocomplete="off" required />
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button class="primary" type="submit" style="width:100%;">Entrar</button>
+        <div id="loginMsg" class="msg"></div>
       </form>
     </section>
 
-    <section id="panel-view" class="hidden">
-      <div class="card toolbar">
+    <section id="panelBox" class="hidden">
+      <div class="card row">
         <div>
-          <h1 id="session-title" style="margin-bottom:2px;">Panel Admin</h1>
-          <div id="session-meta" class="muted"></div>
+          <h1 style="margin:0;">Gestión de Postulaciones</h1>
+          <div id="actorInfo" class="meta" style="margin:4px 0 0;"></div>
         </div>
-        <div class="row-actions">
-          <button id="toggle-staff-btn" class="btn" type="button">Convocatoria Staff: ...</button>
-          <button id="refresh-btn" class="btn" type="button">Actualizar</button>
+        <div class="row">
+          <button id="toggleStaffBtn">Convocatoria Staff: ...</button>
+          <button id="logoutBtn" class="danger">Cerrar sesión</button>
         </div>
       </div>
 
-      <div class="tabs">
-        <button class="btn btn-primary" type="button" data-tab="postulaciones">Postulaciones</button>
-        <button class="btn" type="button" data-tab="logs">Logs</button>
-        <button id="owners-tab-btn" class="btn hidden" type="button" data-tab="cuentas">Cuentas</button>
+      <div class="card">
+        <h2>Postulaciones</h2>
+        <div id="appsList"></div>
       </div>
 
-      <section id="tab-postulaciones" class="card">
-        <div class="toolbar" style="margin-bottom:14px;">
-          <div class="row-actions">
-            <select id="type-filter" style="width:auto;">
-              <option value="">Todas</option>
-              <option value="staff">Staff</option>
-              <option value="whitelist">Whitelist</option>
-            </select>
-            <select id="status-filter" style="width:auto;">
-              <option value="">Todos los estados</option>
-              <option value="Pendiente">Pendiente</option>
-              <option value="Aceptada">Aceptada</option>
-              <option value="Rechazada">Rechazada</option>
-            </select>
-          </div>
-          <div id="posts-msg" class="ok" style="margin:0;"></div>
+      <div class="card">
+        <div class="row">
+          <h2 style="margin:0;">Logs</h2>
+          <button id="clearLogsBtn" class="danger">Limpiar logs</button>
         </div>
-        <div id="posts-err" class="err"></div>
-        <div id="posts-list"></div>
-      </section>
-
-      <section id="tab-logs" class="card hidden">
-        <div class="toolbar" style="margin-bottom:14px;">
-          <h2>Registro de actividad</h2>
-          <button id="clear-logs-btn" class="btn btn-danger" type="button">Limpiar logs</button>
-        </div>
-        <div id="logs-msg" class="ok"></div>
-        <div id="logs-err" class="err"></div>
-        <div id="logs-list"></div>
-      </section>
-
-      <section id="tab-cuentas" class="card hidden">
-        <div class="grid-2">
-          <div>
-            <h2>Crear cuenta</h2>
-            <form id="create-admin-form">
-              <label for="adm-user">Usuario</label>
-              <input id="adm-user" type="text" autocomplete="off" required />
-              <label for="adm-pass">Contraseña</label>
-              <input id="adm-pass" type="password" autocomplete="off" required />
-              <label class="check-row"><input id="adm-logs" type="checkbox" /> Permitir limpiar logs</label>
-              <div style="margin-top:14px;"><button class="btn btn-primary" type="submit">Crear</button></div>
-              <div id="adm-create-msg" class="ok"></div>
-              <div id="adm-create-err" class="err"></div>
-            </form>
-          </div>
-          <div>
-            <h2>Cuentas registradas</h2>
-            <div id="adm-list-err" class="err"></div>
-            <div id="adm-list"></div>
-          </div>
-        </div>
-      </section>
+        <div id="logsList" style="margin-top:10px;"></div>
+      </div>
     </section>
-  </div>
+  </main>
 
   <script>
-    const TOKEN_KEY = 'admin_panel_token';
-    const SESSION_KEY = 'admin_panel_session';
-
-    let adminToken = sessionStorage.getItem(TOKEN_KEY) || '';
-    let sessionInfo = (() => {
-      try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); }
-      catch { return null; }
-    })();
-
-    let allPosts = [];
+    const TOKEN_KEY = 'thecity_panel_token';
     let staffOpen = true;
 
-    const loginView = document.getElementById('login-view');
-    const panelView = document.getElementById('panel-view');
-    const logoutBtn = document.getElementById('logout-btn');
-    const loginForm = document.getElementById('login-form');
-    const loginErr = document.getElementById('login-err');
-    const sessionTitle = document.getElementById('session-title');
-    const sessionMeta = document.getElementById('session-meta');
-    const ownersTabBtn = document.getElementById('owners-tab-btn');
-    const toggleStaffBtn = document.getElementById('toggle-staff-btn');
-    const refreshBtn = document.getElementById('refresh-btn');
-    const typeFilter = document.getElementById('type-filter');
-    const statusFilter = document.getElementById('status-filter');
-    const postsList = document.getElementById('posts-list');
-    const postsMsg = document.getElementById('posts-msg');
-    const postsErr = document.getElementById('posts-err');
-    const logsList = document.getElementById('logs-list');
-    const logsMsg = document.getElementById('logs-msg');
-    const logsErr = document.getElementById('logs-err');
-    const clearLogsBtn = document.getElementById('clear-logs-btn');
+    const $ = id => document.getElementById(id);
+    const getToken = () => sessionStorage.getItem(TOKEN_KEY) || '';
+    const setToken = t => t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY);
 
-    function authHeaders() {
-      return {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${adminToken}`
-      };
+    async function api(url, opts = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+      const token = getToken();
+      if (token) headers.Authorization = 'Bearer ' + token;
+      const res = await fetch(url, Object.assign({}, opts, { headers }));
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        setToken('');
+        showLogin('Sesión expirada o inválida.');
+      }
+      return { res, data };
     }
 
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
+    function showLogin(msg = '') {
+      $('panelBox').classList.add('hidden');
+      $('loginBox').classList.remove('hidden');
+      $('loginMsg').textContent = msg;
     }
 
-    function forceLogout(msg = '') {
-      adminToken = '';
-      sessionInfo = null;
-      sessionStorage.removeItem(TOKEN_KEY);
-      sessionStorage.removeItem(SESSION_KEY);
-      panelView.classList.add('hidden');
-      logoutBtn.classList.add('hidden');
-      loginView.classList.remove('hidden');
-      if (msg) loginErr.textContent = msg;
-    }
-
-    function showPanel() {
-      loginView.classList.add('hidden');
-      panelView.classList.remove('hidden');
-      logoutBtn.classList.remove('hidden');
-      sessionTitle.textContent = `Panel Admin · ${sessionInfo?.username || ''}`;
-      sessionMeta.textContent = sessionInfo?.isOwner
-        ? 'Acceso completo'
-        : `Limpiar logs: ${sessionInfo?.canClearLogs ? 'Sí' : 'No'}`; ownersTabBtn.classList.toggle('hidden', !sessionInfo?.isOwner); clearLogsBtn.classList.toggle('hidden', !(sessionInfo?.isOwner \vert{}\vert{} sessionInfo?.canClearLogs)); }  function renderPosts() { const t = typeFilter.value; const s = statusFilter.value; const rows = allPosts.filter(p => (!t \vert{}\vert{} p.type === t) && (!s \vert{}\vert{} p.status === s)); if (!rows.length) { postsList.innerHTML = '<p class="muted">No hay postulaciones con ese filtro.</p>'; return; } postsList.innerHTML = rows.map(p => { const qa = [1,2,3,4,5,6,7,8,9,10,11,12] .map(i => p[`q${i}`] ? `<div class="qa"><span>Pregunta ${i}</span>${escapeHtml(p[`q${i}`])}</div>` : '')
-          .join('');
-        const encId = encodeURIComponent(p.id);
-        return `
-          <article class="post-card">
-            <div class="post-head">
-              <div>
-                <strong>${escapeHtml(p.id)}</strong>
-                <span class="muted"> · ${escapeHtml(p.type \vert{}\vert{} 'staff')} ·${escapeHtml(p.createdAt || '')}</span>
-              </div>
-              <span class="status-pill">${escapeHtml(p.status || 'Pendiente')}</span>
-            </div>
-            <div class="qa-grid">${qa}</div>
-            <div class="row-actions">
-              <button class="btn btn-ok" type="button" data-id="${encId}" data-status="Aceptada">Aceptar</button>
-              <button class="btn btn-warn" type="button" data-id="${encId}" data-status="Rechazada">Rechazar</button>
-              <button class="btn" type="button" data-id="${encId}" data-status="Pendiente">Pendiente</button>
-              <button class="btn btn-danger" type="button" data-id="${encId}" data-action="delete">Eliminar</button>
-            </div>
-          </article>
-        `;
-      }).join('');
+    function showPanel(username) {
+      $('loginBox').classList.add('hidden');
+      $('panelBox').classList.remove('hidden');
+      $('actorInfo').textContent = 'Sesión activa: ' + (username || 'Mafia');
+      loadAll();
     }
 
     async function loadConfig() {
-      const res = await fetch('/api/config', { cache: 'no-store' });
-      if (!res.ok) return;
-      const cfg = await res.json();
-      staffOpen = cfg.staffOpen !== false;
-      toggleStaffBtn.textContent = staffOpen ? 'Convocatoria Staff: ABIERTA' : 'Convocatoria Staff: CERRADA';
+      const { res, data } = await api('/api/config');
+      if (res.ok) {
+        staffOpen = Boolean(data.staffOpen);
+        $('toggleStaffBtn').textContent = 'Convocatoria Staff: ' + (staffOpen ? 'ABIERTA' : 'CERRADA');
+      }
     }
 
-    async function loadPosts() {
-      postsErr.textContent = '';
-      const res = await fetch('/api/postulaciones', { headers: authHeaders(), cache: 'no-store' });
-      if (res.status === 401) { forceLogout('Sesión expirada.'); return; }
-      if (!res.ok) { postsErr.textContent = 'No se pudieron cargar las postulaciones.'; return; }
-      allPosts = await res.json();
-      renderPosts();
+    async function loadApps() {
+      const { res, data } = await api('/api/postulaciones');
+      if (!res.ok) return;
+      const box = $('appsList');
+      if (!Array.isArray(data) || !data.length) {
+        box.innerHTML = '<div class="meta">Sin postulaciones.</div>';
+        return;
+      }
+      box.innerHTML = data.map(item => `
+        <div class="item">
+          <div class="row">
+            <div>
+              <strong>${escapeHtml(item.id)}</strong>
+              <span class="badge">${escapeHtml(item.status || 'Pendiente')}</span>
+              <span class="meta">${escapeHtml(item.createdAt || '')}</span>
+            </div>
+            <div class="row">
+              <button onclick="setStatus('${encodeURIComponent(item.id)}','Aceptada')">Aceptar</button>
+              <button onclick="setStatus('${encodeURIComponent(item.id)}','Rechazada')">Rechazar</button>
+              <button class="danger" onclick="delApp('${encodeURIComponent(item.id)}')">Borrar</button>
+            </div>
+          </div>
+          <pre style="margin-top:8px;">${escapeHtml(JSON.stringify({ q1:item.q1, q2:item.q2, q3:item.q3, q4:item.q4 }, null, 2))}</pre>
+        </div>
+      `).join('');
     }
 
     async function loadLogs() {
-      logsErr.textContent = '';
-      const res = await fetch('/api/logs', { headers: authHeaders(), cache: 'no-store' });
-      if (res.status === 401) { forceLogout('Sesión expirada.'); return; }
-      if (!res.ok) { logsErr.textContent = 'No se pudieron cargar los logs.'; return; }
-      const logs = await res.json();
-      logsList.innerHTML = logs.length
-        ? logs.slice(0, 60).map(l => `
-            <div class="log-item">
-              <strong>${escapeHtml(l.actor)}</strong> ·${escapeHtml(l.action)} · <span class="muted">${escapeHtml(l.targetId || '')}</span>
-              <div class="muted" style="margin-top:2px;">${escapeHtml(l.createdAt || '')}</div>
-            </div>
-          `).join('')
-        : '<p class="muted">Sin logs.</p>';
-    }
-
-    async function loadAdmins() {
-      if (!sessionInfo?.isOwner) return;
-      const admList = document.getElementById('adm-list');
-      const admErr = document.getElementById('adm-list-err');
-      admErr.textContent = '';
-      const res = await fetch('/api/admins', { headers: authHeaders(), cache: 'no-store' });
-      if (!res.ok) { admErr.textContent = 'No se pudieron cargar las cuentas.'; return; }
-      const rows = await res.json();
-      admList.innerHTML = rows.length
-        ? rows.map(a => `
-            <div class="acc-item">
-              <div>
-                <strong>${escapeHtml(a.username)}</strong>
-                <div class="muted">Logs: ${a.canClearLogs ? 'Sí' : 'No'}</div>
-              </div>
-              <div class="row-actions">
-                <button class="btn" type="button" data-adm-perm="${encodeURIComponent(a.username)}" data-logs="${a.canClearLogs ? '0' : '1'}">
-                  ${a.canClearLogs ? 'Quitar logs' : 'Dar logs'}
-                </button>
-                <button class="btn btn-danger" type="button" data-adm-del="${encodeURIComponent(a.username)}">Borrar</button>
-              </div>
-            </div>
-          `).join('')
-        : '<p class="muted">Sin cuentas.</p>';
-    }
-
-    loginForm.addEventListener('submit', async e => {
-      e.preventDefault();
-      loginErr.textContent = '';
-      const username = document.getElementById('admin-user').value.trim();
-      const password = document.getElementById('admin-pass').value.trim();
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.token) {
-        loginErr.textContent = data.error || 'Credenciales inválidas.';
+      const { res, data } = await api('/api/logs');
+      if (!res.ok) return;
+      const box = $('logsList');
+      if (!Array.isArray(data) || !data.length) {
+        box.innerHTML = '<div class="meta">Sin logs.</div>';
         return;
       }
-      adminToken = data.token;
-      sessionInfo = {
-        username: data.username,
-        isOwner: Boolean(data.isOwner),
-        canClearLogs: Boolean(data.canClearLogs)
-      };
-      sessionStorage.setItem(TOKEN_KEY, adminToken);
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionInfo));
-      showPanel();
-      await Promise.all([loadConfig(), loadPosts(), loadLogs(), loadAdmins()]);
+      box.innerHTML = data.slice(0, 50).map(l => `
+        <div class="meta">[${escapeHtml(l.createdAt || '')}] <strong>${escapeHtml(l.actor || '')}</strong> — ${escapeHtml(l.action || '')} (${escapeHtml(l.targetId || '')})</div>
+      `).join('');
+    }
+
+    async function loadAll() {
+      await Promise.all([loadConfig(), loadApps(), loadLogs()]);
+    }
+
+    window.setStatus = async (encodedId, status) => {
+      await api('/api/postulaciones/' + encodedId, { method: 'PATCH', body: JSON.stringify({ status }) });
+      loadApps(); loadLogs();
+    };
+
+    window.delApp = async encodedId => {
+      await api('/api/postulaciones/' + encodedId, { method: 'DELETE' });
+      loadApps(); loadLogs();
+    };
+
+    $('toggleStaffBtn').addEventListener('click', async () => {
+      await api('/api/config', { method: 'PUT', body: JSON.stringify({ staffOpen: !staffOpen }) });
+      loadConfig(); loadLogs();
     });
 
-    document.querySelectorAll('.tabs [data-tab]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll('.tabs [data-tab]').forEach(b => b.classList.toggle('btn-primary', b === btn));
-        document.getElementById('tab-postulaciones').classList.toggle('hidden', target !== 'postulaciones');
-        document.getElementById('tab-logs').classList.toggle('hidden', target !== 'logs');
-        document.getElementById('tab-cuentas').classList.toggle('hidden', target !== 'cuentas');
-        if (target === 'logs') loadLogs();
-        if (target === 'cuentas') loadAdmins();
+    $('clearLogsBtn').addEventListener('click', async () => {
+      await api('/api/logs', { method: 'DELETE' });
+      loadLogs();
+    });
+
+    $('logoutBtn').addEventListener('click', () => {
+      setToken('');
+      $('username').value = '';
+      $('password').value = '';
+      showLogin();
+    });
+
+    $('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      $('loginMsg').textContent = '';
+      const username = $('username').value.trim();
+      const password = $('password').value.trim();
+      const { res, data } = await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password })
       });
+      if (!res.ok || !data.token) {
+        showLogin(data.error || 'Credenciales inválidas');
+        return;
+      }
+      setToken(data.token);
+      showPanel(data.username);
     });
 
-    toggleStaffBtn.addEventListener('click', async () => {
-      const res = await fetch('/api/config', {
-        method: 'PUT',
-        headers: authHeaders(),
-        body: JSON.stringify({ staffOpen: !staffOpen })
-      });
-      if (res.ok) await loadConfig();
-    });
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
 
-    refreshBtn.addEventListener('click', () => Promise.all([loadConfig(), loadPosts(), loadLogs(), loadAdmins()]));
-    typeFilter.addEventListener('change', renderPosts);
-    statusFilter.addEventListener('change', renderPosts);
-
-    postsList.addEventListener('click', async e => {
-      const btn = e.target.closest('button[data-id]');
-      if (!btn) return;
-      postsMsg.textContent = ''; postsErr.textContent = '';
-      const id = btn.dataset.id;
-      if (btn.dataset.action === 'delete') {
-        if (!confirm('¿Eliminar esta postulación?')) return;
-        const res = await fetch(`/api/postulaciones/${id}`, { method: 'DELETE', headers: authHeaders() }); if (!res.ok) { postsErr.textContent = 'No se pudo eliminar.'; return; } postsMsg.textContent = 'Postulación eliminada.'; await loadPosts(); } else { const res = await fetch(`/api/postulaciones/${id}`, {
-          method: 'PATCH',
-          headers: authHeaders(),
-          body: JSON.stringify({ status: btn.dataset.status })
-        });
-        if (!res.ok) { postsErr.textContent = 'No se pudo actualizar.'; return; }
-        postsMsg.textContent = `Marcada como ${btn.dataset.status}.`; await loadPosts(); } });  clearLogsBtn.addEventListener('click', async () => { logsMsg.textContent = ''; logsErr.textContent = ''; if (!confirm('¿Limpiar todos los logs?')) return; const res = await fetch('/api/logs', { method: 'DELETE', headers: authHeaders() }); const data = await res.json().catch(() => ({})); if (!res.ok) { logsErr.textContent = data.error \vert{}\vert{} `Error ${res.status}`; return; }
-      logsMsg.textContent = `Logs
+    if (getToken()) {
+      showPanel('Mafia');
+    }
+  </script>
+</body>
+</html>
