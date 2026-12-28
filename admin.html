@@ -113,9 +113,8 @@
 
     <section id="login-panel" class="panel">
       <h2>Iniciar sesión</h2>
-      <p class="meta" style="margin-top:6px;">Owner: deja usuario vacío (o <strong>OWNER</strong>) y clave maestra. Cuenta secundaria: usuario y contraseña.</p>
       <form id="login-form" class="row">
-        <input id="login-user" type="text" placeholder="Usuario (vacío = OWNER)" autocomplete="username" />
+        <input id="login-user" type="text" placeholder="Usuario" autocomplete="username" />
         <input id="login-pass" type="password" placeholder="Contraseña" autocomplete="current-password" />
         <button id="btn-login" class="btn-primary" type="submit">Entrar</button>
       </form>
@@ -412,3 +411,87 @@
       const d = await r.json().catch(() => ({}));
       if (!r.ok) return setMsg(accMsgEl, d.error || 'No se pudo crear la cuenta.', true);
       document.getElementById('new-user').value = '';
+      document.getElementById('new-pass').value = '';
+      document.getElementById('new-can-clear').checked = false;
+      setMsg(accMsgEl, 'Cuenta creada: ' + d.username);
+      await Promise.all([cargarCuentas(), cargarLogs()]);
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = loginUserEl.value.trim();
+      const password = loginPassEl.value.trim();
+      setMsg(loginMsgEl, 'Verificando...');
+      try {
+        const r = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return setMsg(loginMsgEl, d.error || 'Acceso denegado.', true);
+
+        session = {
+          username: d.username,
+          password,
+          isOwner: Boolean(d.isOwner),
+          canClearLogs: Boolean(d.canClearLogs)
+        };
+        sessionStorage.setItem('tcc_admin_session', JSON.stringify(session));
+        showWorkspace();
+        setMsg(loginMsgEl, '');
+        await refreshAll();
+      } catch {
+        setMsg(loginMsgEl, 'Error de conexión con el servidor.', true);
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      clearSession();
+      loginPassEl.value = '';
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', refreshAll);
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function createFlakes() {
+      flakes = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.4, speedY: 0.6 + Math.random() * 1.3,
+        drift: (Math.random() - 0.5) * 0.6, alpha: 0.3 + Math.random() * 0.5
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(245, 240, 255, ' + f.alpha + ')'; ctx.fill();
+        f.y += f.speedY; f.x += f.drift;
+        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    resizeSnow(); createFlakes(); drawSnow();
+    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
+
+    (async () => {
+      const saved = sessionStorage.getItem('tcc_admin_session');
+      if (!saved) return;
+      try {
+        const parsed = JSON.parse(saved);
+        if (!parsed || !parsed.password) return;
+        session = parsed;
+        const test = await fetch('/api/postulaciones', { headers: authHeaders(), cache: 'no-store' });
+        if (test.status === 401) return clearSession();
+        showWorkspace();
+        await refreshAll();
+      } catch {
+        clearSession();
+      }
+    })();
+  </script>
+</body>
+</html>
