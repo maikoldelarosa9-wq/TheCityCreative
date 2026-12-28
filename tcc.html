@@ -152,8 +152,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tcc_panel_pass';
-    let tccPass = sessionStorage.getItem(STORAGE_KEY) || '';
+    const TOKEN_KEY = 'tcc_panel_token';
+    let tccToken = sessionStorage.getItem(TOKEN_KEY) || '';
     const loginView = document.getElementById('login-view');
     const panelView = document.getElementById('panel-view');
     const logoutBtn = document.getElementById('logout-btn');
@@ -170,7 +170,9 @@
     const logsMsg = document.getElementById('logs-msg');
     const logsErr = document.getElementById('logs-err');
 
-    function headers() { return { 'Content-Type': 'application/json', 'x-tcc-pass': tccPass }; }
+    function headers() {
+      return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${tccToken}` };
+    }
     function showPanel() { loginView.classList.add('hidden'); panelView.classList.remove('hidden'); logoutBtn.classList.remove('hidden'); }
     function showLogin() { panelView.classList.add('hidden'); logoutBtn.classList.add('hidden'); loginView.classList.remove('hidden'); }
     function escapeHtml(s) {
@@ -182,7 +184,7 @@
         fetch('/api/tcc/admins', { headers: headers(), cache: 'no-store' }),
         fetch('/api/tcc/logs', { headers: headers(), cache: 'no-store' })
       ]);
-      if (!accRes.ok || !logRes.ok) { sessionStorage.removeItem(STORAGE_KEY); tccPass = ''; showLogin(); return; }
+      if (!accRes.ok || !logRes.ok) { sessionStorage.removeItem(TOKEN_KEY); tccToken = ''; showLogin(); return; }
       const accounts = await accRes.json();
       const logs = await logRes.json();
 
@@ -219,8 +221,8 @@
       const pass = document.getElementById('tcc-pass').value.trim();
       const res = await fetch('/api/tcc/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) { loginErr.textContent = data.error || 'Contraseña incorrecta.'; return; }
-      tccPass = pass; sessionStorage.setItem(STORAGE_KEY, tccPass); showPanel(); await loadData();
+      if (!res.ok || !data.token) { loginErr.textContent = data.error || 'Contraseña incorrecta.'; return; }
+      tccToken = data.token; sessionStorage.setItem(TOKEN_KEY, tccToken); showPanel(); await loadData();
     });
 
     createForm.addEventListener('submit', async e => {
@@ -264,8 +266,8 @@
       logsMsg.textContent = `Se eliminaron ${data.cleared ?? 0} logs.`; await loadData();
     });
 
-    logoutBtn.addEventListener('click', () => { sessionStorage.removeItem(STORAGE_KEY); tccPass = ''; showLogin(); });
-    if (tccPass) { showPanel(); loadData(); }
+    logoutBtn.addEventListener('click', () => { sessionStorage.removeItem(TOKEN_KEY); tccToken = ''; showLogin(); });
+    if (tccToken) { showPanel(); loadData(); }
   </script>
 </body>
 </html>
