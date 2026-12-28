@@ -10,6 +10,8 @@
 body{margin:0;background:radial-gradient(ellipse at 50% 0,#3b1666 0,#140c24 42%,#07060c 85%);color:#f5f3ff;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
 .wrap{max-width:900px;margin:0 auto;padding:28px 18px 80px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:10px;object-fit:cover;border:1px solid var(--purple-bright)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
 input{width:100%;background:#0b0814;border:1px solid var(--line);border-radius:8px;padding:10px;color:#fff;margin-bottom:10px}
 .btn{border:1px solid var(--line);background:#1d1530;color:#fff;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;cursor:pointer}
@@ -27,35 +29,69 @@ input{width:100%;background:#0b0814;border:1px solid var(--line);border-radius:8
 <body>
 <div class="wrap">
   <div class="topbar">
-    <a class="btn" href="/">← Volver</a>
-    <button class="btn hidden" id="outBtn" onclick="logout()">Salir</button>
+    <div class="brand">
+      <img class="logo" src="https://media.discordapp.net/attachments/1366100160928677890/1586999332429627413/Captura_de_pantalla_2026-12-27_204417.png?ex=6b3357cd&is=6b32064d&hm=01ab75ab888ee6470c1c09dc3d01dd64c6512a5be051fa8ae2cf33dfd3a0d6cb&format=webp&quality=lossless" alt="Logo TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/logo.png'}">
+      <a class="btn" href="/">← Volver</a>
+    </div>
+    <button class="btn hidden" id="outBtn" type="button" onclick="logout()">Salir</button>
   </div>
   <h1 style="color:var(--purple-bright)">Panel Admin · TCC</h1>
+
   <div class="card" id="loginCard">
-    <input type="password" id="pass" placeholder="Contraseña (TCC)">
-    <button class="btn btn-accent" onclick="login()">Entrar</button>
+    <input type="password" id="pass" placeholder="Contraseña" autocomplete="off">
+    <button class="btn btn-accent" type="button" onclick="login()">Entrar</button>
     <p id="err" style="color:var(--bad)"></p>
   </div>
+
   <div id="panel" class="hidden">
-    <div class="topbar"><strong>Postulaciones al Staff</strong><button class="btn" onclick="load()">Actualizar</button></div>
+    <div class="card">
+      <div class="topbar" style="margin:0">
+        <div>
+          <strong>Estado de Postulación al Staff</strong>
+          <div id="stateText" style="color:#c4b5fd;font-size:14px">Cargando...</div>
+        </div>
+        <button class="btn btn-accent" id="toggleBtn" type="button" onclick="toggleStaff()">Cambiar estado</button>
+      </div>
+    </div>
+
+    <div class="topbar"><strong>Postulaciones al Staff</strong><button class="btn" type="button" onclick="load()">Actualizar</button></div>
     <div id="list"></div>
   </div>
 </div>
 <script>
-let pass=localStorage.getItem('tcc_pass')||'';
-if(pass){document.getElementById('pass').value=pass;login();}
+let pass='';
+let staffOpen=true;
 const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
 async function login(){
   pass=document.getElementById('pass').value.trim();
   const r=await fetch('/api/postulaciones',{headers:{'x-admin-pass':pass}});
   if(!r.ok){document.getElementById('err').textContent='Contraseña incorrecta';return;}
-  localStorage.setItem('tcc_pass',pass);
   document.getElementById('loginCard').classList.add('hidden');
   document.getElementById('panel').classList.remove('hidden');
   document.getElementById('outBtn').classList.remove('hidden');
+  await loadConfig();
   render(await r.json());
 }
-function logout(){localStorage.removeItem('tcc_pass');location.reload();}
+function logout(){pass='';location.reload();}
+async function loadConfig(){
+  const r=await fetch('/api/config');
+  const c=await r.json();
+  staffOpen=Boolean(c.staffOpen);
+  paintConfig();
+}
+function paintConfig(){
+  document.getElementById('stateText').textContent=staffOpen?'Estado actual: ABIERTA':'Estado actual: CERRADA';
+  document.getElementById('toggleBtn').textContent=staffOpen?'Cerrar postulación':'Abrir postulación';
+}
+async function toggleStaff(){
+  const r=await fetch('/api/config',{
+    method:'PUT',
+    headers:{'Content-Type':'application/json','x-admin-pass':pass},
+    body:JSON.stringify({staffOpen:!staffOpen})
+  });
+  if(r.ok){const d=await r.json();staffOpen=Boolean(d.staffOpen);paintConfig();}
+}
 async function load(){const r=await fetch('/api/postulaciones',{headers:{'x-admin-pass':pass}});if(r.ok)render(await r.json());}
 async function setStatus(id,status){await fetch('/api/postulaciones/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json','x-admin-pass':pass},body:JSON.stringify({status})});load();}
 async function delItem(id){if(!confirm('¿Eliminar '+id+'?'))return;await fetch('/api/postulaciones/'+encodeURIComponent(id),{method:'DELETE',headers:{'x-admin-pass':pass}});load();}
