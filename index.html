@@ -87,17 +87,6 @@
     }
     .discord-fab:hover { transform: translateY(-3px) scale(1.06); }
     .discord-fab svg { width: 100%; height: 100%; display: block; }
-    .creator-badge {
-      display: inline-flex; align-items: center; gap: 9px;
-      padding: 4px 11px 4px 4px; border-radius: 16px;
-      background: rgba(14, 9, 27, 0.85); border: 1px solid rgba(168, 85, 247, 0.35);
-      backdrop-filter: blur(8px);
-    }
-    .creator-thumb {
-      width: 48px; height: 48px; border-radius: 13px; object-fit: cover; display: block;
-      border: 1px solid rgba(216, 180, 254, 0.45); background: #1a1030;
-    }
-    .creator-label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--text); white-space: nowrap; }
 
     .site-footer {
       position: fixed; left: 0; right: 0; bottom: 14px; z-index: 20;
@@ -204,36 +193,19 @@
         />
       </svg>
     </a>
-
-    <div class="creator-badge">
-      <img
-        id="creator-img"
-        class="creator-thumb"
-        src="./1093f3a583735fb27a18d84860bd6d92.jpg"
-        alt="BY maf1a.gg"
-      />
-      <span class="creator-label">BY: maf1a.gg</span>
-    </div>
   </div>
 
   <footer class="site-footer" aria-label="Derechos de autor">
     <div class="footer-copy">
-      © 2026 <strong>TheCityCreatives</strong> · Todos los derechos reservados · <strong>BY: maf1a.gg</strong>
+      © 2026 <strong>TheCityCreatives</strong> · Todos los derechos reservados
     </div>
   </footer>
 
   <script>
-    const FALLBACK_LOGO = 'https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d';
     const logoEl = document.getElementById('logo-img');
     const bannerEl = document.getElementById('banner-img');
-    const creatorEl = document.getElementById('creator-img');
     logoEl.onerror = () => { logoEl.style.display = 'none'; };
     bannerEl.onerror = () => { bannerEl.style.display = 'none'; };
-    creatorEl.onerror = () => {
-      if (creatorEl.dataset.fallbackApplied) return;
-      creatorEl.dataset.fallbackApplied = '1';
-      creatorEl.src = FALLBACK_LOGO;
-    };
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 3500);
