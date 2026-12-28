@@ -10,10 +10,6 @@
     type="image/gif"
     href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d"
   />
-  <link
-    rel="shortcut"
-    href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d"
-  />
   <style>
     :root {
       --bg-0: #090611; --bg-1: #120b22; --card: rgba(20, 13, 38, 0.92);
@@ -96,11 +92,11 @@
 
     <section id="login-panel" class="panel">
       <h2>Iniciar sesión</h2>
-      <div class="row">
+      <form id="login-form" class="row">
         <input id="login-user" type="text" placeholder="Usuario" autocomplete="username" />
         <input id="login-pass" type="password" placeholder="Contraseña" autocomplete="current-password" />
-        <button id="btn-login" class="btn-primary" type="button">Entrar</button>
-      </div>
+        <button id="btn-login" class="btn-primary" type="submit">Entrar</button>
+      </form>
       <div id="login-msg" class="status-msg"></div>
     </section>
 
@@ -149,6 +145,7 @@
     logoEl.onerror = () => { logoEl.style.display = 'none'; };
 
     const loginPanel = document.getElementById('login-panel');
+    const loginForm = document.getElementById('login-form');
     const workspace = document.getElementById('admin-workspace');
     const ownerPanel = document.getElementById('owner-accounts-panel');
     const sessionBadge = document.getElementById('session-badge');
@@ -215,6 +212,7 @@
 
     async function cargarConfig() {
       const r = await fetch('/api/config', { cache: 'no-store' });
+      if (!r.ok) return;
       const d = await r.json();
       staffOpen = d.staffOpen !== false;
       renderToggle();
@@ -224,35 +222,33 @@
       const r = await fetch('/api/postulaciones', { headers: authHeaders(), cache: 'no-store' });
       if (r.status === 401) {
         clearSession();
-        setMsg(loginMsgEl, 'Sesión expirada o inválida. Entra de nuevo.', true);
+        setMsg(loginMsgEl, 'Sesión inválida. Entra de nuevo.', true);
         return false;
       }
       if (!r.ok) return false;
       const rows = await r.json();
       countEl.textContent = String(rows.length);
-      if (!rows.length) {
-        listaEl.innerHTML = '<div class="card">No hay postulaciones.</div>';
-        return true;
-      }
-      listaEl.innerHTML = rows.map(item => `
-        <div class="card">
-          <div class="meta"><strong>${item.id}</strong> · Estado: <strong>${item.status}</strong> · ${item.createdAt || ''}</div>
-          <div class="answers">
-            <div><b>Correo:</b> ${item.q1 || ''}</div>
-            <div><b>Edad:</b> ${item.q2 || ''}</div>
-            <div><b>Discord:</b> ${item.q3 || ''}</div>
-            <div><b>Área:</b> ${item.q6 || ''}</div>
-            <div><b>Exp:</b> ${item.q7 || ''}</div>
-            <div><b>Motivo:</b> ${item.q10 || ''}</div>
-          </div>
-          <div class="row">
-            <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Pendiente')">Pendiente</button>
-            <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Aceptada')">Aceptada</button>
-            <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Rechazada')">Rechazada</button>
-            <button class="danger" type="button" onclick="borrar('${encodeURIComponent(item.id)}')">Eliminar</button>
-          </div>
-        </div>
-      `).join('');
+      listaEl.innerHTML = rows.length
+        ? rows.map(item => `
+            <div class="card">
+              <div class="meta"><strong>${item.id}</strong> · Estado: <strong>${item.status}</strong> · ${item.createdAt || ''}</div>
+              <div class="answers">
+                <div><b>Correo:</b> ${item.q1 || ''}</div>
+                <div><b>Edad:</b> ${item.q2 || ''}</div>
+                <div><b>Discord:</b> ${item.q3 || ''}</div>
+                <div><b>Área:</b> ${item.q6 || ''}</div>
+                <div><b>Exp:</b> ${item.q7 || ''}</div>
+                <div><b>Motivo:</b> ${item.q10 || ''}</div>
+              </div>
+              <div class="row">
+                <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Pendiente')">Pendiente</button>
+                <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Aceptada')">Aceptada</button>
+                <button type="button" onclick="setEstado('${encodeURIComponent(item.id)}', 'Rechazada')">Rechazada</button>
+                <button class="danger" type="button" onclick="borrar('${encodeURIComponent(item.id)}')">Eliminar</button>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="card">No hay postulaciones.</div>';
       return true;
     }
 
@@ -260,16 +256,14 @@
       const r = await fetch('/api/logs', { headers: authHeaders(), cache: 'no-store' });
       if (!r.ok) return;
       const logs = await r.json();
-      if (!logs.length) {
-        logsEl.innerHTML = '<div class="log-item">Sin logs todavía.</div>';
-        return;
-      }
-      logsEl.innerHTML = logs.map(l => `
-        <div class="log-item">
-          <div><strong>${l.actor}</strong> · ${l.action} · <strong>${l.targetId}</strong></div>
-          <span class="meta" style="margin:0;">${l.createdAt}</span>
-        </div>
-      `).join('');
+      logsEl.innerHTML = logs.length
+        ? logs.map(l => `
+            <div class="log-item">
+              <div><strong>${l.actor}</strong> · ${l.action} · <strong>${l.targetId}</strong></div>
+              <span class="meta" style="margin:0;">${l.createdAt}</span>
+            </div>
+          `).join('')
+        : '<div class="log-item">Sin logs todavía.</div>';
     }
 
     async function cargarCuentas() {
@@ -376,27 +370,33 @@
       await Promise.all([cargarCuentas(), cargarLogs()]);
     });
 
-    document.getElementById('btn-login').addEventListener('click', async () => {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
       const username = loginUserEl.value.trim();
       const password = loginPassEl.value.trim();
-      const r = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-      });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) return setMsg(loginMsgEl, d.error || 'Acceso denegado.', true);
+      setMsg(loginMsgEl, 'Verificando...');
+      try {
+        const r = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return setMsg(loginMsgEl, d.error || 'Acceso denegado.', true);
 
-      session = {
-        username: d.username,
-        password,
-        isOwner: Boolean(d.isOwner),
-        canClearLogs: Boolean(d.canClearLogs)
-      };
-      sessionStorage.setItem('tcc_admin_session', JSON.stringify(session));
-      showWorkspace();
-      setMsg(loginMsgEl, '');
-      await refreshAll();
+        session = {
+          username: d.username,
+          password,
+          isOwner: Boolean(d.isOwner),
+          canClearLogs: Boolean(d.canClearLogs)
+        };
+        sessionStorage.setItem('tcc_admin_session', JSON.stringify(session));
+        showWorkspace();
+        setMsg(loginMsgEl, '');
+        await refreshAll();
+      } catch {
+        setMsg(loginMsgEl, 'Error de conexión con el servidor.', true);
+      }
     });
 
     logoutBtn.addEventListener('click', () => {
@@ -409,10 +409,7 @@
     const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
     let flakes = [];
-    function resizeSnow() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     function createFlakes() {
       flakes = Array.from({ length: 80 }, () => ({
         x: Math.random() * canvas.width, y: Math.random() * canvas.height,
@@ -433,25 +430,21 @@
     resizeSnow(); createFlakes(); drawSnow();
     window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
 
-    async function restoreSession() {
-      const savedSession = sessionStorage.getItem('tcc_admin_session');
-      if (!savedSession) return;
+    (async () => {
+      const saved = sessionStorage.getItem('tcc_admin_session');
+      if (!saved) return;
       try {
-        const parsed = JSON.parse(savedSession);
+        const parsed = JSON.parse(saved);
         if (!parsed?.password) return;
         session = parsed;
         const test = await fetch('/api/postulaciones', { headers: authHeaders(), cache: 'no-store' });
-        if (test.status === 401) {
-          clearSession();
-          return;
-        }
+        if (test.status === 401) return clearSession();
         showWorkspace();
         await refreshAll();
       } catch {
         clearSession();
       }
-    }
-    restoreSession();
+    })();
   </script>
 </body>
 </html>
