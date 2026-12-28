@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TheCityCreatives | Normativa</title>
+  <link id="favicon" rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" />
+  <style>
+    :root {
+      --bg-0: #090611; --bg-1: #120b22; --card: rgba(20, 13, 38, 0.9);
+      --border: rgba(168, 85, 247, 0.34); --border-strong: rgba(216, 180, 254, 0.65);
+      --purple-bright: #c084fc; --text: #f5f3ff; --muted: #b7a8d8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(147, 51, 234, 0.25), transparent 55%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-0));
+      overflow-x: hidden; position: relative; line-height: 1.55;
+    }
+    #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .app { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 20px 20px 64px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 16px; background: rgba(14, 9, 27, 0.85);
+      border: 1px solid rgba(168, 85, 247, 0.25); backdrop-filter: blur(10px);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 999px; object-fit: cover;
+      border: 2px solid var(--purple-bright); box-shadow: 0 0 12px rgba(192, 132, 252, 0.55);
+    }
+    .brand-sub { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: 0.06em; color: var(--purple-bright); }
+    .btn {
+      appearance: none; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(27, 17, 51, 0.9);
+      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn:hover, .btn.active { border-color: var(--border-strong); background: rgba(147, 51, 234, 0.28); }
+    .hero { text-align: center; margin: 32px auto 22px; }
+    .hero-title {
+      font-size: clamp(28px, 5vw, 44px); font-weight: 900; letter-spacing: 0.03em;
+      color: var(--purple-bright); text-shadow: 0 0 24px rgba(192, 132, 252, 0.4);
+    }
+    .hero-sub { margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .controls {
+      margin: 0 auto 24px; padding: 16px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .search-input {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid rgba(168, 85, 247, 0.4); background: #0b0716;
+      color: var(--text); font-size: 14px;
+    }
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(168, 85, 247, 0.14); border: 1px solid rgba(168, 85, 247, 0.3);
+      color: var(--text); text-decoration: none;
+    }
+    .pill:hover { border-color: var(--border-strong); background: rgba(168, 85, 247, 0.28); }
+    .rule-section {
+      margin-bottom: 22px; padding: 24px; border-radius: 18px;
+      background: var(--card); border: 1px solid var(--border);
+    }
+    .rule-section h2 {
+      font-size: 22px; font-weight: 800; color: var(--purple-bright);
+      padding-bottom: 10px; margin-bottom: 14px;
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+    }
+    .rule-section h3 {
+      font-size: 16px; font-weight: 700; color: #e9d5ff;
+      margin: 16px 0 6px;
+    }
+    .rule-section p { font-size: 14px; color: var(--text); margin-bottom: 6px; }
+    .rule-section ul, .rule-section ol { padding-left: 20px; margin: 6px 0 10px; font-size: 14px; }
+    .rule-section li { margin-bottom: 4px; color: #ede9fe; }
+    .table-wrap { overflow-x: auto; margin: 10px 0 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #0d081a; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 9px 12px; border: 1px solid rgba(168, 85, 247, 0.22); text-align: left; }
+    th { background: rgba(147, 51, 234, 0.24); color: #f5f3ff; font-weight: 700; }
+    .note {
+      margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(147, 51, 234, 0.14); border-left: 3px solid var(--purple-bright);
+      font-size: 13px; color: #e9d5ff;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="/thecity">
+          <img
+            id="logo-img"
+            class="brand-logo"
+            src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d"
+            alt="Logo TheCityCreatives"
+          />
+          <div>
+            <div class="brand-sub">Servidor</div>
+            <div class="brand-name">TheCityCreatives</div>
+          </div>
+        </a>
+        <a class="btn active" href="/thecity/normativa">Normativa</a>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn" href="/thecity">Inicio</a>
+        <a class="btn" href="/thecity/admin">Panel Admin</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 class="hero-title">Normativa Oficial</h1>
+      <p class="hero-sub">The City Creatives RP — Lectura obligatoria para todos los jugadores.</p>
+    </section>
+
+    <div class="controls">
+      <input id="search" class="search-input" type="text" placeholder="Buscar regla o palabra clave (ej: VDV, PKT, robos, zona roja, EMS, policía)..." />
+      <nav class="nav-pills">
+        <a class="pill" href="#sec-rp">General RP</a>
+        <a class="pill" href="#sec-vdv">Valoración de Vida</a>
+        <a class="pill" href="#sec-generales">Generales</a>
+        <a class="pill" href="#sec-delictivas">Delictivas</a>
+        <a class="pill" href="#sec-zonas">Pelea por Zonas</a>
+        <a class="pill" href="#sec-ems">EMS Corrupto</a>
+        <a class="pill" href="#sec-policia">Policial</a>
+        <a class="pill" href="#sec-sanciones">Sanciones</a>
+      </nav>
+    </div>
+
+    <main id="rules-container">
+      <!-- 1. NORMATIVA GENERAL RP -->
+      <section id="sec-rp" class="rule-section">
+        <h2>NORMATIVA GENERAL DEL SERVIDOR DE ROLEPLAY – The City Creatives</h2>
+        <h3>1. Autoridad y Modificaciones</h3>
+        <ul>
+          <li>1.1. La presente normativa ha sido elaborada por el equipo administrativo del servidor The City Creatives.</li>
+          <li>1.2. El equipo administrativo de The City Creatives se reserva el derecho de modificar estas reglas en cualquier momento y sin previo aviso.</li>
+          <li>1.3. Es responsabilidad de todos los usuarios leer y aceptar esta normativa antes de ingresar al servidor The City Creatives.</li>
+          <li>1.4. El desconocimiento de estas normas no exime de su cumplimiento ni de las posibles sanciones por su incumplimiento.</li>
+        </ul>
+
+        <h3>2. Resolución de Conflictos</h3>
+        <ul>
+          <li>2.1. En situaciones que no estén expresamente contempladas en estas normas, el equipo administrativo aplicará su criterio y experiencia para resolver los conflictos.</li>
+          <li>2.2. Las decisiones se tomarán con el objetivo de: garantizar el correcto desarrollo del roleplay, minimizar cualquier daño o malentendido, y actuar con objetividad e imparcialidad.</li>
+        </ul>
+
+        <h3>3. Evidencias y Reportes</h3>
+        <ul>
+          <li>3.1. Para facilitar la resolución de conflictos, se recomienda grabar los roles o contar con algún tipo de repetición visual que sirva como prueba en caso de reclamos.</li>
+          <li>3.2. En caso de que un administrador haya sido espectador del rol, su testimonio será considerado como prueba principal en la toma de decisiones.</li>
+          <li>3.3. Si un administrador estuvo involucrado directamente en el rol o situación en cuestión, deberá abstenerse de participar en el proceso de resolución para evitar influencias o conflictos de interés.</li>
+        </ul>
+
+        <h3>4. Definición de Roleplay</h3>
+        <p>4.1. El roleplay consiste en crear e interpretar un personaje con su propia historia, personalidad y motivaciones. El objetivo es actuar como lo haría ese personaje si existiera en la vida real.</p>
+
+        <h3>5. Reglas del Roleo</h3>
+        <ul>
+          <li>5.1. Todo personaje debe tener una historia coherente y bien desarrollada.</li>
+          <li>5.2. Al interpretar a tu personaje, deberás considerar: edad, personalidad, estado social, cultura, creencias, miedos y experiencias previas.</li>
+          <li>5.3. Las propiedades y vehículos deben estar acordes a su rol.</li>
+          <li>5.4. Se recomienda elegir empleos acordes al personaje.</li>
+          <li>5.5. Cualquier cambio debe estar justificado IC.</li>
+        </ul>
+
+        <h3>6. Interpretación del Personaje</h3>
+        <ul>
+          <li>6.1. Interpretación coherente con la historia.</li>
+          <li>6.2. Evolución válida con lógica.</li>
+          <li>6.3. Historia sólida obligatoria.</li>
+          <li>6.4. Edad mínima: 18 años.</li>
+          <li>6.5. Traumas solo con aprobación del staff.</li>
+          <li>6.6. Nombres troll = CK administrativo o sanción grave.</li>
+          <li>6.7. El staff puede aceptar o rechazar interpretaciones.</li>
+        </ul>
+
+        <h3>7. Ejemplos de Interpretación Coherente</h3>
+        <ul>
+          <li>7.1. Un asesino no puede ser jefe de policía.</li>
+          <li>7.2. Un delincuente no puede tener mansión sin desarrollo de rol.</li>
+          <li>7.3. Una buena interpretación mejora el servidor.</li>
+        </ul>
+
+        <h3>8. Normas de Comportamiento y Apariencia</h3>
+        <ul>
+          <li>8.1. Pistoleras = arma IC.</li>
+          <li>8.2. Máscaras solo con justificación y prohibidas en zonas seguras.</li>
+          <li>8.3. No se reconoce por voz, ropa o peinado directamente.</li>
+        </ul>
+
+        <h3>9. Conceptos Básicos del Rol</h3>
+        <ul>
+          <li><strong>9.1 In Character (IC):</strong> Todo lo que ocurre dentro del juego.</li>
+          <li><strong>9.1.2 Out of Character (OOC):</strong> Todo lo que ocurre fuera del personaje.</li>
+          <li><strong>9.2 Lenguaje OOC Prohibido:</strong> "Músculo", "Usa el músculo K", "Estoy Bugatti", "Error de matrix", "Error de mente", "Sin mentes", "Voy a reiniciar mi matrix", "Me va muy mal", "Me va lenta la matrix", "Me van lentos los lentes".</li>
+          <li><strong>9.3 Metagaming (MG):</strong> Usar información externa (Discord, streams, voz, etc.) para beneficio IC = SANCIÓN.</li>
+        </ul>
+
+        <h3>10. Reglas Complementarias</h3>
+        <ul>
+          <li><strong>10.1 Reconocimiento:</strong> Reconocer enmascarados = MG.</li>
+          <li><strong>10.2 Comunicación Externa:</strong> Discord en roles = MG grave.</li>
+          <li><strong>10.3 /me y /do:</strong> Uso correcto obligatorio.</li>
+          <li><strong>10.4 Valorar la Vida:</strong> Nada de celular o radio encañonado. Sanción severa.</li>
+          <li><strong>10.5 Deathmatch (DM):</strong> Matar sin rol = sanción.</li>
+          <li><strong>10.6 Knock Out (KO):</strong> 15 segundos indefenso.</li>
+          <li><strong>10.7 Powergaming (PG):</strong> Corrección oficial: En The City Creatives, el PG es libre en creatividad, siempre que no obligue a otros jugadores ni rompa la lógica del rol.</li>
+          <li><strong>10.8 Vehicle Deathmatch (VDM):</strong> Auto como arma sin rol = sanción.</li>
+          <li><strong>10.9 Player Kill (PK):</strong> Olvido total del evento.</li>
+          <li><strong>10.10 PKT Delictivo Parcial:</strong> Pierde todo lo criminal, pierde dinero y bienes, conserva vida civil. Espera: 10 días para crimen, 7 días para policía.</li>
+          <li><strong>10.11 PKT Delictivo Policial:</strong> (Aplican las condiciones oficiales del servidor.)</li>
+          <li><strong>10.12 CK Voluntario:</strong> Solo con ticket, sin roles pendientes y aprobado por staff.</li>
+          <li><strong>10.13 Revenge Kill (RK):</strong> Volver a vengarse = sanción.</li>
+          <li><strong>10.14 Forzar Rol:</strong> Binds, animaciones, y forzar resultados = PROHIBIDO.</li>
+          <li><strong>10.16 Invasión de Rol:</strong> Meterse en rol ajeno sin justificación = sanción.</li>
+          <li><strong>10.17 Rol de Entorno:</strong> Siempre asumir policías, cámaras, testigos y seguridad.</li>
+          <li><strong>10.18 Comando /entorno:</strong> Debe incluir ropa, vehículo, lugar y delito.</li>
+          <li><strong>10.19 Fair Play:</strong> No jugar solo para ganar, aceptar derrotas, no abusar de bugs, AFK máximo 10 minutos, la administración puede intervenir.</li>
+        </ul>
+      </section>
+
+      <!-- 2. VDV -->
+      <section id="sec-vdv" class="rule-section">
+        <h2>NORMATIVA: VALORACIÓN DE VIDA (VDV) – The City Creatives</h2>
+        <h3>1. Principio General</h3>
+        <p>Todo jugador debe interpretar a su personaje como si su vida tuviera el mismo valor y fragilidad que en la vida real. La supervivencia, la lógica IC y el sentido común siempre deben primar sobre decisiones impulsivas, imprudentes o suicidas. Cualquier acción que atente contra este principio será considerada Antirol.</p>
+
+        <h3>2. Valoración de Vida Propia</h3>
+        <p>Ante una amenaza directa (encañonado, rodeado, secuestro, desventaja clara), <strong>NO está permitido</strong> (sin justificación IC válida): sacar arma, usar teléfono, usar radio, hacer gestos provocativos ni realizar acciones que aumenten el riesgo de muerte.</p>
+        <ul>
+          <li>Quien apunta primero tiene la ventaja, sin importar el número de personas.</li>
+          <li>El resto de involucrados debe valorar su vida y evitar acciones suicidas.</li>
+          <li>Provocar, desafiar o incitar al agresor será considerado mala valoración de vida.</li>
+        </ul>
+
+        <h3>3. Valoración de Vida de Terceros</h3>
+        <ul>
+          <li>Presenciar una amenaza a un aliado NO justifica disparar sin pensar.</li>
+          <li>Se debe actuar con lógica, estrategia y cálculo de consecuencias.</li>
+          <li>Disparar sin evaluar el entorno o poner en riesgo a terceros será falta grave.</li>
+          <li>La prioridad siempre será preservar la vida de todos. Quien apunta primero tiene ventaja.</li>
+        </ul>
+
+        <h3>4. Valoración de Vida en Organizaciones</h3>
+        <p>Aplica a: Bandas, Mafias, Carteles, Cuerpos policiales y Fuerzas oficiales.</p>
+        <ul>
+          <li>No lanzarse a fuego cruzado sin respaldo IC justificado.</li>
+          <li>Planificar y coordinar acciones para minimizar bajas.</li>
+          <li>Respetar la vida de rehenes y enemigos.</li>
+          <li>Terminantemente prohibido ejecutar o herir sin rol claro, salvo CK aprobado.</li>
+          <li>Regla clave: Quien señala primero tiene ventaja; los demás deben retroceder o buscar cobertura para proteger su vida.</li>
+        </ul>
+
+        <h3>5. Excepción: CK Aprobado</h3>
+        <p>SOLO se permite no valorar la vida cuando existe un Character Kill (CK) aprobado por la administración con justificación IC sólida y válida. Sin CK aprobado, toda ejecución es ilegal y sancionable.</p>
+
+        <h3>6. Ejemplos de Mala Valoración de Vida</h3>
+        <ul>
+          <li>Sacar un arma cuando te apuntan varios jugadores.</li>
+          <li>Hacer gestos, burlas o emotes durante un secuestro.</li>
+          <li>Desafiar a que te disparen sin temor.</li>
+          <li>Ejecutar rehenes sin CK administrativo.</li>
+          <li>Lanzarse contra policías o criminales sin respaldo lógico.</li>
+          <li>Ignorar que estás en clara desventaja.</li>
+        </ul>
+        <div class="note"><strong>Disposición Final:</strong> El incumplimiento de la VDV será sancionado según gravedad con advertencia, jail administrativo, suspensión temporal o ban permanente.</div>
+      </section>
+
+      <!-- 3. NORMATIVAS GENERALES -->
+      <section id="sec-generales" class="rule-section">
+        <h2>NORMATIVAS GENERALES (Aplicables dentro y fuera del servidor)</h2>
+        <ul>
+          <li><strong>1. Nombres de Usuario:</strong> Claros, legibles y coherentes. Prohibidos nombres al azar, exceso de símbolos, letras deformadas, ofensivos, trolls o referencias a cheats (expulsión inmediata sin aviso).</li>
+          <li><strong>2. Coincidencia de Nombres en Plataformas:</strong> El nombre en Discord, MTA y Steam debe ser el mismo.</li>
+          <li><strong>3. Abandono del Discord:</strong> Si abandonas el Discord de The City Creatives deberás reiniciar TODO el proceso de whitelist desde cero (nueva historia y nueva entrevista).</li>
+          <li><strong>4. Respeto y Comportamiento:</strong> Cualquier insulto, falta de respeto o actitud tóxica será sancionada (advertencia hasta ban permanente).</li>
+          <li><strong>Roles Hirientes:</strong> Si te sientes incómodo, avisa por /pm; si no se detiene, reporta.</li>
+          <li><strong>Casos Especiales:</strong> Violaciones prohibidas absolutamente (ban permanente). Torturas, mutilaciones o amputaciones requieren consentimiento previo por MP y justificación por historia.</li>
+          <li><strong>Programación y MTA:</strong> Bugs de colisiones no se reportan, se resuelven por /ooc. Si caes al vacío en persecución, manda /entorno al volver.</li>
+          <li><strong>Programas Externos:</strong> Prohibidos aimbot, macros, modificadores de rendimiento o citizens modificados. Solo grabación o shaders visuales simples. (BAN PERMANENTE).</li>
+          <li><strong>Resoluciones no Permitidas:</strong> Prohibido 4:3 / 5:4 estirado o forzar resoluciones con ReShade u otros programas. Expulsión automática.</li>
+          <li><strong>Bugs y Glitch:</strong> Abuso de bugs = BAN PERMANENTE. Reporta bugs inmediatamente.</li>
+          <li><strong>Dupeo:</strong> Dupes de dinero, armas u objetos = EXPULSIÓN INMEDIATA. Saber y no reportar = misma sanción.</li>
+          <li><strong>Donaciones:</strong> NO son Pay To Win (solo estéticos). Prohibido vender, intercambiar o transferir ítems donados IC u OOC.</li>
+          <li><strong>Intercambios OOC / Ventas:</strong> Prohibido vender o intercambiar bienes por dinero real, favores o regalos externos (BAN para todos los implicados).</li>
+          <li><strong>Multicuentas:</strong> Prohibidas totalmente (BAN PERMANENTE de todas las cuentas).</li>
+          <li><strong>Eventos:</strong> Prohibido gritar sin sentido, golpear por broma, molestar, reproducir música para fastidiar o trolear.</li>
+          <li><strong>Toxicidad:</strong> Burlas, provocaciones, sarcasmo hiriente, indirectas, desprestigio de roles (solo se sanciona si el afectado reporta).</li>
+          <li><strong>Respeto entre Mujeres:</strong> No se tolerarán agresiones, disputas ni faltas de respeto entre mujeres.</li>
+          <li><strong>Uso de /OOC:</strong> Solo para errores técnicos (/ooc Me bugueé, /ooc Tengo que reiniciar, /ooc No te escucho). Prohibido discutir o pelear.</li>
+          <li><strong>Reportes:</strong> Deben incluir pruebas claras. Buscar vacíos legales = sanción. Tres sanciones iguales = sanción mayor.</li>
+          <li><strong>Apelaciones:</strong> Solo por ticket de apelación, revisadas por Asuntos Internos (AI.). Máximo 5 días de respuesta.</li>
+          <li><strong>Segundo Slot:</strong> Sin relación entre personajes. Policía no puede tener criminal en 2do slot ni viceversa. Prohibido transferir bienes entre personajes; debe iniciar desde cero.</li>
+          <li><strong>Cambio de Historia:</strong> Cuenta como sanción, requiere justificación fuerte y evaluación administrativa.</li>
+          <li><strong>Tiempo para Pruebas:</strong> Máximo 48 horas. Pasado ese tiempo → reporte rechazado.</li>
+          <li><strong>Reportes a Terceros:</strong> Solo puede reportar quien fue parte directa del rol (reportar por otros = rechazo automático).</li>
+        </ul>
+      </section>
+
+      <!-- 4. DELICTIVAS -->
+      <section id="sec-delictivas" class="rule-section">
+        <h2>NORMATIVAS DELICTIVAS – The City Creatives RP</h2>
+        <h3>1. Normativa General</h3>
+        <p>WL Delictiva obligatoria para pertenecer a organizaciones criminales. El incumplimiento sanciona tanto al criminal como al civil. Aplican todas las reglas generales y de resolución de conflictos.</p>
+
+        <h3>2. Tipos de Organizaciones Criminales</h3>
+        <ul>
+          <li><strong>Mafia:</strong> Venta de armas, chalecos y lavado de dinero; apadrinar 1 sola ganga; misiones; evaluación de lealtad; desbloqueo de ítems. Máximo 15 miembros (15 en roles agresivos). Armas largas en ciudad permitidas. Si baja de 10 miembros: aviso y posible descenso.</li>
+          <li><strong>Carteles:</strong> Producción, distribución y control de drogas. 11 miembros oficiales (11 en guerras). Solo apadrinan 1 ganga. Armas largas permitidas. Si baja de 8 miembros: aviso o descenso.</li>
+          <li><strong>Gangas:</strong> Robos menores, estafas, drogas callejeras, atracos, tiendas y licorerías. 8 miembros oficiales. Colores representativos, control territorial, vestimenta de barrio. No pueden poseer negocios, prohibidas alianzas entre gangas, prohibidos chalecos visibles. Si baja de 5 miembros: puede ser desmantelada.</li>
+        </ul>
+
+        <h3>3. Organizaciones Ilegales (Postuladas) y Enfriamientos PKT</h3>
+        <p>Deben ser aprobadas por staff. Ex policías, EMS o gobierno deben hacer PKT obligatorio. Máximo 3 PKT por temporada (al superar el límite → 90 días como civil).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tipo de PKT</th><th>Regreso Delictivo</th><th>Regreso Policía</th></tr></thead>
+            <tbody>
+              <tr><td>PKT Delictivo</td><td>10 días</td><td>7 días</td></tr>
+              <tr><td>PKT Policial</td><td>7 días</td><td>10 días</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4. Jefatura de Organizaciones</h3>
+        <p>Solo 1 jefe por organización. No puede ser derrocado. Puede ceder mando solo 2 veces máximo (tras ceder no puede volver a ser jefe) e informar al staff.</p>
+
+        <h3>5–9. Rol Agresivo, Tiroteos, Policía, Zonas Seguras y Zona Roja</h3>
+        <ul>
+          <li><strong>Rol Agresivo:</strong> No ir al hospital y volver al rol, no ir al gobierno en rol, prohibido DM, esperar 10 minutos entre roles agresivos, prohibido en médico chino y durante eventos.</li>
+          <li><strong>Tiroteos:</strong> Si reapareces NO vuelves. Si te alejas 2 cuadras quedas fuera. EMS solo entra cuando acaban los disparos. Reanimado → reincorporado.</li>
+          <li><strong>Policía y /gchat:</strong> Mínimo 2 policías activos. Uso exclusivo para negociaciones (OOC en /gchat = sanción).</li>
+          <li><strong>Zonas Seguras (Hospital y Gobierno):</strong> Prohibido robar, secuestrar, pelear, evadir rol o robar vehículos.</li>
+          <li><strong>Zona Roja:</strong> Solo criminales, policía prohibida, no usar drones/cámaras/vigilancia, no es refugio ni respawn. RK: si mueres, 30 minutos sin volver.</li>
+        </ul>
+
+        <h3>10. Robos</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tipo</th><th>Delincuentes</th><th>Policías</th><th>Rehenes</th></tr></thead>
+            <tbody>
+              <tr><td>Tiendas</td><td>1–4</td><td>2–5</td><td>1–2</td></tr>
+              <tr><td>Bancos</td><td>4–8</td><td>5–9</td><td>2–4</td></tr>
+              <tr><td>Joyerías</td><td>4–15</td><td>5–16</td><td>6</td></tr>
+              <tr><td>Petrolera</td><td>6–15</td><td>7–16</td><td>4</td></tr>
+              <tr><td>Yate</td><td>6–15</td><td>7–16</td><td>4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Espacio de 20 min entre robos. Organizaciones NO pueden unirse sin permiso administrativo.</p>
+
+        <h3>11–15. Vehículos, Secuestros, Sanciones y Prohibiciones</h3>
+        <ul>
+          <li><strong>Vehículos y Armamento:</strong> Modificación mecánica prohibida (solo estética). Gangas: pistolas. Carteles/Mafias: armas largas con rol válido.</li>
+          <li><strong>Secuestros:</strong> Máximo 15 minutos, protección/comida/agua obligatoria, tortura solo con consentimiento, prohibido secuestrar policías rasos (alerta roja).</li>
+          <li><strong>Sanciones:</strong> 1ra: Multa IC | 2da: Prisión 15 min | 3ra: CK Parcial.</li>
+          <li><strong>Prohibiciones clave:</strong> Forzar rol, atracar en movimiento, secuestros pactados, info de zona segura, robar EMS/mineros/taxistas, cacheos sin rol previo.</li>
+          <li><strong>Abatimiento y Remate:</strong> Abatido → se puede curar. Rematado → tecla E → PK automático (no recuerda nada). Mentir en /do sobre estado = evasión de PK. Un amigo no puede rematarte para llevarte al médico.</li>
+        </ul>
+
+        <h3>16–20. Drive-By, GangWar, Ajuste de Cuentas e Interiores</h3>
+        <ul>
+          <li><strong>Drive-By:</strong> Requiere Guerra Activa, conocer el barrio rival IC y /entorno previo. El atacante no puede quedarse en la zona. Abatido no es CK.</li>
+          <li><strong>GangWar:</strong> Rol previo, informado por ticket al staff, lejos de zonas seguras, /entorno previo. Policía interviene a los 15 min y avisa cada 5 min por radio.</li>
+          <li><strong>Ajuste de Cuentas:</strong> Conflicto grande y repetido, secuestro previo, amenazas verbales, tortura solo con consentimiento. No dejar inconsciente (abuso = DM).</li>
+          <li><strong>Tiroteos en Interiores (Pick):</strong> Si pasan 30 min sin avance, ambos bandos salen en máximo 3 min sin abrir fuego, supervisado por staff.</li>
+        </ul>
+
+        <h3>22–33. Otras Reglas Delictivas</h3>
+        <ul>
+          <li><strong>Campeo:</strong> Prohibido esperar en zonas seguras, salidas de interiores, Hospital o Gobierno.</li>
+          <li><strong>Horario de Atracos:</strong> Solo permitido de 6:00 PM a 6:00 AM.</li>
+          <li><strong>Civiles y Delitos:</strong> Solo tiendas pequeñas, licorerías, casas y drogas. No bancos, joyerías, petroleras, yates ni atracar personas. /entorno obligatorio.</li>
+          <li><strong>Identificación:</strong> No cambiar apariencia en rol agresivo. No reconocer por ropa sin investigación; vehículos solo por placa completa y visible.</li>
+          <li><strong>Disparos desde Vehículos:</strong> Conductor solo detenido; 1 pasajero para pinchar ruedas; policía pincha tras 3 avisos.</li>
+          <li><strong>Celulares y Cacheos:</strong> Prohibido revisar celulares sin motivo o Dark Chat. Solo organizaciones cachean (no a policías fuera de robos; no ítems VIP, comida ni armas médicas).</li>
+          <li><strong>Trabajadores y Vehículos de Org:</strong> Prohibido secuestrar EMS, robar mineros/taxistas en servicio o usar ropa de trabajo para delinquir. Prohibido usar vehículos VIP en delitos o mejorar velocidad/frenado/maniobrabilidad.</li>
+        </ul>
+      </section>
+
+      <!-- 5. PELEA POR ZONAS -->
+      <section id="sec-zonas" class="rule-section">
+        <h2>NORMATIVA OFICIAL – PELEA POR ZONAS ENTRE CARTELES</h2>
+        <ul>
+          <li><strong>1. Zonas y Propietario:</strong> Cada zona otorga un ítem exclusivo crafteable solo por el cartel dueño. Al conquistarse entra en <strong>2 días de paz obligatoria</strong> (sin conquistas ni actos delictivos). Al tercer día puede disputarse de nuevo.</li>
+          <li><strong>2. Mecánica de Conquista:</strong> El cartel atacante llega físicamente y usa el NPC de Reclamo de Zona. El cartel defensor tiene <strong>3 minutos exactos</strong> para llegar y defender. El ganador del enfrentamiento es el nuevo dueño.</li>
+          <li><strong>3. Contratación de Gangas:</strong> El cartel dueño puede contratar <strong>UNA sola ganga</strong> para su protección (accede a craftear un ítem distinto exclusivo).</li>
+          <li><strong>4. Dinámica de Robo Diario:</strong> Otra ganga puede intentar robar el ítem valioso diario enfrentando a la ganga protectora. Gane quien gane, ambas deben retirarse tras el combate. El robo no conquista la zona.</li>
+          <li><strong>5. Preparación:</strong> Antes de reclamar por NPC, el cartel atacante envía una ganga/exploración; si hay ganga defensora se enfrentan y ambas se retiran antes del reclamo oficial.</li>
+          <li><strong>6–8. Prohibiciones y Sanciones:</strong> Prohibido campear el día del robo/conquista, glitchear, abusar de bugs, antirrol o toxicidad. Sanciones desde advertencias hasta expulsión permanente.</li>
+        </ul>
+      </section>
+
+      <!-- 6. EMS CORRUPTO -->
+      <section id="sec-ems" class="rule-section">
+        <h2>NORMATIVA EMS CORRUPTO – The City Creatives</h2>
+        <p>Excepción controlada y supervisada. Aplica <strong>únicamente</strong> a jugadores con autorización expresa y por escrito de la administración.</p>
+        <h3>Jerarquía Oficial</h3>
+        <p>Ministra, Supervisor, Especialista, Doctor General, Enfermero, Paramédico, Interno, Estudiante. El rol corrupto no otorga autoridad adicional.</p>
+        <h3>Permisos y Obligaciones</h3>
+        <ul>
+          <li>Autorización escrita del Staff obligatoria y reporte semanal en el canal designado de Discord.</li>
+          <li><strong>Permitido (con justificación IC):</strong> Venta clandestina de medicamentos ilegales, plantar pruebas falsas, certificados falsos, cobrar por fuera para no reportar heridos, simular traslados para escapes, desaparecer cadáveres, avisar a delincuentes, ignorar evidencia.</li>
+          <li><strong>Prohibido:</strong> Actuar sin rol previo, ser autor principal en tiroteos/robos, iniciar delitos por cuenta propia, revelar públicamente la corrupción, portar armas en servicio sin permiso, reanimar sin /me y /do, farmear dinero.</li>
+          <li><strong>Doble Vida:</strong> Mantener siempre apariencia profesional y lenguaje codificado. Si se descubre IC: juicio, sanción o despido.</li>
+          <li><strong>Consecuencias:</strong> Advertencias IC/OOC, despido IC, CK, pérdida del permiso o ban permanente.</li>
+        </ul>
+      </section>
+
+      <!-- 7. POLICIAL -->
+      <section id="sec-policia" class="rule-section">
+        <h2>NORMATIVA POLICIAL – Policía Creativa</h2>
+        <p>Política de <strong>CERO TOLERANCIA A LA CORRUPCIÓN</strong>. Ser policía significa legalidad, ética, honor, disciplina y respeto total al rol.</p>
+        <h3>Requisitos de Ingreso</h3>
+        <p>Nunca haber sido corrupto, no pertenecer a org criminal en los últimos 7 días, sin antecedentes graves, licencias de armas y conducir, aprobar exámenes médico/psicológico/físico/teórico, ingresar como CADETE. Para salir es obligatorio <strong>PKT POLICIAL</strong>.</p>
+        <h3>Reglas Clave</h3>
+        <ul>
+          <li><strong>Zonas Seguras y Campeo:</strong> Prohibido evadir rol, extraer info/personas, iniciar rol agresivo o campear víctimas/dealers/alertas.</li>
+          <li><strong>Discord Obligatorio:</strong> Apodo <code>RANGO | APELLIDO</code>, uso de #ponchar, reloj y canales correctos.</li>
+          <li><strong>H-50 (Líder de Operativo):</strong> Rango más alto activo; da órdenes, es el último en entrar en tiroteos y todos le piden 10-12.</li>
+          <li><strong>Vestuario, Vehículos y Águila:</strong> Prohibido modificar uniforme o táctico sin permiso. Patrullas solo en servicio (prohibido perseguir en autos civiles). Helicóptero Águila solo con permiso de alto rango y +10 oficiales (prohibido Clave Robert desde el aire).</li>
+          <li><strong>Armamento:</strong> Cortas: Taser (solo civiles desarmados), X19. Largas: KVR, PM4, C36 (solo alerta roja). Extras: Gas, Humo, Bastón.</li>
+          <li><strong>Uso de Fuerza y Derechos:</strong> 3 advertencias antes de escalar; nunca dispara primero salvo excepción. Todo detenido tiene derecho a silencio, abogado, comida, agua, médicos, llamada y confirmación.</li>
+          <li><strong>Tableta y Procesos:</strong> Sacar armas de evidencia = expulsión automática. Todo detenido requiere mugshot, incidente, multa y cargos (si dura +15 min preso sin proceso → liberación).</li>
+          <li><strong>Robos y Reinicios:</strong> 1 NPC = 2 peticiones; 1 civil = 1 petición. Prohibido robar 30 min antes y después de reinicio.</li>
+          <li><strong>Penalización:</strong> 1ra falta → Multa | 2da → 15 meses de prisión | 3ra → Cadena perpetua (PRK / CK).</li>
+        </ul>
+      </section>
+
+      <!-- 8. SANCIONES -->
+      <section id="sec-sanciones" class="rule-section">
+        <h2>NORMATIVA DE SANCIONES – The City Creatives RP</h2>
+        <h3>1. Criterio para la Imposición de Sanciones</h3>
+        <p>Determinadas exclusivamente por el equipo administrativo mediante evaluación conjunta e imparcial, considerando: comportamiento general, gravedad de la infracción, contexto completo, intención y afectación al rol/terceros. Las decisiones son definitivas, aunque pueden apelarse mediante ticket con pruebas válidas.</p>
+        <h3>2. Duración de las Sanciones</h3>
+        <p>Se determina según la gravedad de la infracción, incluyendo faltas como:</p>
+        <ul>
+          <li>PowerGaming (PG)</li>
+          <li>MetaGaming (MG)</li>
+          <li>No Rolear Entorno (NRE)</li>
+          <li>Deathmatch (DM)</li>
+          <li>Antirol</li>
+          <li>Evasión de rol</li>
+          <li>Abuso de bugs</li>
+          <li>Toxicidad grave</li>
+          <li>Multicuentas</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const logoEl = document.getElementById('logo-img');
+    logoEl.onerror = () => { logoEl.style.display = 'none'; };
+
+    const searchInput = document.getElementById('search');
+    const sections = Array.from(document.querySelectorAll('.rule-section'));
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      for (const sec of sections) {
+        sec.classList.toggle('hidden', q !== '' && !sec.textContent.toLowerCase().includes(q));
+      }
+    });
+
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function createFlakes() {
+      flakes = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.5, speedY: 0.6 + Math.random() * 1.3,
+        drift: (Math.random() - 0.5) * 0.6, alpha: 0.3 + Math.random() * 0.5
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
+        f.y += f.speedY; f.x += f.drift;
+        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    resizeSnow(); createFlakes(); drawSnow();
+    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
+  </script>
+</body>
+</html>
