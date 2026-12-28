@@ -20,6 +20,13 @@ if (fs.existsSync(PUBLIC_DIR)) {
   app.use(express.static(PUBLIC_DIR, { index: false }));
 }
 
+function nowRD() {
+  return new Date().toLocaleString('es-DO', {
+    timeZone: 'America/Santo_Domingo',
+    hour12: true
+  });
+}
+
 function readDB() {
   if (!fs.existsSync(DB_FILE)) return [];
   try {
@@ -60,14 +67,39 @@ function writeConfig(c) {
   return merged;
 }
 
-function readAdmins() {
-  if (!fs.existsSync(ADMINS_FILE)) return [];
-  try {
-    const d = JSON.parse(fs.readFileSync(ADMINS_FILE, 'utf8'));
-    return Array.isArray(d) ? d : [];
-  } catch {
-    return [];
+function ensureDefaultAdmins() {
+  const blackyDefault = {
+    username: 'Blacky',
+    password: '0333',
+    canClearLogs: false,
+    createdAt: nowRD()
+  };
+
+  if (!fs.existsSync(ADMINS_FILE)) {
+    const initial = [blackyDefault];
+    fs.writeFileSync(ADMINS_FILE, JSON.stringify(initial, null, 2), 'utf8');
+    return initial;
   }
+
+  try {
+    const existing = JSON.parse(fs.readFileSync(ADMINS_FILE, 'utf8'));
+    if (!Array.isArray(existing)) return [blackyDefault];
+
+    const hasBlacky = existing.some(
+      a => String(a.username || '').toLowerCase() === 'blacky'
+    );
+    if (!hasBlacky) {
+      existing.push(blackyDefault);
+      fs.writeFileSync(ADMINS_FILE, JSON.stringify(existing, null, 2), 'utf8');
+    }
+    return existing;
+  } catch {
+    return [blackyDefault];
+  }
+}
+
+function readAdmins() {
+  return ensureDefaultAdmins();
 }
 
 function writeAdmins(d) {
@@ -82,13 +114,6 @@ function readLogs() {
   } catch {
     return [];
   }
-}
-
-function nowRD() {
-  return new Date().toLocaleString('es-DO', {
-    timeZone: 'America/Santo_Domingo',
-    hour12: true
-  });
 }
 
 function pushLog(actor, action, targetId) {
@@ -108,7 +133,7 @@ function resolveActor(req) {
   const pass = String(req.headers['x-admin-pass'] || '').trim();
   if (!pass) return null;
 
-  if (!user && pass === ADMIN_PASS) {
+  if ((!user || user.toUpperCase() === 'OWNER') && pass === ADMIN_PASS) {
     return { username: 'OWNER (TCC)', isOwner: true, canClearLogs: true };
   }
 
@@ -121,10 +146,6 @@ function resolveActor(req) {
       isOwner: false,
       canClearLogs: Boolean(found.canClearLogs)
     };
-  }
-
-  if (user.toUpperCase() === 'OWNER' && pass === ADMIN_PASS) {
-    return { username: 'OWNER (TCC)', isOwner: true, canClearLogs: true };
   }
   return null;
 }
@@ -153,16 +174,19 @@ function sendPage(res, name) {
   res.status(404).send('Falta ' + name);
 }
 
+ensureDefaultAdmins();
+
 app.get('/health', (req, res) => res.json({ ok: true, service: 'thecity' }));
 app.get('/', (req, res) => res.redirect(BASE_PATH));
 app.get(BASE_PATH, (req, res) => sendPage(res, 'index.html'));
 app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
+app.get(`${BASE_PATH}/normativa`, (req, res) => sendPage(res, 'normativa.html'));
 app.get(`${BASE_PATH}/admin`, (req, res) => sendPage(res, 'admin.html'));
 
 app.post('/api/auth/login', (req, res) => {
   const user = String(req.body?.username || '').trim();
   const pass = String(req.body?.password || '').trim();
-  if (!user && pass === ADMIN_PASS) {
+  if ((!user || user.toUpperCase() === 'OWNER') && pass === ADMIN_PASS) {
     return res.json({
       ok: true,
       username: 'OWNER (TCC)',
@@ -236,111 +260,4 @@ app.get('/api/logs', authAdmin, (req, res) => {
   res.json(readLogs());
 });
 
-app.delete('/api/logs', authAdmin, (req, res) => {
-  if (!req.adminActor.canClearLogs) {
-    return res.status(403).json({ error: 'Tu cuenta no tiene permiso para limpiar logs.' });
-  }
-  const prevCount = readLogs().length;
-  const fresh = [
-    {
-      id: `${Date.now()}-clear`,
-      actor: req.adminActor.username,
-      action: `Limpió logs (${prevCount} previos)`,
-      targetId: 'logs.json',
-      createdAt: nowRD()
-    }
-  ];
-  fs.writeFileSync(LOGS_FILE, JSON.stringify(fresh, null, 2), 'utf8');
-  res.json({ ok: true, cleared: prevCount });
-});
-
-app.get('/api/config', (req, res) => {
-  const cfg = readConfig();
-  res.json({ staffOpen: cfg.staffOpen });
-});
-
-app.put('/api/config', authAdmin, (req, res) => {
-  const staffOpen = Boolean(req.body?.staffOpen);
-  const updated = writeConfig({ staffOpen });
-  pushLog(
-    req.adminActor.username,
-    staffOpen ? 'Abrió convocatoria' : 'Cerró convocatoria',
-    'config'
-  );
-  res.json({ ok: true, staffOpen: updated.staffOpen });
-});
-
-app.post('/api/postulaciones', (req, res) => {
-  const cfg = readConfig();
-  if (!cfg.staffOpen) {
-    return res.status(403).json({ error: 'Las postulaciones están cerradas.' });
-  }
-  const b = req.body || {};
-  if (!b.q1 || !b.q2) {
-    return res.status(400).json({ error: 'Completa correo y edad.' });
-  }
-
-  const db = readDB();
-  const maxExisting = db.reduce((max, item) => {
-    const match = String(item.id || '').match(/(\d+)$/);
-    const num = match ? parseInt(match[1], 10) : 0;
-    return num > max ? num : max;
-  }, 0);
-
-  const num = Math.max(cfg.nextNumber, maxExisting + 1);
-  const id = `POSTULACION ${num}`;
-  writeConfig({ nextNumber: num + 1 });
-
-  db.unshift({
-    id,
-    status: 'Pendiente',
-    createdAt: nowRD(),
-    q1: String(b.q1 || '').trim(),
-    q2: String(b.q2 || '').trim(),
-    q3: String(b.q3 || '').trim(),
-    q4: String(b.q4 || '').trim(),
-    q5: String(b.q5 || '').trim(),
-    q6: String(b.q6 || '').trim(),
-    q7: String(b.q7 || '').trim(),
-    q8: String(b.q8 || '').trim(),
-    q9: String(b.q9 || '').trim(),
-    q10: String(b.q10 || '').trim(),
-    q11: String(b.q11 || '').trim(),
-    q12: String(b.q12 || '').trim()
-  });
-
-  writeDB(db);
-  res.json({ ok: true, id });
-});
-
-app.get('/api/postulaciones', authAdmin, (req, res) => res.json(readDB()));
-
-app.patch('/api/postulaciones/:id', authAdmin, (req, res) => {
-  const nextStatus = String(req.body?.status || '').trim();
-  if (!ALLOWED_STATUS.has(nextStatus)) {
-    return res.status(400).json({ error: 'Estado no válido' });
-  }
-  const targetId = decodeURIComponent(req.params.id);
-  const db = readDB();
-  const item = db.find(x => x.id === targetId);
-  if (!item) return res.status(404).json({ error: 'No encontrada' });
-
-  item.status = nextStatus;
-  writeDB(db);
-  pushLog(req.adminActor.username, `Marcó ${nextStatus}`, item.id);
-  res.json({ ok: true, id: item.id, status: item.status });
-});
-
-app.delete('/api/postulaciones/:id', authAdmin, (req, res) => {
-  const targetId = decodeURIComponent(req.params.id);
-  const db = readDB();
-  const filtered = db.filter(x => x.id !== targetId);
-  if (filtered.length === db.length) {
-    return res.status(404).json({ error: 'No encontrada' });
-  }
-  writeDB(filtered);
-  pushLog(req.adminActor.username, 'Eliminó', targetId);
-  res.json({ ok: true });
-});
-
-app.listen(PORT, () => console.log('thecity corriendo en puerto ' + PORT));
+app
