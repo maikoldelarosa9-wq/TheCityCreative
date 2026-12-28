@@ -4,207 +4,107 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TCC | WEB</title>
-  <link rel="icon" href="/logo-circle.png" />
   <style>
     :root {
-      --bg-0: #090611;
-      --bg-1: #120b22;
-      --card: rgba(20, 13, 38, 0.88);
-      --border: rgba(168, 85, 247, 0.34);
-      --border-strong: rgba(216, 180, 254, 0.65);
-      --purple-bright: #c084fc;
+      --bg: #0b0714;
+      --panel: #150e26;
+      --border: rgba(168, 85, 247, 0.35);
+      --accent: #a855f7;
+      --accent-2: #d8b4fe;
       --text: #f5f3ff;
       --muted: #b7a8d8;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, rgba(147, 51, 234, 0.22), transparent 55%), var(--bg);
       color: var(--text);
-      background:
-        radial-gradient(circle at 50% 0%, rgba(147, 51, 234, 0.28), transparent 55%),
-        radial-gradient(circle at 15% 85%, rgba(88, 28, 135, 0.25), transparent 50%),
-        linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-0));
-      overflow-x: hidden;
-      position: relative;
     }
-
-    #snow-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 60px; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 14px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
     }
-
-    .app {
-      position: relative;
-      z-index: 1;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 20px 20px 64px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 12px 16px;
-      border-radius: 16px;
-      background: rgba(14, 9, 27, 0.78);
-      border: 1px solid rgba(168, 85, 247, 0.22);
-      backdrop-filter: blur(10px);
-      flex-wrap: wrap;
-    }
-
     .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
-    .brand-logo {
-      width: 44px; height: 44px; border-radius: 999px; object-fit: cover;
-      border: 2px solid var(--purple-bright); box-shadow: 0 0 12px rgba(192, 132, 252, 0.55);
+    .logo-ring {
+      width: 44px; height: 44px; border-radius: 999px; border: 2px solid var(--accent-2);
+      overflow: hidden; display: grid; place-items: center; background: #1f1438;
     }
-    .brand-sub { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: 0.06em; color: var(--purple-bright); }
-    .actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
+    .logo-ring img { width: 100%; height: 100%; object-fit: cover; }
     .btn {
-      appearance: none;
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      background: rgba(27, 17, 51, 0.9);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #23173d; color: var(--text); text-decoration: none; font-weight: 600; font-size: 13px; cursor: pointer;
     }
-    .btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
-    .btn-primary {
-      background: linear-gradient(135deg, #9333ea, #c084fc);
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 6px 24px rgba(147, 51, 234, 0.45);
-    }
-
-    .hero { text-align: center; margin: 44px auto 28px; }
-    .hero-title {
-      font-size: clamp(40px, 7vw, 68px);
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .hero-title .sep { color: rgba(245, 243, 255, 0.85); font-weight: 300; }
-    .hero-title .accent { color: var(--purple-bright); text-shadow: 0 0 28px rgba(192, 132, 252, 0.45); }
-    .hero-sub { margin-top: 10px; color: var(--muted); font-size: 15px; }
-
-    .banner-wrap {
-      max-width: 780px; margin: 0 auto 36px; border-radius: 18px; overflow: hidden;
-      border: 1px solid var(--border); background: rgba(18, 11, 34, 0.85);
-    }
-    .banner-img { display: block; width: 100%; max-height: 230px; object-fit: cover; }
-    .banner-img.spin { animation: bannerSpin 9s linear infinite; }
-    @keyframes bannerSpin {
-      from { transform: rotate(0deg) scale(1.06); }
-      to   { transform: rotate(360deg) scale(1.06); }
-    }
-
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-
+    .btn-primary { background: linear-gradient(135deg, #7e22ce, #a855f7); border-color: transparent; color: #fff; }
+    .hero { text-align: center; margin: 38px 0 28px; }
+    .hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 900; letter-spacing: 0.04em; }
+    .hero h1 span { color: var(--accent-2); }
+    .hero p { color: var(--muted); margin-top: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
     .card {
-      position: relative; padding: 26px; border-radius: 18px; background: var(--card);
-      border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; min-height: 195px;
+      padding: 24px; border-radius: 16px; background: var(--panel); border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 170px;
     }
-    .kicker { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .card-title { margin-top: 8px; font-size: 24px; font-weight: 800; }
     .badge {
-      display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 7px;
-      font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-      background: rgba(168, 85, 247, 0.18); color: var(--purple-bright); border: 1px solid rgba(168, 85, 247, 0.35);
-      width: fit-content;
+      display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; background: rgba(168, 85, 247, 0.2); color: var(--accent-2);
     }
-    .card-footer { margin-top: 22px; display: flex; }
+    .foot { margin-top: 20px; }
   </style>
 </head>
 <body>
-  <canvas id="snow-canvas" aria-hidden="true"></canvas>
-  <div class="app">
-    <header class="topbar">
+  <div class="wrap">
+    <header class="top">
       <a class="brand" href="/thecity">
-        <img id="logo-img" class="brand-logo" src="/logo-circle.png" alt="Logo TCC" />
+        <div class="logo-ring"><img src="/logo-circle.png" alt="TCC" onerror="this.style.display='none'" /></div>
         <div>
-          <div class="brand-sub">Convocatorias</div>
-          <div class="brand-name">The City Creatives</div>
+          <div style="font-size:11px;color:#b7a8d8;letter-spacing:.12em;">THE CITY CREATIVES</div>
+          <div style="font-weight:800;color:#d8b4fe;">TCC | WEB</div>
         </div>
       </a>
-      <div class="actions">
-        <button id="toggle-spin" class="btn" type="button">Girar banner: OFF</button>
+      <div>
         <a class="btn" href="/thecity/admin">Panel Admin</a>
       </div>
     </header>
 
     <section class="hero">
-      <h1 class="hero-title"><span>TCC</span><span class="sep">|</span><span class="accent">WEB</span></h1>
-      <p class="hero-sub">Portal oficial de The City Creatives.</p>
+      <h1>TCC <span>|</span> WEB</h1>
+      <p>Portal oficial de convocatorias de The City Creatives.</p>
     </section>
-
-    <div class="banner-wrap">
-      <img id="banner-img" class="banner-img" src="/banner.png" alt="Banner TCC" />
-    </div>
 
     <main class="grid">
       <article class="card">
         <div>
-          <div class="kicker">Inicio</div>
-          <h2 class="card-title">Novedades</h2>
+          <div style="font-size:12px;color:#b7a8d8;">INICIO</div>
+          <h2 style="margin-top:6px;">Novedades</h2>
           <span class="badge">Próximamente</span>
         </div>
-        <div class="card-footer">
-          <button class="btn" type="button" onclick="alert('Pronto publicaremos novedades.')">Abrir ↗</button>
+        <div class="foot">
+          <button class="btn" type="button" onclick="alert('Sin novedades nuevas por ahora.')">Abrir</button>
         </div>
       </article>
 
       <article class="card">
         <div>
-          <div class="kicker">Equipo</div>
-          <h2 class="card-title">Postulación al Staff</h2>
-          <span id="staff-badge" class="badge">Cargando...</span>
+          <div style="font-size:12px;color:#b7a8d8;">EQUIPO</div>
+          <h2 style="margin-top:6px;">Postulación al Staff</h2>
+          <span id="badge" class="badge">Cargando...</span>
         </div>
-        <div class="card-footer">
-          <a id="postular-btn" class="btn btn-primary" href="/thecity/postular">Solicitar ↗</a>
+        <div class="foot">
+          <a id="btn-postular" class="btn btn-primary" href="/thecity/postular">Solicitar</a>
         </div>
       </article>
     </main>
   </div>
 
   <script>
-    const logoEl = document.getElementById('logo-img');
-    const bannerEl = document.getElementById('banner-img');
-    logoEl.onerror = () => { logoEl.style.display = 'none'; };
-    bannerEl.onerror = () => { bannerEl.style.display = 'none'; };
-
-    const spinBtn = document.getElementById('toggle-spin');
-    let spinning = false;
-    spinBtn.addEventListener('click', () => {
-      spinning = !spinning;
-      bannerEl.classList.toggle('spin', spinning);
-      spinBtn.textContent = `Girar banner: ${spinning ? 'ON' : 'OFF'}`;
-    });
-
     fetch('/api/config', { cache: 'no-store' })
       .then(r => r.json())
       .then(cfg => {
         const open = cfg.staffOpen !== false;
-        const badge = document.getElementById('staff-badge');
-        const btn = document.getElementById('postular-btn');
+        const badge = document.getElementById('badge');
+        const btn = document.getElementById('btn-postular');
         badge.textContent = open ? 'Abierta' : 'Cerrada';
         if (!open) {
           btn.textContent = 'Cerrada';
@@ -212,31 +112,7 @@
           btn.style.opacity = '0.55';
         }
       })
-      .catch(() => { document.getElementById('staff-badge').textContent = 'Abierta'; });
-
-    const canvas = document.getElementById('snow-canvas');
-    const ctx = canvas.getContext('2d');
-    let flakes = [];
-    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    function createFlakes() {
-      flakes = Array.from({ length: 100 }, () => ({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-        r: 1.2 + Math.random() * 2.6, speedY: 0.6 + Math.random() * 1.4,
-        drift: (Math.random() - 0.5) * 0.6, alpha: 0.35 + Math.random() * 0.55
-      }));
-    }
-    function drawSnow() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const f of flakes) {
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
-        f.y += f.speedY; f.x += f.drift;
-        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
-      }
-      requestAnimationFrame(drawSnow);
-    }
-    resizeSnow(); createFlakes(); drawSnow();
-    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
+      .catch(() => { document.getElementById('badge').textContent = 'Abierta'; });
   </script>
 </body>
 </html>
