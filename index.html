@@ -5,18 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TCC | Solicitudes</title>
 <style>
-:root{color-scheme:dark;--purple:#a855f7;--purple-bright:#c084fc;--bg:#090710;--panel:#130f1f;--line:#32244d;--accent:#9333ea}
+:root{color-scheme:dark;--purple:#a855f7;--purple-bright:#c084fc;--panel:#130f1f;--line:#32244d}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 50% 0,#3b1666 0,#140c24 42%,#07060c 85%);color:#f5f3ff;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
 .wrap{max-width:940px;margin:0 auto;padding:28px 18px 80px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:12px}
-.mark{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#7e22ce,#c084fc);color:#0b0714;font-weight:900;letter-spacing:.04em}
+.logo{width:50px;height:50px;border-radius:12px;object-fit:cover;border:1px solid var(--purple-bright);background:#1b1530}
+.banner{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:16px;border:1px solid var(--line);margin:16px 0 24px;background:#130f1f}
 h1{margin:2px 0 6px;font-size:clamp(28px,4vw,40px)}
 .lead{margin:0;color:#c4b5fd}
-.banner-box{border:1px solid var(--line);border-radius:16px;padding:26px 22px;margin:18px 0 26px;background:linear-gradient(125deg,rgba(126,34,206,.36),rgba(19,15,31,.92) 55%,rgba(88,28,135,.28))}
-.banner-tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--purple-bright)}
-.banner-title{margin:6px 0 4px;font-size:clamp(22px,3.5vw,30px);font-weight:800;color:#fff}
 .sec{letter-spacing:.18em;font-size:11px;color:#a78bfa;text-transform:uppercase;margin:24px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .slot{position:relative;background:var(--panel);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:220px}
@@ -24,27 +22,40 @@ h1{margin:2px 0 6px;font-size:clamp(28px,4vw,40px)}
 .slot::before{top:-1px;left:-1px;border-top:2px solid;border-left:2px solid}
 .slot::after{bottom:-1px;right:-1px;border-bottom:2px solid;border-right:2px solid}
 .pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:4px;background:rgba(168,85,247,.18);color:var(--purple-bright);border:1px solid rgba(192,132,252,.35);margin:8px 0 10px}
+.pill.closed{background:rgba(239,68,68,.18);color:#fca5a5;border-color:rgba(239,68,68,.4)}
 .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#1d1530;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;cursor:pointer}
 .btn-accent{background:linear-gradient(100deg,#7e22ce,#a855f7);color:#fff;border-color:transparent}
+.modal{position:fixed;inset:0;background:rgba(5,4,10,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal.open{display:flex}
+.modal-box{background:#130f1f;border:1px solid var(--purple-bright);border-radius:16px;padding:32px 24px;max-width:440px;width:100%;text-align:center}
+.coming{font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:.08em;color:var(--purple-bright);margin:6px 0 14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
     <div class="brand">
-      <div class="mark">TCC</div>
+      <img class="logo" src="https://media.discordapp.net/attachments/1366100160928677890/1586999332429627413/Captura_de_pantalla_2026-12-27_204417.png?ex=6b3357cd&is=6b32064d&hm=01ab75ab888ee6470c1c09dc3d01dd64c6512a5be051fa8ae2cf33dfd3a0d6cb&format=webp&quality=lossless" alt="Logo TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/logo.png'}">
       <div><div style="font-size:11px;letter-spacing:.18em;color:#a78bfa">CONVOCATORIAS</div><strong>THE CITY CREATIVES</strong></div>
     </div>
     <a class="btn" href="/admin.html">Panel Admin</a>
   </div>
 
   <h1>Solicitudes</h1>
-  <p class="lead">Postulación abierta únicamente para el equipo de Staff de The City Creatives.</p>
+  <p class="lead">Portal oficial de The City Creatives.</p>
+  <img class="banner" src="https://media.discordapp.net/attachments/1366100160928677890/1586999332169584660/Captura_de_pantalla_2026-12-27_204456.png?ex=6b3357cd&is=6b32064d&hm=d93cf98bd9ec2f056281e63c50528d25c330a93c5dfd9fc01afe10298361e222&format=webp&quality=lossless" alt="Banner TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/banner.png'}">
 
-  <div class="banner-box">
-    <div class="banner-tag">Identidad oficial · Morado</div>
-    <div class="banner-title">The City Creatives — Staff</div>
-    <div class="lead">Revisión directa por administración desde el panel protegido.</div>
+  <div class="sec">Inicio</div>
+  <div class="grid">
+    <article class="slot">
+      <div>
+        <div style="font-size:11px;letter-spacing:.18em;color:#a78bfa">INICIO-TCC</div>
+        <h2 style="margin:6px 0 0">Novedades</h2>
+        <span class="pill">PRÓXIMAMENTE</span>
+        <p class="lead">Apartado inicial del proyecto.</p>
+      </div>
+      <div style="margin-top:14px"><button class="btn" type="button" onclick="openComing()">Abrir ↗</button></div>
+    </article>
   </div>
 
   <div class="sec">Equipo</div>
@@ -53,12 +64,41 @@ h1{margin:2px 0 6px;font-size:clamp(28px,4vw,40px)}
       <div>
         <div style="font-size:11px;letter-spacing:.18em;color:#a78bfa">POSTULACION-STAFF</div>
         <h2 style="margin:6px 0 0">Postulación al Staff</h2>
-        <span class="pill">ABIERTA</span>
-        <p class="lead">Completa las 12 preguntas para solicitar ingreso al staff de TCC.</p>
+        <span class="pill" id="staffPill">CARGANDO...</span>
+        <p class="lead" id="staffDesc">Completa las 12 preguntas para solicitar ingreso al staff de TCC.</p>
       </div>
-      <div style="margin-top:14px"><a class="btn btn-accent" href="/postular.html">Solicitar ↗</a></div>
+      <div style="margin-top:14px" id="staffAction"><a class="btn btn-accent" href="/postular.html">Solicitar ↗</a></div>
     </article>
   </div>
 </div>
+
+<div class="modal" id="comingModal" onclick="if(event.target===this)closeComing()">
+  <div class="modal-box">
+    <div style="font-size:11px;letter-spacing:.2em;color:#a78bfa">THE CITY CREATIVES</div>
+    <div class="coming">COMING SOON...</div>
+    <button class="btn btn-accent" type="button" onclick="closeComing()">Cerrar</button>
+  </div>
+</div>
+
+<script>
+function openComing(){document.getElementById('comingModal').classList.add('open');}
+function closeComing(){document.getElementById('comingModal').classList.remove('open');}
+fetch('/api/config').then(r=>r.json()).then(cfg=>{
+  const pill=document.getElementById('staffPill');
+  const desc=document.getElementById('staffDesc');
+  const act=document.getElementById('staffAction');
+  if(cfg.staffOpen){
+    pill.textContent='ABIERTA';
+    pill.classList.remove('closed');
+    desc.textContent='Completa las 12 preguntas para solicitar ingreso al staff de TCC.';
+    act.innerHTML='<a class="btn btn-accent" href="/postular.html">Solicitar ↗</a>';
+  }else{
+    pill.textContent='CERRADA';
+    pill.classList.add('closed');
+    desc.textContent='Las postulaciones al staff están cerradas por el momento.';
+    act.innerHTML='<button class="btn" type="button" disabled>Cerrada</button>';
+  }
+}).catch(()=>{});
+</script>
 </body>
 </html>
