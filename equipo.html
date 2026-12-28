@@ -7,14 +7,14 @@
   <link id="favicon" rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" />
   <style>
     :root {
-      --bg-0: #090611;
-      --bg-1: #120b22;
-      --card: rgba(20, 13, 38, 0.88);
+      --bg-0: #090514;
+      --bg-1: #140a29;
+      --card: rgba(18, 10, 36, 0.90);
       --border: rgba(168, 85, 247, 0.34);
-      --border-strong: rgba(216, 180, 254, 0.65);
+      --border-strong: rgba(216, 180, 254, 0.72);
       --purple-bright: #c084fc;
       --text: #f5f3ff;
-      --muted: #b7a8d8;
+      --muted: #c4b5fd;
       --line: rgba(168, 85, 247, 0.22);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,124 +23,90 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 50% 0%, rgba(147, 51, 234, 0.25), transparent 55%),
-        linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-0));
-      padding: 20px 20px 104px;
+        radial-gradient(circle at 50% 10%, rgba(147, 51, 234, 0.28), transparent 55%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1) 58%, var(--bg-0));
+      padding: 20px 24px 72px;
+      overflow-x: hidden;
+      position: relative;
     }
-    .app { max-width: 1040px; margin: 0 auto; }
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      padding: 12px 16px; border-radius: 16px; background: rgba(14, 9, 27, 0.88);
-      border: 1px solid rgba(168, 85, 247, 0.28); margin-bottom: 30px;
-    }
-    .topbar-right { display: flex; gap: 10px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
-    .brand-logo { width: 42px; height: 42px; border-radius: 999px; object-fit: cover; border: 2px solid var(--purple-bright); }
-    .brand-name { font-size: 14px; font-weight: 800; color: var(--purple-bright); }
-    .btn {
-      appearance: none; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(27, 17, 51, 0.92);
-      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
-    }
-    .btn:hover, .btn.active { border-color: var(--border-strong); background: rgba(147, 51, 234, 0.3); }
+    #stars { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .app { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; }
 
-    .hero { margin-bottom: 24px; }
-    .hero h1 { font-size: 34px; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 6px; }
-    .hero p { color: var(--muted); font-size: 15px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 14px 22px; border-radius: 20px;
+      background: rgba(13, 8, 26, 0.94); border: 1px solid rgba(168, 85, 247, 0.36);
+      margin-bottom: 34px;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; margin-right: 10px; }
+    .brand-logo { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; border: 2px solid var(--purple-bright); }
+    .brand-sub { font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 800; display: block; }
+    .brand-name { font-size: 17px; font-weight: 900; color: #f3e8ff; }
+    .top-btn {
+      text-decoration: none; color: var(--text); font-size: 14px; font-weight: 700;
+      padding: 10px 18px; border-radius: 12px; background: rgba(25, 16, 48, 0.94);
+      border: 1px solid rgba(168, 85, 247, 0.34); white-space: nowrap;
+    }
+    .top-btn:hover, .top-btn.active { border-color: var(--border-strong); background: rgba(147, 51, 234, 0.36); }
+
+    .title-wrap { text-align: center; margin-bottom: 26px; }
+    .title-wrap h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 900; color: #d8b4fe; margin-bottom: 6px; }
+    .title-wrap p { color: var(--muted); font-size: 14px; }
 
     .team-sheet {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px;
+      max-width: 1060px; margin: 0 auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
     }
     .team-group {
-      display: grid;
-      grid-template-columns: 220px minmax(0, 1fr);
-      gap: 24px;
-      padding: 26px 0;
-      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px;
+      padding: 24px 0; border-top: 1px solid var(--line);
     }
     .team-group:first-child { border-top: none; padding-top: 0; }
     .team-group:last-child { padding-bottom: 0; }
-    .group-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.25;
-    }
-    .members { display: flex; flex-direction: column; gap: 26px; }
-    .member {
-      display: grid;
-      grid-template-columns: 88px minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
+    .group-title { font-size: 19px; font-weight: 800; color: var(--text); }
+    .members { display: flex; flex-direction: column; gap: 22px; }
+    .member { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 18px; align-items: start; }
     .avatar {
-      width: 88px;
-      height: 88px;
-      border-radius: 999px;
-      object-fit: cover;
-      border: 2px solid var(--border-strong);
-      background: #170e2c;
+      width: 78px; height: 78px; border-radius: 999px; object-fit: cover;
+      border: 2px solid var(--border-strong); background: #170e2c;
     }
-    .member-name {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.15;
-    }
-    .member-role {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--purple-bright);
-      margin-top: 4px;
-      margin-bottom: 8px;
-    }
-    .member-desc {
-      font-size: 14px;
-      line-height: 1.55;
-      color: var(--muted);
-      max-width: 620px;
-    }
+    .member-name { font-size: 20px; font-weight: 800; color: #fff; }
+    .member-role { font-size: 13px; font-weight: 700; color: var(--purple-bright); margin: 3px 0 6px; }
+    .member-desc { font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 600px; }
 
-    @media (max-width: 740px) {
-      .team-group { grid-template-columns: 1fr; gap: 14px; }
-      .member { grid-template-columns: 72px minmax(0, 1fr); gap: 14px; }
-      .avatar { width: 72px; height: 72px; }
-      .member-name { font-size: 19px; }
+    @media (max-width: 720px) {
+      .team-group { grid-template-columns: 1fr; gap: 12px; }
+      .member { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; }
+      .avatar { width: 64px; height: 64px; }
     }
-
-    .site-footer {
-      position: fixed; left: 0; right: 0; bottom: 14px; z-index: 20;
-      display: flex; justify-content: center; pointer-events: none; padding: 0 16px;
-    }
-    .footer-copy {
-      pointer-events: auto; padding: 7px 16px; border-radius: 999px;
-      background: rgba(14, 9, 27, 0.85); border: 1px solid rgba(168, 85, 247, 0.32);
-      backdrop-filter: blur(8px); color: var(--muted); font-size: 12px; font-weight: 700;
-    }
-    .footer-copy strong { color: var(--text); }
   </style>
 </head>
 <body>
+  <canvas id="stars"></canvas>
   <div class="app">
     <header class="topbar">
-      <a class="brand" href="/thecity">
-        <img class="brand-logo" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" alt="Logo" />
-        <span class="brand-name">TheCityCreatives</span>
-      </a>
+      <div class="topbar-left">
+        <a class="brand" href="/thecity">
+          <img class="brand-logo" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" alt="Logo" />
+          <span>
+            <span class="brand-sub">Servidor</span>
+            <span class="brand-name">TheCityCreatives</span>
+          </span>
+        </a>
+        <a class="top-btn" href="/thecity">Inicio</a>
+        <a class="top-btn" href="/thecity/normativa">Normativa</a>
+        <a class="top-btn" href="/thecity/whitelist">Whitelist</a>
+        <a class="top-btn active" href="/thecity/equipo">Equipo</a>
+      </div>
       <div class="topbar-right">
-        <a class="btn" href="/thecity">Inicio</a>
-        <a class="btn" href="/thecity/postular">Postular Staff</a>
-        <a class="btn" href="/thecity/normativa">Normativa</a>
-        <a class="btn active" href="/thecity/equipo">Equipo</a>
-        <a class="btn" href="/thecity/admin">Panel Admin</a>
-        <a class="btn" href="/thecity/tcc">TCC</a>
+        <a class="top-btn" href="/thecity/admin">Panel Admin</a>
+        <a class="top-btn" href="/thecity/tcc">TCC</a>
       </div>
     </header>
 
-    <section class="hero">
+    <section class="title-wrap">
       <h1>Equipo Administrativo</h1>
       <p>Estructura principal y liderazgo de TheCityCreatives.</p>
     </section>
@@ -154,7 +120,7 @@
             <div>
               <div class="member-name">Brayan</div>
               <div class="member-role">Creador</div>
-              <p class="member-desc">Fundador del proyecto y visión principal de la comunidad. Impulsa la dirección general y las decisiones clave del servidor.</p>
+              <p class="member-desc">Fundador del proyecto y dirección principal de la comunidad.</p>
             </div>
           </article>
         </div>
@@ -168,16 +134,15 @@
             <div>
               <div class="member-name">X3</div>
               <div class="member-role">Owner</div>
-              <p class="member-desc">Coordina la operación general, supervisa el cumplimiento normativo y respalda las prioridades estratégicas del equipo.</p>
+              <p class="member-desc">Supervisa la operación general, prioridades y normativas.</p>
             </div>
           </article>
-
           <article class="member">
             <img class="avatar" src="https://media.discordapp.net/attachments/1366100160928677890/1587180351284052130/image.png?ex=6b340064&is=6b32aee4&hm=d6bf5d7f4a96f7e449af42d37e31cde6dbfbcd3d3b06ff8a199bef8b05e882ec&format=webp&quality=lossless" alt="Robert" />
             <div>
               <div class="member-name">Robert</div>
               <div class="member-role">Owner</div>
-              <p class="member-desc">Gestiona alianzas, estabilidad del proyecto y toma de decisiones ejecutivas junto a la dirección.</p>
+              <p class="member-desc">Coordina estabilidad, alianzas y decisiones del servidor.</p>
             </div>
           </article>
         </div>
@@ -191,7 +156,7 @@
             <div>
               <div class="member-name">Blacky</div>
               <div class="member-role">Gestión Elite</div>
-              <p class="member-desc">Supervisa el rendimiento del staff, organiza procesos internos y mantiene el estándar de calidad de la comunidad.</p>
+              <p class="member-desc">Organiza procesos internos y seguimiento del staff.</p>
             </div>
           </article>
         </div>
@@ -205,7 +170,7 @@
             <div>
               <div class="member-name">Mafia</div>
               <div class="member-role">Developer Web</div>
-              <p class="member-desc">Desarrolla y mantiene los paneles web, APIs, sistemas de postulación y la experiencia visual del portal.</p>
+              <p class="member-desc">Desarrollo y mantenimiento del portal web, paneles y APIs.</p>
             </div>
           </article>
         </div>
@@ -219,7 +184,7 @@
             <div>
               <div class="member-name">Amerika</div>
               <div class="member-role">Developer</div>
-              <p class="member-desc">Implementa sistemas técnicos, automatizaciones y mejoras de rendimiento para el entorno del servidor.</p>
+              <p class="member-desc">Sistemas técnicos, automatizaciones y optimización.</p>
             </div>
           </article>
         </div>
@@ -233,7 +198,7 @@
             <div>
               <div class="member-name">Panama</div>
               <div class="member-role">Administrador</div>
-              <p class="member-desc">Atiende tickets, modera la convivencia diaria y apoya la revisión de postulaciones y reportes.</p>
+              <p class="member-desc">Moderación, tickets y revisión de postulaciones.</p>
             </div>
           </article>
         </div>
@@ -241,10 +206,33 @@
     </main>
   </div>
 
-  <footer class="site-footer" aria-label="Derechos de autor">
-    <div class="footer-copy">
-      © 2026 <strong>TheCityCreatives</strong> · Todos los derechos reservados
-    </div>
-  </footer>
+  <script>
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.4,
+        a: Math.random() * 0.75 + 0.2
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        ctx.fillStyle = `rgba(245, 243, 255, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    draw();
+  </script>
 </body>
 </html>
