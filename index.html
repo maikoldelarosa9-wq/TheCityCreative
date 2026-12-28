@@ -42,16 +42,16 @@
     }
     .btn:hover { border-color: var(--border-strong); }
     .btn-primary { background: linear-gradient(135deg, #9333ea, #c084fc); border-color: transparent; color: #fff; }
-    .hero { text-align: center; margin: 44px auto 28px; }
+    .hero { text-align: center; margin: 40px auto 26px; }
     .hero-title {
       font-size: clamp(36px, 6.5vw, 62px); font-weight: 900; letter-spacing: 0.04em; line-height: 1.05;
       color: var(--purple-bright); text-shadow: 0 0 28px rgba(192, 132, 252, 0.45);
     }
     .hero-sub { margin-top: 10px; color: var(--muted); font-size: 15px; }
     .banner-wrap {
-      max-width: 920px; margin: 0 auto 36px; border-radius: 18px; overflow: hidden;
+      max-width: 960px; margin: 0 auto 44px; border-radius: 18px; overflow: hidden;
       border: 1px solid var(--border); background: #0f2d24;
-      aspect-ratio: 3.5 / 1; max-height: 240px;
+      aspect-ratio: 2.9 / 1; max-height: 290px;
     }
     .banner-img {
       display: block; width: 100%; height: 100%;
@@ -60,7 +60,7 @@
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     @media (max-width: 720px) {
       .grid { grid-template-columns: 1fr; }
-      .banner-wrap { aspect-ratio: 2.6 / 1; max-height: 150px; }
+      .banner-wrap { margin-bottom: 34px; aspect-ratio: 2.1 / 1; max-height: 195px; }
     }
     .card {
       position: relative; padding: 26px; border-radius: 18px; background: var(--card);
