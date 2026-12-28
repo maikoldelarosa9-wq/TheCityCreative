@@ -4,7 +4,7 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASS = (process.env.ADMIN_PASS || 'TCC').trim();
+const ADMIN_PASS = process.env.ADMIN_PASS || 'TCC';
 
 const CONFIG_PATH = path.join(__dirname, 'config.json');
 const POSTULACIONES_PATH = path.join(__dirname, 'postulaciones.json');
@@ -34,53 +34,37 @@ function sendPage(res, filename) {
   return res.status(404).send(`No se encontró ${filename}`);
 }
 
-function checkAdmin(req, res, next) {
-  const pass = String(req.headers['x-admin-pass'] || '').trim();
-  if (pass !== ADMIN_PASS) {
-    return res.status(401).json({ error: 'Clave de administrador incorrecta' });
-  }
-  return next();
-}
-
-// Rutas limpias
 app.get('/', (req, res) => res.redirect('/thecity'));
 app.get('/thecity', (req, res) => sendPage(res, 'index.html'));
 app.get('/thecity/postular', (req, res) => sendPage(res, 'postular.html'));
 app.get('/thecity/admin', (req, res) => sendPage(res, 'admin.html'));
 
-// API Config (soporta /api/config y /thecity/api/config)
-function getConfigHandler(req, res) {
+app.get('/api/config', (req, res) => {
   const config = readJson(CONFIG_PATH, { staffOpen: true });
-  res.json({ staffOpen: config.staffOpen !== false });
-}
+  res.json(config);
+});
 
-function setConfigHandler(req, res) {
+app.post('/api/config', (req, res) => {
+  if (req.headers['x-admin-pass'] !== ADMIN_PASS) {
+    return res.status(401).json({ error: 'No autorizado' });
+  }
   const current = readJson(CONFIG_PATH, { staffOpen: true });
-  const nextOpen =
-    typeof req.body?.staffOpen === 'boolean'
-      ? req.body.staffOpen
-      : !current.staffOpen;
-  const updated = { ...current, staffOpen: nextOpen };
+  const updated = { ...current, staffOpen: Boolean(req.body.staffOpen) };
   writeJson(CONFIG_PATH, updated);
   res.json(updated);
-}
+});
 
-app.get('/api/config', getConfigHandler);
-app.get('/thecity/api/config', getConfigHandler);
-app.post('/api/config', checkAdmin, setConfigHandler);
-app.post('/thecity/api/config', checkAdmin, setConfigHandler);
-app.put('/api/config', checkAdmin, setConfigHandler);
-app.put('/thecity/api/config', checkAdmin, setConfigHandler);
-
-// API Postulaciones
-app.get('/api/postulaciones', checkAdmin, (req, res) => {
+app.get('/api/postulaciones', (req, res) => {
+  if (req.headers['x-admin-pass'] !== ADMIN_PASS) {
+    return res.status(401).json({ error: 'No autorizado' });
+  }
   res.json(readJson(POSTULACIONES_PATH, []));
 });
 
 app.post('/api/postulaciones', (req, res) => {
   const cfg = readJson(CONFIG_PATH, { staffOpen: true });
   if (cfg.staffOpen === false) {
-    return res.status(403).json({ error: 'La convocatoria está cerrada' });
+    return res.status(403).json({ error: 'Convocatoria cerrada' });
   }
   const list = readJson(POSTULACIONES_PATH, []);
   const entry = {
@@ -94,5 +78,5 @@ app.post('/api/postulaciones', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`TCC | WEB corriendo en puerto ${PORT}`);
+  console.log(`Servidor corriendo en puerto ${PORT}`);
 });
