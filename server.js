@@ -254,12 +254,9 @@ migrateLegacyData();
 app.get('/health', (req, res) => res.json({ ok: true, service: 'thecity' }));
 app.get('/', (req, res) => res.redirect(BASE_PATH));
 app.get(BASE_PATH, (req, res) => sendPage(res, 'index.html'));
-app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
-app.get(`${BASE_PATH}/whitelist`, (req, res) => sendPage(res, 'whitelist.html'));
-app.get(`${BASE_PATH}/normativa`, (req, res) => sendPage(res, 'normativa.html'));
-app.get(`${BASE_PATH}/equipo`, (req, res) => sendPage(res, 'equipo.html'));
-app.get(`${BASE_PATH}/admin`, (req, res) => sendPage(res, 'admin.html'));
-app.get(`${BASE_PATH}/tcc`, (req, res) => sendPage(res, 'tcc.html'));
+app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html')); app.get(`${BASE_PATH}/whitelist`, (req, res) => sendPage(res, 'whitelist.html'));
+app.get(`${BASE_PATH}/normativa`, (req, res) => sendPage(res, 'normativa.html')); app.get(`${BASE_PATH}/equipo`, (req, res) => sendPage(res, 'equipo.html'));
+app.get(`${BASE_PATH}/admin`, (req, res) => sendPage(res, 'admin.html')); app.get(`${BASE_PATH}/tcc`, (req, res) => sendPage(res, 'tcc.html'));
 
 function handleLogin(req, res) {
   const user = String(req.body?.username || '').trim();
@@ -285,9 +282,7 @@ app.get('/api/tcc/logs', authPanel, (req, res) => res.json(readLogs()));
 function clearLogsHandler(req, res) {
   const prevCount = readLogs().length;
   const fresh = [{
-    id: `${Date.now()}-clear`,
-    actor: req.panelActor.username,
-    action: `Limpió logs (${prevCount} previos)`,
+    id: `${Date.now()}-clear`, actor: req.panelActor.username, action: `Limpió logs (${prevCount} previos)`,
     targetId: 'logs.json',
     createdAt: nowRD()
   }];
@@ -330,59 +325,7 @@ app.post('/api/postulaciones', (req, res) => {
     return num > max ? num : max;
   }, 0);
   const num = Math.max(cfg.nextNumber, maxExisting + 1);
-  const id = `POSTULACION ${num}`;
-  writeConfig({ nextNumber: num + 1 });
-
-  db.unshift({
-    id,
-    type,
-    status: 'Pendiente',
-    createdAt: nowRD(),
-    q1: String(b.q1 || '').trim(),
-    q2: String(b.q2 || '').trim(),
-    q3: String(b.q3 || '').trim(),
-    q4: String(b.q4 || '').trim(),
-    q5: String(b.q5 || '').trim(),
-    q6: String(b.q6 || '').trim(),
-    q7: String(b.q7 || '').trim(),
-    q8: String(b.q8 || '').trim(),
-    q9: String(b.q9 || '').trim(),
-    q10: String(b.q10 || '').trim(),
-    q11: String(b.q11 || '').trim(),
-    q12: String(b.q12 || '').trim()
-  });
-  writeDB(db);
-  res.json({ ok: true, id, type });
-});
-
-app.get('/api/postulaciones', authPanel, (req, res) => {
-  const filterType = String(req.query?.type || '').toLowerCase();
-  const rows = readDB();
-  if (ALLOWED_TYPES.has(filterType)) return res.json(rows.filter(r => r.type === filterType));
-  res.json(rows);
-});
-
-app.patch('/api/postulaciones/:id', authPanel, (req, res) => {
-  const nextStatus = String(req.body?.status || '').trim();
-  if (!ALLOWED_STATUS.has(nextStatus)) return res.status(400).json({ error: 'Estado no válido' });
-  const targetId = decodeURIComponent(req.params.id);
-  const db = readDB();
-  const item = db.find(x => x.id === targetId);
-  if (!item) return res.status(404).json({ error: 'No encontrada' });
-  item.status = nextStatus;
-  writeDB(db);
-  pushLog(req.panelActor.username, `Marcó ${nextStatus} (${item.type})`, item.id);
-  res.json({ ok: true, id: item.id, status: item.status, type: item.type });
-});
-
-app.delete('/api/postulaciones/:id', authPanel, (req, res) => {
-  const targetId = decodeURIComponent(req.params.id);
-  const db = readDB();
-  const found = db.find(x => x.id === targetId);
-  const filtered = db.filter(x => x.id !== targetId);
-  if (filtered.length === db.length) return res.status(404).json({ error: 'No encontrada' });
-  writeDB(filtered);
-  pushLog(req.panelActor.username, `Eliminó (${found?.type || 'staff'})`, targetId);
+  const id = `POSTULACION ${num}`; writeConfig({ nextNumber: num + 1 });  db.unshift({ id, type, status: 'Pendiente', createdAt: nowRD(), q1: String(b.q1 \vert{}\vert{} '').trim(), q2: String(b.q2 \vert{}\vert{} '').trim(), q3: String(b.q3 \vert{}\vert{} '').trim(), q4: String(b.q4 \vert{}\vert{} '').trim(), q5: String(b.q5 \vert{}\vert{} '').trim(), q6: String(b.q6 \vert{}\vert{} '').trim(), q7: String(b.q7 \vert{}\vert{} '').trim(), q8: String(b.q8 \vert{}\vert{} '').trim(), q9: String(b.q9 \vert{}\vert{} '').trim(), q10: String(b.q10 \vert{}\vert{} '').trim(), q11: String(b.q11 \vert{}\vert{} '').trim(), q12: String(b.q12 \vert{}\vert{} '').trim() }); writeDB(db); res.json({ ok: true, id, type }); });  app.get('/api/postulaciones', authPanel, (req, res) => { const filterType = String(req.query?.type \vert{}\vert{} '').toLowerCase(); const rows = readDB(); if (ALLOWED_TYPES.has(filterType)) return res.json(rows.filter(r => r.type === filterType)); res.json(rows); });  app.patch('/api/postulaciones/:id', authPanel, (req, res) => { const nextStatus = String(req.body?.status \vert{}\vert{} '').trim(); if (!ALLOWED_STATUS.has(nextStatus)) return res.status(400).json({ error: 'Estado no válido' }); const targetId = decodeURIComponent(req.params.id); const db = readDB(); const item = db.find(x => x.id === targetId); if (!item) return res.status(404).json({ error: 'No encontrada' }); item.status = nextStatus; writeDB(db); pushLog(req.panelActor.username, `Marcó ${nextStatus} (${item.type})`, item.id); res.json({ ok: true, id: item.id, status: item.status, type: item.type }); });  app.delete('/api/postulaciones/:id', authPanel, (req, res) => { const targetId = decodeURIComponent(req.params.id); const db = readDB(); const found = db.find(x => x.id === targetId); const filtered = db.filter(x => x.id !== targetId); if (filtered.length === db.length) return res.status(404).json({ error: 'No encontrada' }); writeDB(filtered); pushLog(req.panelActor.username, `Eliminó (${found?.type || 'staff'})`, targetId);
   res.json({ ok: true });
 });
 
