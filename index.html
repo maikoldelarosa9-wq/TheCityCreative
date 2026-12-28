@@ -1,122 +1,178 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TCC WEB</title>
-<link rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d">
-<style>
-:root{color-scheme:dark;--purple:#a855f7;--purple-bright:#c084fc;--panel:#130f1f;--line:#32244d}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#3b1666 0,#140c24 42%,#07060c 85%);color:#f5f3ff;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:940px;margin:0 auto;padding:28px 18px 80px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid var(--purple-bright);background:#1b1530}
-.banner-frame{border:1px solid var(--line);border-radius:16px;padding:10px;margin:16px 0 24px;background:rgba(19,15,31,.92);overflow:hidden}
-.banner{display:block;width:100%;height:auto;max-height:320px;object-fit:contain;border-radius:12px;background:#0b0814;transition:transform .4s ease}
-.spin-banner{animation:spinSlow 14s linear infinite}
-@keyframes spinSlow{from{transform:rotate(0deg) scale(.92)}to{transform:rotate(360deg) scale(.92)}}
-h1{margin:2px 0 6px;font-size:clamp(28px,4vw,40px)}
-.lead{margin:0;color:#c4b5fd}
-.sec{letter-spacing:.18em;font-size:11px;color:#a78bfa;text-transform:uppercase;margin:24px 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.slot{position:relative;background:var(--panel);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:220px}
-.slot::before,.slot::after{content:"";position:absolute;width:14px;height:14px;border-color:var(--purple-bright);pointer-events:none}
-.slot::before{top:-1px;left:-1px;border-top:2px solid;border-left:2px solid}
-.slot::after{bottom:-1px;right:-1px;border-bottom:2px solid;border-right:2px solid}
-.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:4px;background:rgba(168,85,247,.18);color:var(--purple-bright);border:1px solid rgba(192,132,252,.35);margin:8px 0 10px}
-.pill.closed{background:rgba(239,68,68,.18);color:#fca5a5;border-color:rgba(239,68,68,.4)}
-.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#1d1530;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;cursor:pointer}
-.btn-accent{background:linear-gradient(100deg,#7e22ce,#a855f7);color:#fff;border-color:transparent}
-.modal{position:fixed;inset:0;background:rgba(5,4,10,.82);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
-.modal.open{display:flex}
-.modal-box{background:#130f1f;border:1px solid var(--purple-bright);border-radius:16px;padding:32px 24px;max-width:440px;width:100%;text-align:center}
-.coming{font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:.08em;color:var(--purple-bright);margin:6px 0 14px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCC | WEB</title>
+  <link id="favicon" rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=3" />
+  <link rel="shortcut icon" href="/favicon.png?v=3" />
+  <style>
+    :root {
+      --bg-0: #090611; --bg-1: #120b22; --card: rgba(20, 13, 38, 0.88);
+      --border: rgba(168, 85, 247, 0.34); --border-strong: rgba(216, 180, 254, 0.65);
+      --purple-bright: #c084fc; --text: #f5f3ff; --muted: #b7a8d8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(147, 51, 234, 0.28), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(88, 28, 135, 0.25), transparent 50%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-0));
+      overflow-x: hidden; position: relative;
+    }
+    #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .app { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 20px 20px 64px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: 16px; background: rgba(14, 9, 27, 0.78);
+      border: 1px solid rgba(168, 85, 247, 0.22); backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 999px; object-fit: cover;
+      border: 2px solid var(--purple-bright); box-shadow: 0 0 12px rgba(192, 132, 252, 0.55);
+    }
+    .brand-sub { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: 0.06em; color: var(--purple-bright); }
+    .btn {
+      appearance: none; border: 1px solid rgba(168, 85, 247, 0.35); background: rgba(27, 17, 51, 0.9);
+      color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #9333ea, #c084fc); border-color: transparent; color: #fff; }
+    .hero { text-align: center; margin: 44px auto 28px; }
+    .hero-title {
+      font-size: clamp(40px, 7vw, 68px); font-weight: 900; letter-spacing: 0.04em; line-height: 1;
+      display: inline-flex; align-items: center; gap: 16px;
+    }
+    .hero-title .sep { color: rgba(245, 243, 255, 0.85); font-weight: 300; }
+    .hero-title .accent { color: var(--purple-bright); text-shadow: 0 0 28px rgba(192, 132, 252, 0.45); }
+    .hero-sub { margin-top: 10px; color: var(--muted); font-size: 15px; }
+    .banner-wrap {
+      max-width: 780px; margin: 0 auto 36px; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border); background: rgba(18, 11, 34, 0.85);
+    }
+    .banner-img { display: block; width: 100%; max-height: 230px; object-fit: cover; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      position: relative; padding: 26px; border-radius: 18px; background: var(--card);
+      border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; min-height: 195px;
+    }
+    .kicker { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .card-title { margin-top: 8px; font-size: 24px; font-weight: 800; }
+    .badge {
+      display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 7px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      background: rgba(168, 85, 247, 0.18); color: var(--purple-bright); border: 1px solid rgba(168, 85, 247, 0.35);
+      width: fit-content;
+    }
+    .card-footer { margin-top: 22px; display: flex; }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="brand">
-      <img class="logo" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" alt="Logo TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/logo.png'}">
-      <div><div style="font-size:11px;letter-spacing:.18em;color:#a78bfa">CONVOCATORIAS</div><strong>THE CITY CREATIVES</strong></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" type="button" id="spinBtn" onclick="toggleBannerSpin()">Girar banner: OFF</button>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/thecity">
+        <img id="logo-img" class="brand-logo" src="/logo-circle.png?v=3" alt="Logo TCC" />
+        <div>
+          <div class="brand-sub">Convocatorias</div>
+          <div class="brand-name">The City Creatives</div>
+        </div>
+      </a>
       <a class="btn" href="/thecity/admin">Panel Admin</a>
+    </header>
+
+    <section class="hero">
+      <h1 class="hero-title"><span>TCC</span><span class="sep">|</span><span class="accent">WEB</span></h1>
+      <p class="hero-sub">Portal oficial de The City Creatives.</p>
+    </section>
+
+    <div class="banner-wrap">
+      <img id="banner-img" class="banner-img" src="/banner.png?v=3" alt="Banner TCC" />
     </div>
+
+    <main class="grid">
+      <article class="card">
+        <div>
+          <div class="kicker">Inicio</div>
+          <h2 class="card-title">Novedades</h2>
+          <span class="badge">Próximamente</span>
+        </div>
+        <div class="card-footer">
+          <button class="btn" type="button" onclick="alert('Pronto publicaremos novedades.')">Abrir ↗</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="kicker">Equipo</div>
+          <h2 class="card-title">Postulación al Staff</h2>
+          <span id="staff-badge" class="badge">Cargando...</span>
+        </div>
+        <div class="card-footer">
+          <a id="postular-btn" class="btn btn-primary" href="/thecity/postular">Solicitar ↗</a>
+        </div>
+      </article>
+    </main>
   </div>
 
-  <h1>TCC WEB</h1>
-  <p class="lead">Portal oficial de The City Creatives.</p>
+  <script>
+    const favEl = document.getElementById('favicon');
+    const fallbackFavicon = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#120b22" stroke="#c084fc" stroke-width="5"/><text x="32" y="40" text-anchor="middle" fill="#f5f3ff" font-family="sans-serif" font-weight="900" font-size="22">TCC</text></svg>'
+    );
+    const probeFav = new Image();
+    probeFav.onload = () => { favEl.href = '/favicon.png?v=3'; };
+    probeFav.onerror = () => { favEl.href = fallbackFavicon; };
+    probeFav.src = '/favicon.png?v=3';
 
-  <div class="banner-frame">
-    <img class="banner" id="bannerImg" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543507148800/BANNER_PERFIL_NAVIDAD.gif?ex=6b329a49&is=6b3148c9&hm=6c6695063e48afef9885e3cb4544e19d11938d4071975f042d1450e9689db71a" alt="Banner TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/banner.png'}">
-  </div>
+    const logoEl = document.getElementById('logo-img');
+    const bannerEl = document.getElementById('banner-img');
+    logoEl.onerror = () => { logoEl.style.display = 'none'; };
+    bannerEl.onerror = () => { bannerEl.style.display = 'none'; };
 
-  <div class="sec">Inicio</div>
-  <div class="grid">
-    <article class="slot">
-      <div>
-        <div style="font-size:11px;letter-spacing:.18em;color:#a78bfa">INICIO-TCC</div>
-        <h2 style="margin:6px 0 0">Novedades</h2>
-        <span class="pill">PRÓXIMAMENTE</span>
-        <p class="lead">Apartado inicial del proyecto.</p>
-      </div>
-      <div style="margin-top:14px"><button class="btn" type="button" onclick="openComing()">Abrir ↗</button></div>
-    </article>
-  </div>
+    fetch('/api/config', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(cfg => {
+        const open = cfg.staffOpen !== false;
+        const badge = document.getElementById('staff-badge');
+        const btn = document.getElementById('postular-btn');
+        badge.textContent = open ? 'Abierta' : 'Cerrada';
+        if (!open) {
+          btn.textContent = 'Cerrada';
+          btn.style.pointerEvents = 'none';
+          btn.style.opacity = '0.55';
+        }
+      })
+      .catch(() => { document.getElementById('staff-badge').textContent = 'Abierta'; });
 
-  <div class="sec">Equipo</div>
-  <div class="grid">
-    <article class="slot">
-      <div>
-        <div style="font-size:11px;letter-spacing:.18em;color:#a78bfa">POSTULACION-STAFF</div>
-        <h2 style="margin:6px 0 0">Postulación al Staff</h2>
-        <span class="pill" id="staffPill">CARGANDO...</span>
-        <p class="lead" id="staffDesc">Completa las 12 preguntas para solicitar ingreso al staff de TCC.</p>
-      </div>
-      <div style="margin-top:14px" id="staffAction"><a class="btn btn-accent" href="/thecity/postular">Solicitar ↗</a></div>
-    </article>
-  </div>
-</div>
-
-<div class="modal" id="comingModal" onclick="if(event.target===this)closeComing()">
-  <div class="modal-box">
-    <div style="font-size:11px;letter-spacing:.2em;color:#a78bfa">THE CITY CREATIVES</div>
-    <div class="coming">COMING SOON...</div>
-    <button class="btn btn-accent" type="button" onclick="closeComing()">Cerrar</button>
-  </div>
-</div>
-
-<script>
-let bannerSpin = false;
-function toggleBannerSpin() {
-  bannerSpin = !bannerSpin;
-  const b = document.getElementById('bannerImg');
-  const btn = document.getElementById('spinBtn');
-  b.classList.toggle('spin-banner', bannerSpin);
-  btn.textContent = bannerSpin ? 'Girar banner: ON' : 'Girar banner: OFF';
-}
-function openComing(){document.getElementById('comingModal').classList.add('open');}
-function closeComing(){document.getElementById('comingModal').classList.remove('open');}
-fetch('/api/config').then(r=>r.json()).then(cfg=>{
-  const pill=document.getElementById('staffPill');
-  const desc=document.getElementById('staffDesc');
-  const act=document.getElementById('staffAction');
-  if(cfg.staffOpen){
-    pill.textContent='ABIERTA';
-    pill.classList.remove('closed');
-    desc.textContent='Completa las 12 preguntas para solicitar ingreso al staff de TCC.';
-    act.innerHTML='<a class="btn btn-accent" href="/thecity/postular">Solicitar ↗</a>';
-  }else{
-    pill.textContent='CERRADA';
-    pill.classList.add('closed');
-    desc.textContent='Las postulaciones al staff están cerradas por el momento.';
-    act.innerHTML='<button class="btn" type="button" disabled>Cerrada</button>';
-  }
-}).catch(()=>{});
-</script>
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    function createFlakes() {
+      flakes = Array.from({ length: 100 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.6, speedY: 0.6 + Math.random() * 1.4,
+        drift: (Math.random() - 0.5) * 0.6, alpha: 0.35 + Math.random() * 0.55
+      }));
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
+        f.y += f.speedY; f.x += f.drift;
+        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    resizeSnow(); createFlakes(); drawSnow();
+    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
+  </script>
 </body>
 </html>
