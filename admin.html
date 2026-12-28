@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TCC | Panel Admin</title>
+<title>TCC WEB | Admin</title>
+<link rel="icon" type="image/gif" href="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d">
 <style>
 :root{color-scheme:dark;--purple-bright:#c084fc;--panel:#130f1f;--line:#32244d;--ok:#22c55e;--bad:#ef4444;--pend:#eab308}
 *{box-sizing:border-box}
@@ -32,11 +33,11 @@ input{width:100%;background:#0b0814;border:1px solid var(--line);border-radius:8
   <div class="topbar">
     <div class="brand">
       <img class="logo" src="https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d" alt="Logo TCC" onload="this.dataset.ok='1'" onerror="if(!this.dataset.ok){this.src='/logo.png'}">
-      <a class="btn" href="/">← Volver</a>
+      <a class="btn" href="/thecity">← Volver</a>
     </div>
     <button class="btn hidden" id="outBtn" type="button" onclick="logout()">Salir</button>
   </div>
-  <h1 style="color:var(--purple-bright)">Panel Admin · TCC</h1>
+  <h1 style="color:var(--purple-bright)">Panel Admin · TCC WEB</h1>
 
   <div class="card" id="loginCard">
     <input type="password" id="pass" placeholder="Contraseña" autocomplete="off">
