@@ -5,8 +5,8 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const EFFECTIVE_ADMIN_PASS = process.env.ADMIN_PASS || '';
-const EFFECTIVE_TCC_PASS = process.env.TCC_PASS || '';
+const EFFECTIVE_ADMIN_PASS = process.env.ADMIN_PASS || 'CHANGE_ME_ADMIN_PASS';
+const EFFECTIVE_TCC_PASS = process.env.TCC_PASS || 'TCC';
 const SESSION_SECRET =
   process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
@@ -50,7 +50,7 @@ function checkRateLimit(req, res, next) {
   }
   entry.count += 1;
   loginAttempts.set(ip, entry);
-  if (entry.count > 25) {
+  if (entry.count > 40) {
     return res.status(429).json({ error: 'Demasiados intentos. Espera un minuto.' });
   }
   next();
@@ -369,7 +369,7 @@ app.get(`${BASE_PATH}/tcc`, (req, res) => sendPage(res, 'tcc.html'));
 
 app.post('/api/tcc/login', checkRateLimit, (req, res) => {
   const pass = String(req.body?.password || '').trim();
-  if (!EFFECTIVE_TCC_PASS || pass !== EFFECTIVE_TCC_PASS) {
+  if (!pass || pass !== EFFECTIVE_TCC_PASS) {
     return res.status(401).json({ error: 'Credenciales inválidas' });
   }
   const token = signToken({ role: 'tcc', exp: Date.now() + TOKEN_TTL_MS });
