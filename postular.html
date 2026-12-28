@@ -3,96 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TCC | Postular</title>
-  <link rel="icon" href="/logo-circle.png" />
+  <title>Postular | TCC</title>
   <style>
-    body {
-      min-height: 100vh; margin: 0; font-family: system-ui, sans-serif;
-      color: #f5f3ff; background: linear-gradient(180deg, #090611, #120b22 60%, #090611);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
-    .box {
-      width: 100%; max-width: 560px; padding: 28px; border-radius: 18px;
-      background: rgba(20, 13, 38, 0.92); border: 1px solid rgba(168, 85, 247, 0.35);
-    }
-    h1 { margin: 0 0 8px; font-size: 28px; }
-    .muted { color: #b7a8d8; font-size: 14px; margin-bottom: 18px; }
-    label { display: block; font-size: 13px; color: #d8b4fe; margin: 12px 0 6px; }
-    input, textarea, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid rgba(168, 85, 247, 0.35); background: #0d081a; color: #f5f3ff;
-    }
-    .row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-    button, a.btn {
-      padding: 10px 16px; border-radius: 10px; border: 0; cursor: pointer;
-      text-decoration: none; font-weight: 700; font-size: 14px;
-    }
-    .primary { background: linear-gradient(135deg, #9333ea, #c084fc); color: #fff; }
-    .ghost { background: #1e1338; color: #f5f3ff; border: 1px solid rgba(168, 85, 247, 0.35); }
-    #msg { margin-top: 14px; font-weight: 700; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0d0b14; color: #f4f2ff; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 32px 20px; }
+    label { display: block; margin: 12px 0 6px; }
+    input, textarea, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #352957; background: #161224; color: #fff; }
+    button, a { margin-top: 14px; padding: 10px 14px; border-radius: 8px; border: 0; background: #7c3aed; color: #fff; text-decoration: none; cursor: pointer; display: inline-block; }
+    #msg { margin-top: 12px; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>TCC <span style="color:#c084fc">|</span> Postulación</h1>
-    <p id="estado" class="muted">Verificando convocatoria...</p>
-    <form id="form">
-      <label>Usuario de Discord</label>
-      <input name="discord" required placeholder="ej. kevin_tcc" />
+  <div class="wrap">
+    <h1>Postulación al Staff</h1>
+    <form id="f">
+      <label>Discord</label>
+      <input name="discord" required />
       <label>Edad</label>
-      <input name="edad" type="number" min="12" max="99" required />
-      <label>Área</label>
-      <select name="area">
-        <option value="Staff / Moderación">Staff / Moderación</option>
-        <option value="Soporte">Soporte</option>
-        <option value="Desarrollo / Scripts">Desarrollo / Scripts</option>
-        <option value="Diseño / Multimedia">Diseño / Multimedia</option>
-      </select>
-      <label>¿Por qué quieres unirte?</label>
+      <input name="edad" type="number" required />
+      <label>Motivo</label>
       <textarea name="motivo" rows="4" required></textarea>
-      <div class="row">
-        <button id="submit-btn" class="primary" type="submit">Enviar postulación</button>
-        <a class="btn ghost" href="/thecity">Volver</a>
-      </div>
+      <button type="submit">Enviar</button>
+      <a href="/thecity">Volver</a>
     </form>
     <div id="msg"></div>
   </div>
-
   <script>
-    const form = document.getElementById('form');
-    const estado = document.getElementById('estado');
-    const submitBtn = document.getElementById('submit-btn');
+    const f = document.getElementById('f');
     const msg = document.getElementById('msg');
-
-    fetch('/api/config', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(cfg => {
-        if (cfg.staffOpen === false) {
-          estado.textContent = 'La convocatoria está CERRADA por el momento.';
-          submitBtn.disabled = true;
-        } else {
-          estado.textContent = 'Convocatoria ABIERTA. Completa tus datos.';
-        }
-      })
-      .catch(() => { estado.textContent = 'Completa tus datos para postular.'; });
-
-    form.addEventListener('submit', async (e) => {
+    f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const data = Object.fromEntries(new FormData(form).entries());
-      const res = await fetch('/api/postulaciones', {
+      const body = Object.fromEntries(new FormData(f).entries());
+      const r = await fetch('/api/postulaciones', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify(body)
       });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        msg.style.color = '#f87171';
-        msg.textContent = out.error || 'No se pudo enviar.';
-        return;
-      }
-      msg.style.color = '#34d399';
-      msg.textContent = 'Postulación enviada correctamente.';
-      form.reset();
+      const data = await r.json().catch(() => ({}));
+      msg.textContent = r.ok ? 'Enviado.' : (data.error || 'Error al enviar.');
     });
   </script>
 </body>
