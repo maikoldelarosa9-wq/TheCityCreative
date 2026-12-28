@@ -64,10 +64,22 @@ function safeReadJsonArray(filePath, fallback = []) {
 }
 
 function safeWriteJson(filePath, data) {
+  const payload = JSON.stringify(data, null, 2);
+  const tmpPath = `${filePath}.${process.pid}.tmp`;
   try {
-    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(tmpPath, payload, 'utf8');
+    fs.renameSync(tmpPath, filePath);
   } catch (err) {
-    console.error('Error escribiendo ' + path.basename(filePath) + ':', err.message);
+    try {
+      fs.writeFileSync(filePath, payload, 'utf8');
+    } catch (err2) {
+      console.error('Error escribiendo ' + path.basename(filePath) + ':', err2.message);
+    } finally {
+      try {
+        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+      } catch {}
+    }
   }
 }
 
@@ -115,6 +127,17 @@ function writeConfig(c) {
   return merged;
 }
 
+function normalizeAdminsArray(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter(a => a && typeof a === 'object' && a.username)
+    .map(a => ({
+      username: String(a.username).trim(),
+      password: String(a.password ?? ''),
+      canClearLogs: a.canClearLogs === true,
+      createdAt: a.createdAt || nowRD()
+    }));
+}
+
 function ensureDefaultAdmins() {
   const blackyDefault = {
     username: 'Blacky',
@@ -131,18 +154,16 @@ function ensureDefaultAdmins() {
 
   const existing = safeReadJsonArray(ADMINS_FILE, null);
   if (!Array.isArray(existing)) {
-    return [blackyDefault];
+    const backup = `${ADMINS_FILE}.bak.${Date.now()}`;
+    try {
+      if (fs.existsSync(ADMINS_FILE)) fs.copyFileSync(ADMINS_FILE, backup);
+    } catch {}
+    const initial = [blackyDefault];
+    safeWriteJson(ADMINS_FILE, initial);
+    return initial;
   }
 
-  const normalized = existing
-    .filter(a => a && typeof a === 'object' && a.username)
-    .map(a => ({
-      username: String(a.username).trim(),
-      password: String(a.password ?? ''),
-      canClearLogs: a.canClearLogs === true,
-      createdAt: a.createdAt || nowRD()
-    }));
-
+  const normalized = normalizeAdminsArray(existing);
   const hasBlacky = normalized.some(a => a.username.toLowerCase() === 'blacky');
   if (!hasBlacky) {
     normalized.push(blackyDefault);
@@ -156,7 +177,36 @@ function readAdmins() {
 }
 
 function writeAdmins(d) {
-  safeWriteJson(ADMINS_FILE, d);
+  const normalized = normalizeAdminsArray(d);
+  safeWriteJson(ADMINS_FILE, normalized);
+  return normalized;
+}
+
+function createAdminInFile({ username, password, canClearLogs }) {
+  const cleanUser = String(username || '').trim();
+  const cleanPass = String(password || '').trim();
+  const perm = canClearLogs === true;
+
+  const current = readAdmins();
+  if (current.some(a => a.username.toLowerCase() === cleanUser.toLowerCase())) {
+    return { error: 'Ese usuario ya existe.', status: 409 };
+  }
+
+  const newAccount = {
+    username: cleanUser,
+    password: cleanPass,
+    canClearLogs: perm,
+    createdAt: nowRD()
+  };
+
+  const updated = writeAdmins([...current, newAccount]);
+  const persisted = updated.some(
+    a => a.username.toLowerCase() === cleanUser.toLowerCase()
+  );
+  if (!persisted) {
+    return { error: 'No se pudo guardar la cuenta en admins.json.', status: 500 };
+  }
+  return { account: newAccount };
 }
 
 function readLogs() {
@@ -284,18 +334,22 @@ app.post('/api/tcc/admins', authTccGate, (req, res) => {
   if (username.toUpperCase() === 'OWNER') {
     return res.status(400).json({ error: 'Nombre de usuario reservado.' });
   }
-  const admins = readAdmins();
-  if (admins.some(a => a.username.toLowerCase() === username.toLowerCase())) {
-    return res.status(409).json({ error: 'Ese usuario ya existe.' });
+
+  const result = createAdminInFile({ username, password, canClearLogs });
+  if (result.error) {
+    return res.status(result.status).json({ error: result.error });
   }
-  admins.push({ username, password, canClearLogs, createdAt: nowRD() });
-  writeAdmins(admins);
+
   pushLog(
     req.tccActor.username,
     'Creó cuenta admin (TCC)',
-    `${username} (logs:${canClearLogs ? 'SI' : 'NO'})`
+    `${result.account.username} (logs:${canClearLogs ? 'SI' : 'NO'})`
   );
-  res.status(201).json({ ok: true, username, canClearLogs });
+  res.status(201).json({
+    ok: true,
+    username: result.account.username,
+    canClearLogs: result.account.canClearLogs
+  });
 });
 
 app.patch('/api/tcc/admins/:username/permissions', authTccGate, (req, res) => {
@@ -388,18 +442,22 @@ app.post('/api/admins', authOwnerOnly, (req, res) => {
   if (username.toUpperCase() === 'OWNER') {
     return res.status(400).json({ error: 'Nombre de usuario reservado.' });
   }
-  const admins = readAdmins();
-  if (admins.some(a => a.username.toLowerCase() === username.toLowerCase())) {
-    return res.status(409).json({ error: 'Ese usuario ya existe.' });
+
+  const result = createAdminInFile({ username, password, canClearLogs });
+  if (result.error) {
+    return res.status(result.status).json({ error: result.error });
   }
-  admins.push({ username, password, canClearLogs, createdAt: nowRD() });
-  writeAdmins(admins);
+
   pushLog(
     req.adminActor.username,
     'Creó cuenta admin',
-    `${username} (logs:${canClearLogs ? 'SI' : 'NO'})`
+    `${result.account.username} (logs:${canClearLogs ? 'SI' : 'NO'})`
   );
-  res.status(201).json({ ok: true, username, canClearLogs });
+  res.status(201).json({
+    ok: true,
+    username: result.account.username,
+    canClearLogs: result.account.canClearLogs
+  });
 });
 
 app.patch('/api/admins/:username/permissions', authOwnerOnly, (req, res) => {
