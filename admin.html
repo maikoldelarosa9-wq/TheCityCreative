@@ -135,12 +135,12 @@
 
     <section id="login-view" class="card login-box">
       <h1>Panel Admin</h1>
-      <p class="muted" style="margin-bottom:14px;">Inicia sesión con tu cuenta administrativa o con <strong>OWNER</strong>.</p>
+      <p class="muted" style="margin-bottom:14px;">Acceso restringido.</p>
       <form id="login-form">
         <label for="admin-user">Usuario</label>
-        <input id="admin-user" type="text" autocomplete="username" placeholder="Ej: Blacky o OWNER" required />
+        <input id="admin-user" type="text" autocomplete="off" required />
         <label for="admin-pass">Contraseña</label>
-        <input id="admin-pass" type="password" autocomplete="current-password" placeholder="Contraseña" required />
+        <input id="admin-pass" type="password" autocomplete="off" required />
         <div style="margin-top:16px;">
           <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center;">Entrar</button>
         </div>
@@ -163,7 +163,7 @@
       <div class="tabs">
         <button class="btn btn-primary" type="button" data-tab="postulaciones">Postulaciones</button>
         <button class="btn" type="button" data-tab="logs">Logs</button>
-        <button id="owners-tab-btn" class="btn hidden" type="button" data-tab="cuentas">Cuentas (Owner)</button>
+        <button id="owners-tab-btn" class="btn hidden" type="button" data-tab="cuentas">Cuentas</button>
       </div>
 
       <section id="tab-postulaciones" class="card">
@@ -200,12 +200,12 @@
       <section id="tab-cuentas" class="card hidden">
         <div class="grid-2">
           <div>
-            <h2>Crear cuenta admin</h2>
+            <h2>Crear cuenta</h2>
             <form id="create-admin-form">
               <label for="adm-user">Usuario</label>
-              <input id="adm-user" type="text" required />
+              <input id="adm-user" type="text" autocomplete="off" required />
               <label for="adm-pass">Contraseña</label>
-              <input id="adm-pass" type="password" required />
+              <input id="adm-pass" type="password" autocomplete="off" required />
               <label class="check-row"><input id="adm-logs" type="checkbox" /> Permitir limpiar logs</label>
               <div style="margin-top:14px;"><button class="btn btn-primary" type="submit">Crear</button></div>
               <div id="adm-create-msg" class="ok"></div>
@@ -283,25 +283,10 @@
       loginView.classList.add('hidden');
       panelView.classList.remove('hidden');
       logoutBtn.classList.remove('hidden');
-      sessionTitle.textContent = `Panel Admin · ${sessionInfo?.username || 'Staff'}`;
+      sessionTitle.textContent = `Panel Admin · ${sessionInfo?.username || ''}`;
       sessionMeta.textContent = sessionInfo?.isOwner
-        ? 'Rol: Owner (acceso completo)'
-        : `Rol: Admin · Limpiar logs: ${sessionInfo?.canClearLogs ? 'Sí' : 'No'}`;
-      ownersTabBtn.classList.toggle('hidden', !sessionInfo?.isOwner);
-      clearLogsBtn.classList.toggle('hidden', !(sessionInfo?.isOwner || sessionInfo?.canClearLogs));
-    }
-
-    function renderPosts() {
-      const t = typeFilter.value;
-      const s = statusFilter.value;
-      const rows = allPosts.filter(p => (!t || p.type === t) && (!s || p.status === s));
-      if (!rows.length) {
-        postsList.innerHTML = '<p class="muted">No hay postulaciones con ese filtro.</p>';
-        return;
-      }
-      postsList.innerHTML = rows.map(p => {
-        const qa = [1,2,3,4,5,6,7,8,9,10,11,12]
-          .map(i => p[`q${i}`] ? `<div class="qa"><span>Pregunta ${i}</span>${escapeHtml(p[`q${i}`])}</div>` : '')
+        ? 'Acceso completo'
+        : `Limpiar logs: ${sessionInfo?.canClearLogs ? 'Sí' : 'No'}`; ownersTabBtn.classList.toggle('hidden', !sessionInfo?.isOwner); clearLogsBtn.classList.toggle('hidden', !(sessionInfo?.isOwner \vert{}\vert{} sessionInfo?.canClearLogs)); }  function renderPosts() { const t = typeFilter.value; const s = statusFilter.value; const rows = allPosts.filter(p => (!t \vert{}\vert{} p.type === t) && (!s \vert{}\vert{} p.status === s)); if (!rows.length) { postsList.innerHTML = '<p class="muted">No hay postulaciones con ese filtro.</p>'; return; } postsList.innerHTML = rows.map(p => { const qa = [1,2,3,4,5,6,7,8,9,10,11,12] .map(i => p[`q${i}`] ? `<div class="qa"><span>Pregunta ${i}</span>${escapeHtml(p[`q${i}`])}</div>` : '')
           .join('');
         const encId = encodeURIComponent(p.id);
         return `
@@ -309,7 +294,7 @@
             <div class="post-head">
               <div>
                 <strong>${escapeHtml(p.id)}</strong>
-                <span class="muted"> · ${escapeHtml(p.type || 'staff')} · ${escapeHtml(p.createdAt || '')}</span>
+                <span class="muted"> · ${escapeHtml(p.type \vert{}\vert{} 'staff')} ·${escapeHtml(p.createdAt || '')}</span>
               </div>
               <span class="status-pill">${escapeHtml(p.status || 'Pendiente')}</span>
             </div>
@@ -336,7 +321,7 @@
     async function loadPosts() {
       postsErr.textContent = '';
       const res = await fetch('/api/postulaciones', { headers: authHeaders(), cache: 'no-store' });
-      if (res.status === 401) { forceLogout('Sesión expirada. Vuelve a iniciar sesión.'); return; }
+      if (res.status === 401) { forceLogout('Sesión expirada.'); return; }
       if (!res.ok) { postsErr.textContent = 'No se pudieron cargar las postulaciones.'; return; }
       allPosts = await res.json();
       renderPosts();
@@ -344,4 +329,110 @@
 
     async function loadLogs() {
       logsErr.textContent = '';
-      const res = await fetch('/api/logs', { headers: authHeaders(), cache:
+      const res = await fetch('/api/logs', { headers: authHeaders(), cache: 'no-store' });
+      if (res.status === 401) { forceLogout('Sesión expirada.'); return; }
+      if (!res.ok) { logsErr.textContent = 'No se pudieron cargar los logs.'; return; }
+      const logs = await res.json();
+      logsList.innerHTML = logs.length
+        ? logs.slice(0, 60).map(l => `
+            <div class="log-item">
+              <strong>${escapeHtml(l.actor)}</strong> ·${escapeHtml(l.action)} · <span class="muted">${escapeHtml(l.targetId || '')}</span>
+              <div class="muted" style="margin-top:2px;">${escapeHtml(l.createdAt || '')}</div>
+            </div>
+          `).join('')
+        : '<p class="muted">Sin logs.</p>';
+    }
+
+    async function loadAdmins() {
+      if (!sessionInfo?.isOwner) return;
+      const admList = document.getElementById('adm-list');
+      const admErr = document.getElementById('adm-list-err');
+      admErr.textContent = '';
+      const res = await fetch('/api/admins', { headers: authHeaders(), cache: 'no-store' });
+      if (!res.ok) { admErr.textContent = 'No se pudieron cargar las cuentas.'; return; }
+      const rows = await res.json();
+      admList.innerHTML = rows.length
+        ? rows.map(a => `
+            <div class="acc-item">
+              <div>
+                <strong>${escapeHtml(a.username)}</strong>
+                <div class="muted">Logs: ${a.canClearLogs ? 'Sí' : 'No'}</div>
+              </div>
+              <div class="row-actions">
+                <button class="btn" type="button" data-adm-perm="${encodeURIComponent(a.username)}" data-logs="${a.canClearLogs ? '0' : '1'}">
+                  ${a.canClearLogs ? 'Quitar logs' : 'Dar logs'}
+                </button>
+                <button class="btn btn-danger" type="button" data-adm-del="${encodeURIComponent(a.username)}">Borrar</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="muted">Sin cuentas.</p>';
+    }
+
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      loginErr.textContent = '';
+      const username = document.getElementById('admin-user').value.trim();
+      const password = document.getElementById('admin-pass').value.trim();
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) {
+        loginErr.textContent = data.error || 'Credenciales inválidas.';
+        return;
+      }
+      adminToken = data.token;
+      sessionInfo = {
+        username: data.username,
+        isOwner: Boolean(data.isOwner),
+        canClearLogs: Boolean(data.canClearLogs)
+      };
+      sessionStorage.setItem(TOKEN_KEY, adminToken);
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionInfo));
+      showPanel();
+      await Promise.all([loadConfig(), loadPosts(), loadLogs(), loadAdmins()]);
+    });
+
+    document.querySelectorAll('.tabs [data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tabs [data-tab]').forEach(b => b.classList.toggle('btn-primary', b === btn));
+        document.getElementById('tab-postulaciones').classList.toggle('hidden', target !== 'postulaciones');
+        document.getElementById('tab-logs').classList.toggle('hidden', target !== 'logs');
+        document.getElementById('tab-cuentas').classList.toggle('hidden', target !== 'cuentas');
+        if (target === 'logs') loadLogs();
+        if (target === 'cuentas') loadAdmins();
+      });
+    });
+
+    toggleStaffBtn.addEventListener('click', async () => {
+      const res = await fetch('/api/config', {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify({ staffOpen: !staffOpen })
+      });
+      if (res.ok) await loadConfig();
+    });
+
+    refreshBtn.addEventListener('click', () => Promise.all([loadConfig(), loadPosts(), loadLogs(), loadAdmins()]));
+    typeFilter.addEventListener('change', renderPosts);
+    statusFilter.addEventListener('change', renderPosts);
+
+    postsList.addEventListener('click', async e => {
+      const btn = e.target.closest('button[data-id]');
+      if (!btn) return;
+      postsMsg.textContent = ''; postsErr.textContent = '';
+      const id = btn.dataset.id;
+      if (btn.dataset.action === 'delete') {
+        if (!confirm('¿Eliminar esta postulación?')) return;
+        const res = await fetch(`/api/postulaciones/${id}`, { method: 'DELETE', headers: authHeaders() }); if (!res.ok) { postsErr.textContent = 'No se pudo eliminar.'; return; } postsMsg.textContent = 'Postulación eliminada.'; await loadPosts(); } else { const res = await fetch(`/api/postulaciones/${id}`, {
+          method: 'PATCH',
+          headers: authHeaders(),
+          body: JSON.stringify({ status: btn.dataset.status })
+        });
+        if (!res.ok) { postsErr.textContent = 'No se pudo actualizar.'; return; }
+        postsMsg.textContent = `Marcada como ${btn.dataset.status}.`; await loadPosts(); } });  clearLogsBtn.addEventListener('click', async () => { logsMsg.textContent = ''; logsErr.textContent = ''; if (!confirm('¿Limpiar todos los logs?')) return; const res = await fetch('/api/logs', { method: 'DELETE', headers: authHeaders() }); const data = await res.json().catch(() => ({})); if (!res.ok) { logsErr.textContent = data.error \vert{}\vert{} `Error ${res.status}`; return; }
+      logsMsg.textContent = `Logs
