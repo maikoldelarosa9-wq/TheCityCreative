@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TCC | Panel Admin</title>
 <style>
-:root{color-scheme:dark;--gold:#ffd27b;--panel:#121217;--line:#2d2d37;--accent:#f5c2c7;--ok:#22c55e;--bad:#ef4444;--pend:#eab308}
+:root{color-scheme:dark;--purple-bright:#c084fc;--panel:#130f1f;--line:#32244d;--ok:#22c55e;--bad:#ef4444;--pend:#eab308}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#251d0b 0,#0d0e13 42%,#070709 85%);color:#f4f4f6;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#3b1666 0,#140c24 42%,#07060c 85%);color:#f5f3ff;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
 .wrap{max-width:900px;margin:0 auto;padding:28px 18px 80px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
-input{width:100%;background:#0a0b0f;border:1px solid var(--line);border-radius:8px;padding:10px;color:#fff;margin-bottom:10px}
-.btn{border:1px solid var(--line);background:#1b1c24;color:#fff;padding:8px 14px;border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer}
-.btn-accent{background:var(--accent);color:#141013;border-color:transparent}
+input{width:100%;background:#0b0814;border:1px solid var(--line);border-radius:8px;padding:10px;color:#fff;margin-bottom:10px}
+.btn{border:1px solid var(--line);background:#1d1530;color:#fff;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn-accent{background:linear-gradient(100deg,#7e22ce,#a855f7);color:#fff;border-color:transparent}
 .btn-ok{background:rgba(34,197,94,.2);color:var(--ok)}
 .btn-bad{background:rgba(239,68,68,.2);color:var(--bad)}
 .badge{padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
@@ -21,7 +21,7 @@ input{width:100%;background:#0a0b0f;border:1px solid var(--line);border-radius:8
 .Aceptada{background:rgba(34,197,94,.2);color:var(--ok)}
 .Rechazada{background:rgba(239,68,68,.2);color:var(--bad)}
 .hidden{display:none}
-.ans{white-space:pre-line;color:#d0d3de;margin-top:8px}
+.ans{white-space:pre-line;color:#ddd6fe;margin-top:8px}
 </style>
 </head>
 <body>
@@ -30,14 +30,14 @@ input{width:100%;background:#0a0b0f;border:1px solid var(--line);border-radius:8
     <a class="btn" href="/">← Volver</a>
     <button class="btn hidden" id="outBtn" onclick="logout()">Salir</button>
   </div>
-  <h1 style="color:var(--gold)">Panel Admin · TCC</h1>
+  <h1 style="color:var(--purple-bright)">Panel Admin · TCC</h1>
   <div class="card" id="loginCard">
     <input type="password" id="pass" placeholder="Contraseña (TCC)">
     <button class="btn btn-accent" onclick="login()">Entrar</button>
     <p id="err" style="color:var(--bad)"></p>
   </div>
   <div id="panel" class="hidden">
-    <div class="topbar"><strong>Postulaciones</strong><button class="btn" onclick="load()">Actualizar</button></div>
+    <div class="topbar"><strong>Postulaciones al Staff</strong><button class="btn" onclick="load()">Actualizar</button></div>
     <div id="list"></div>
   </div>
 </div>
@@ -62,7 +62,7 @@ async function delItem(id){if(!confirm('¿Eliminar '+id+'?'))return;await fetch(
 function render(items){
   const el=document.getElementById('list');
   if(!items.length){el.innerHTML='<div class="card">Sin postulaciones todavía.</div>';return;}
-  el.innerHTML=items.map(a=>`<div class="card"><div class="topbar" style="margin:0"><div><strong style="color:var(--gold)">${esc(a.id)}</strong> · ${esc(a.q1)} (${esc(a.createdAt)})</div><span class="badge ${esc(a.status)}">${esc(a.status)}</span></div><div class="ans">Edad: ${esc(a.q2)} | Horas: ${esc(a.q3)} | Tiempo: ${esc(a.q10)} | Activo: ${esc(a.q12)}\nMotivo: ${esc(a.q4)}\nMTA:SA: ${esc(a.q5)}\nExperiencia: ${esc(a.q6)}\nTickets: ${esc(a.q7)}\nReglas: ${esc(a.q8||'-')}\nSelección: ${esc(a.q9)}\nExtra: ${esc(a.q11||'-')}</div><div class="topbar" style="justify-content:flex-start;margin-top:10px"><button class="btn btn-ok" onclick="setStatus('${a.id}','Aceptada')">Aceptar</button><button class="btn btn-bad" onclick="setStatus('${a.id}','Rechazada')">Rechazar</button><button class="btn" onclick="setStatus('${a.id}','Pendiente')">Pendiente</button><button class="btn" onclick="delItem('${a.id}')">Eliminar</button></div></div>`).join('');
+  el.innerHTML=items.map(a=>`<div class="card"><div class="topbar" style="margin:0"><div><strong style="color:var(--purple-bright)">${esc(a.id)}</strong> · ${esc(a.q1)} (${esc(a.createdAt)})</div><span class="badge ${esc(a.status)}">${esc(a.status)}</span></div><div class="ans">Edad: ${esc(a.q2)} | Horas: ${esc(a.q3)} | Tiempo: ${esc(a.q10)} | Activo: ${esc(a.q12)}\nMotivo: ${esc(a.q4)}\nExperiencia previa: ${esc(a.q5)}\nDetalle: ${esc(a.q6)}\nTickets: ${esc(a.q7)}\nReglas: ${esc(a.q8||'-')}\nSelección: ${esc(a.q9)}\nExtra: ${esc(a.q11||'-')}</div><div class="topbar" style="justify-content:flex-start;margin-top:10px"><button class="btn btn-ok" onclick="setStatus('${a.id}','Aceptada')">Aceptar</button><button class="btn btn-bad" onclick="setStatus('${a.id}','Rechazada')">Rechazar</button><button class="btn" onclick="setStatus('${a.id}','Pendiente')">Pendiente</button><button class="btn" onclick="delItem('${a.id}')">Eliminar</button></div></div>`).join('');
 }
 </script>
 </body>
