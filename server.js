@@ -1,103 +1,47 @@
 const express = require('express');
-const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-
-const PANEL_USER = String(process.env.PANEL_USER || 'Mafia').trim();
-const PANEL_PASS = String(process.env.PANEL_PASS || '0111').trim();
-const SESSION_SECRET =
-  process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
-
+const ADMIN_PASS = process.env.ADMIN_PASS || 'CHANGE_ME_ADMIN_PASS';
+const TCC_PASS = process.env.TCC_PASS || 'TCC';
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DATA_DIR = path.join(__dirname, 'data');
-const DB_FILE = path.join(DATA_DIR, 'postulaciones.json');
-const CFG_FILE = path.join(DATA_DIR, 'config.json');
-const LOGS_FILE = path.join(DATA_DIR, 'logs.json');
+const DB_FILE = path.join(__dirname, 'postulaciones.json');
+const CFG_FILE = path.join(__dirname, 'config.json');
+const ADMINS_FILE = path.join(__dirname, 'admins.json');
+const LOGS_FILE = path.join(__dirname, 'logs.json');
 
 const BASE_PATH = '/thecity';
 const ALLOWED_STATUS = new Set(['Pendiente', 'Aceptada', 'Rechazada']);
 const ALLOWED_TYPES = new Set(['staff', 'whitelist']);
-const TOKEN_TTL_MS = 1000 * 60 * 60 * 12;
 
-app.disable('x-powered-by');
-app.use(express.json({ limit: '256kb' }));
-
-app.use((req, res, next) => {
-  const cleanUrl = decodeURIComponent(req.path || '').toLowerCase();
-  if (
-    cleanUrl.endsWith('.json') ||
-    cleanUrl.endsWith('.js') ||
-    cleanUrl.endsWith('.env') ||
-    cleanUrl.includes('/data/') ||
-    /(^|\/)\./.test(cleanUrl)
-  ) {
-    return res.status(403).json({ error: 'Acceso denegado' });
-  }
-  next();
-});
-
-const loginAttempts = new Map();
-function checkRateLimit(req, res, next) {
-  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
-  const now = Date.now();
-  const entry = loginAttempts.get(ip) || { count: 0, resetAt: now + 60_000 };
-  if (now > entry.resetAt) {
-    entry.count = 0;
-    entry.resetAt = now + 60_000;
-  }
-  entry.count += 1;
-  loginAttempts.set(ip, entry);
-  if (entry.count > 40) {
-    return res.status(429).json({ error: 'Demasiados intentos. Espera un minuto.' });
-  }
-  next();
-}
-
-function signToken(payload) {
-  const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = crypto
-    .createHmac('sha256', SESSION_SECRET)
-    .update(body)
-    .digest('base64url');
-  return `${body}.${sig}`;
-}
-
-function verifyToken(token) {
-  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
-  const [body, sig] = token.split('.');
-  if (!body || !sig) return null;
-  const expected = crypto
-    .createHmac('sha256', SESSION_SECRET)
-    .update(body)
-    .digest('base64url');
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
-  try {
-    const data = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    if (!data.exp || Date.now() > data.exp) return null;
-    return data;
-  } catch {
-    return null;
-  }
-}
-
-function getBearerToken(req) {
-  const auth = String(req.headers['authorization'] || '');
-  if (auth.toLowerCase().startsWith('bearer ')) {
-    return auth.slice(7).trim();
-  }
-  return '';
-}
-
-function safeEqual(a, b) {
-  const ba = Buffer.from(String(a || ''), 'utf8');
-  const bb = Buffer.from(String(b || ''), 'utf8');
-  if (ba.length !== bb.length || ba.length === 0) return false;
-  return crypto.timingSafeEqual(ba, bb);
+app.use(express.json());
+app.use(
+  express.static(__dirname, {
+    index: false,
+    etag: false,
+    maxAge: 0,
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      }
+    }
+  })
+);
+if (fs.existsSync(PUBLIC_DIR)) {
+  app.use(
+    express.static(PUBLIC_DIR, {
+      index: false,
+      etag: false,
+      maxAge: 0,
+      setHeaders(res, filePath) {
+        if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        }
+      }
+    })
+  );
 }
 
 function nowRD() {
@@ -126,7 +70,7 @@ function safeWriteJson(filePath, data) {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
     fs.writeFileSync(tmpPath, payload, 'utf8');
     fs.renameSync(tmpPath, filePath);
-  } catch {
+  } catch (err) {
     try {
       fs.writeFileSync(filePath, payload, 'utf8');
     } catch (err2) {
@@ -134,23 +78,6 @@ function safeWriteJson(filePath, data) {
     } finally {
       try {
         if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
-      } catch {}
-    }
-  }
-}
-
-function migrateLegacyData() {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const pairs = [
-    ['postulaciones.json', DB_FILE],
-    ['config.json', CFG_FILE],
-    ['logs.json', LOGS_FILE]
-  ];
-  for (const [oldName, newPath] of pairs) {
-    const oldPath = path.join(__dirname, oldName);
-    if (fs.existsSync(oldPath) && !fs.existsSync(newPath)) {
-      try {
-        fs.copyFileSync(oldPath, newPath);
       } catch {}
     }
   }
@@ -200,6 +127,88 @@ function writeConfig(c) {
   return merged;
 }
 
+function normalizeAdminsArray(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter(a => a && typeof a === 'object' && a.username)
+    .map(a => ({
+      username: String(a.username).trim(),
+      password: String(a.password ?? ''),
+      canClearLogs: a.canClearLogs === true,
+      createdAt: a.createdAt || nowRD()
+    }));
+}
+
+function ensureDefaultAdmins() {
+  const blackyDefault = {
+    username: 'Blacky',
+    password: '0333',
+    canClearLogs: false,
+    createdAt: nowRD()
+  };
+
+  if (!fs.existsSync(ADMINS_FILE)) {
+    const initial = [blackyDefault];
+    safeWriteJson(ADMINS_FILE, initial);
+    return initial;
+  }
+
+  const existing = safeReadJsonArray(ADMINS_FILE, null);
+  if (!Array.isArray(existing)) {
+    const backup = `${ADMINS_FILE}.bak.${Date.now()}`;
+    try {
+      if (fs.existsSync(ADMINS_FILE)) fs.copyFileSync(ADMINS_FILE, backup);
+    } catch {}
+    const initial = [blackyDefault];
+    safeWriteJson(ADMINS_FILE, initial);
+    return initial;
+  }
+
+  const normalized = normalizeAdminsArray(existing);
+  const hasBlacky = normalized.some(a => a.username.toLowerCase() === 'blacky');
+  if (!hasBlacky) {
+    normalized.push(blackyDefault);
+    safeWriteJson(ADMINS_FILE, normalized);
+  }
+  return normalized;
+}
+
+function readAdmins() {
+  return ensureDefaultAdmins();
+}
+
+function writeAdmins(d) {
+  const normalized = normalizeAdminsArray(d);
+  safeWriteJson(ADMINS_FILE, normalized);
+  return normalized;
+}
+
+function createAdminInFile({ username, password, canClearLogs }) {
+  const cleanUser = String(username || '').trim();
+  const cleanPass = String(password || '').trim();
+  const perm = canClearLogs === true;
+
+  const current = readAdmins();
+  if (current.some(a => a.username.toLowerCase() === cleanUser.toLowerCase())) {
+    return { error: 'Ese usuario ya existe.', status: 409 };
+  }
+
+  const newAccount = {
+    username: cleanUser,
+    password: cleanPass,
+    canClearLogs: perm,
+    createdAt: nowRD()
+  };
+
+  const updated = writeAdmins([...current, newAccount]);
+  const persisted = updated.some(
+    a => a.username.toLowerCase() === cleanUser.toLowerCase()
+  );
+  if (!persisted) {
+    return { error: 'No se pudo guardar la cuenta en admins.json.', status: 500 };
+  }
+  return { account: newAccount };
+}
+
 function readLogs() {
   return safeReadJsonArray(LOGS_FILE, []);
 }
@@ -216,28 +225,65 @@ function pushLog(actor, action, targetId) {
   safeWriteJson(LOGS_FILE, logs.slice(0, 500));
 }
 
-function authPanel(req, res, next) {
-  const data = verifyToken(getBearerToken(req));
-  if (!data || data.role !== 'mafia') {
-    return res.status(401).json({ error: 'Acceso denegado' });
+function resolveActor(req) {
+  const user = String(req.headers['x-admin-user'] || '').trim();
+  const pass = String(req.headers['x-admin-pass'] || '').trim();
+  if (!user || !pass) return null;
+
+  if (user.toUpperCase() === 'OWNER' && pass === ADMIN_PASS) {
+    return { username: 'OWNER (TCC)', isOwner: true, canClearLogs: true };
   }
-  req.panelActor = { username: PANEL_USER };
+
+  const found = readAdmins().find(
+    a => a.username.toLowerCase() === user.toLowerCase() && a.password === pass
+  );
+  if (!found) return null;
+
+  return {
+    username: found.username,
+    isOwner: false,
+    canClearLogs: found.canClearLogs === true
+  };
+}
+
+function authAdmin(req, res, next) {
+  const actor = resolveActor(req);
+  if (!actor) return res.status(401).json({ error: 'Acceso denegado' });
+  req.adminActor = actor;
   next();
 }
 
-if (fs.existsSync(PUBLIC_DIR)) {
-  app.use(
-    express.static(PUBLIC_DIR, {
-      index: false,
-      etag: false,
-      maxAge: 0,
-      setHeaders(res, filePath) {
-        if (filePath.endsWith('.html')) {
-          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-        }
-      }
-    })
-  );
+function requireClearLogsPermission(req, res, next) {
+  const actor = req.adminActor;
+  const allowed = actor && (actor.isOwner === true || actor.canClearLogs === true);
+  if (!allowed) {
+    console.warn(`[AUDIT] Denegado DELETE /api/logs para ${actor?.username || 'desconocido'}`);
+    return res.status(403).json({ error: 'Tu cuenta no tiene permiso para limpiar logs.' });
+  }
+  next();
+}
+
+function authOwnerOnly(req, res, next) {
+  const actor = resolveActor(req);
+  if (!actor || !actor.isOwner) {
+    return res.status(403).json({ error: 'Solo el dueño puede administrar cuentas' });
+  }
+  req.adminActor = actor;
+  next();
+}
+
+function authTccGate(req, res, next) {
+  const tccPass = String(req.headers['x-tcc-pass'] || '').trim();
+  if (tccPass && tccPass === TCC_PASS) {
+    req.tccActor = { username: 'ALTO RANGO (TCC)', isOwner: true, canClearLogs: true };
+    return next();
+  }
+  const actor = resolveActor(req);
+  if (actor && actor.isOwner) {
+    req.tccActor = actor;
+    return next();
+  }
+  return res.status(401).json({ error: 'Contraseña TCC incorrecta' });
 }
 
 function sendPage(res, name) {
@@ -249,7 +295,7 @@ function sendPage(res, name) {
   res.status(404).send('Falta ' + name);
 }
 
-migrateLegacyData();
+ensureDefaultAdmins();
 
 app.get('/health', (req, res) => res.json({ ok: true, service: 'thecity' }));
 app.get('/', (req, res) => res.redirect(BASE_PATH));
@@ -257,46 +303,213 @@ app.get(BASE_PATH, (req, res) => sendPage(res, 'index.html'));
 app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
 app.get(`${BASE_PATH}/whitelist`, (req, res) => sendPage(res, 'whitelist.html'));
 app.get(`${BASE_PATH}/normativa`, (req, res) => sendPage(res, 'normativa.html'));
-app.get(`${BASE_PATH}/equipo`, (req, res) => sendPage(res, 'equipo.html'));
 app.get(`${BASE_PATH}/admin`, (req, res) => sendPage(res, 'admin.html'));
 app.get(`${BASE_PATH}/tcc`, (req, res) => sendPage(res, 'tcc.html'));
 
-function handleLogin(req, res) {
-  const user = String(req.body?.username || '').trim();
+app.post('/api/tcc/login', (req, res) => {
   const pass = String(req.body?.password || '').trim();
+  if (pass !== TCC_PASS) {
+    return res.status(401).json({ error: 'Contraseña TCC incorrecta' });
+  }
+  res.json({ ok: true, username: 'ALTO RANGO (TCC)', isOwner: true, canClearLogs: true });
+});
 
-  if (
-    user.toLowerCase() !== PANEL_USER.toLowerCase() ||
-    !safeEqual(pass, PANEL_PASS)
-  ) {
-    return res.status(401).json({ error: 'Credenciales inválidas' });
+app.get('/api/tcc/admins', authTccGate, (req, res) => {
+  res.json(
+    readAdmins().map(a => ({
+      username: a.username,
+      canClearLogs: a.canClearLogs === true,
+      createdAt: a.createdAt
+    }))
+  );
+});
+
+app.post('/api/tcc/admins', authTccGate, (req, res) => {
+  const username = String(req.body?.username || '').trim();
+  const password = String(req.body?.password || '').trim();
+  const canClearLogs = req.body?.canClearLogs === true;
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Completa usuario y contraseña.' });
+  }
+  if (username.toUpperCase() === 'OWNER') {
+    return res.status(400).json({ error: 'Nombre de usuario reservado.' });
   }
 
-  const token = signToken({ role: 'mafia', exp: Date.now() + TOKEN_TTL_MS });
-  res.json({ ok: true, token, username: PANEL_USER });
-}
+  const result = createAdminInFile({ username, password, canClearLogs });
+  if (result.error) {
+    return res.status(result.status).json({ error: result.error });
+  }
 
-app.post('/api/auth/login', checkRateLimit, handleLogin);
-app.post('/api/tcc/login', checkRateLimit, handleLogin);
+  pushLog(
+    req.tccActor.username,
+    'Creó cuenta admin (TCC)',
+    `${result.account.username} (logs:${canClearLogs ? 'SI' : 'NO'})`
+  );
+  res.status(201).json({
+    ok: true,
+    username: result.account.username,
+    canClearLogs: result.account.canClearLogs
+  });
+});
 
-app.get('/api/logs', authPanel, (req, res) => res.json(readLogs()));
-app.get('/api/tcc/logs', authPanel, (req, res) => res.json(readLogs()));
+app.patch('/api/tcc/admins/:username/permissions', authTccGate, (req, res) => {
+  const target = decodeURIComponent(req.params.username).toLowerCase();
+  const canClearLogs = req.body?.canClearLogs === true;
+  const admins = readAdmins();
+  const acc = admins.find(a => a.username.toLowerCase() === target);
+  if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
 
-function clearLogsHandler(req, res) {
+  acc.canClearLogs = canClearLogs;
+  writeAdmins(admins);
+  pushLog(
+    req.tccActor.username,
+    canClearLogs ? 'Dio permiso borrar logs (TCC)' : 'Quitó permiso borrar logs (TCC)',
+    acc.username
+  );
+  res.json({ ok: true, username: acc.username, canClearLogs });
+});
+
+app.delete('/api/tcc/admins/:username', authTccGate, (req, res) => {
+  const target = decodeURIComponent(req.params.username).trim().toLowerCase();
+  if (!target || target === 'owner') {
+    return res.status(400).json({ error: 'No se puede borrar esa cuenta.' });
+  }
+  const admins = readAdmins();
+  const acc = admins.find(a => a.username.toLowerCase() === target);
+  if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
+
+  const filtered = admins.filter(a => a.username.toLowerCase() !== target);
+  writeAdmins(filtered);
+  pushLog(req.tccActor.username, 'Eliminó cuenta admin (TCC)', acc.username);
+  res.json({ ok: true, username: acc.username });
+});
+
+app.get('/api/tcc/logs', authTccGate, (req, res) => {
+  res.json(readLogs());
+});
+
+app.delete('/api/tcc/logs', authTccGate, (req, res) => {
   const prevCount = readLogs().length;
-  const fresh = [{
-    id: `${Date.now()}-clear`,
-    actor: req.panelActor.username,
-    action: `Limpió logs (${prevCount} previos)`,
-    targetId: 'logs.json',
-    createdAt: nowRD()
-  }];
+  safeWriteJson(LOGS_FILE, []);
+  res.json({ ok: true, cleared: prevCount });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const user = String(req.body?.username || '').trim();
+  const pass = String(req.body?.password || '').trim();
+  if (user.toUpperCase() === 'OWNER' && pass === ADMIN_PASS) {
+    return res.json({
+      ok: true,
+      username: 'OWNER (TCC)',
+      isOwner: true,
+      canClearLogs: true
+    });
+  }
+  if (!user) {
+    return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+  }
+  const found = readAdmins().find(
+    a => a.username.toLowerCase() === user.toLowerCase() && a.password === pass
+  );
+  if (!found) {
+    return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+  }
+  res.json({
+    ok: true,
+    username: found.username,
+    isOwner: false,
+    canClearLogs: found.canClearLogs === true
+  });
+});
+
+app.get('/api/admins', authOwnerOnly, (req, res) => {
+  res.json(
+    readAdmins().map(a => ({
+      username: a.username,
+      canClearLogs: a.canClearLogs === true,
+      createdAt: a.createdAt
+    }))
+  );
+});
+
+app.post('/api/admins', authOwnerOnly, (req, res) => {
+  const username = String(req.body?.username || '').trim();
+  const password = String(req.body?.password || '').trim();
+  const canClearLogs = req.body?.canClearLogs === true;
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Completa usuario y contraseña.' });
+  }
+  if (username.toUpperCase() === 'OWNER') {
+    return res.status(400).json({ error: 'Nombre de usuario reservado.' });
+  }
+
+  const result = createAdminInFile({ username, password, canClearLogs });
+  if (result.error) {
+    return res.status(result.status).json({ error: result.error });
+  }
+
+  pushLog(
+    req.adminActor.username,
+    'Creó cuenta admin',
+    `${result.account.username} (logs:${canClearLogs ? 'SI' : 'NO'})`
+  );
+  res.status(201).json({
+    ok: true,
+    username: result.account.username,
+    canClearLogs: result.account.canClearLogs
+  });
+});
+
+app.patch('/api/admins/:username/permissions', authOwnerOnly, (req, res) => {
+  const target = decodeURIComponent(req.params.username).toLowerCase();
+  const canClearLogs = req.body?.canClearLogs === true;
+  const admins = readAdmins();
+  const acc = admins.find(a => a.username.toLowerCase() === target);
+  if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
+
+  acc.canClearLogs = canClearLogs;
+  writeAdmins(admins);
+  pushLog(
+    req.adminActor.username,
+    canClearLogs ? 'Dio permiso borrar logs' : 'Quitó permiso borrar logs',
+    acc.username
+  );
+  res.json({ ok: true, username: acc.username, canClearLogs });
+});
+
+app.delete('/api/admins/:username', authOwnerOnly, (req, res) => {
+  const target = decodeURIComponent(req.params.username).trim().toLowerCase();
+  if (!target || target === 'owner') {
+    return res.status(400).json({ error: 'No se puede borrar esa cuenta.' });
+  }
+  const admins = readAdmins();
+  const acc = admins.find(a => a.username.toLowerCase() === target);
+  if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
+
+  const filtered = admins.filter(a => a.username.toLowerCase() !== target);
+  writeAdmins(filtered);
+  pushLog(req.adminActor.username, 'Eliminó cuenta admin', acc.username);
+  res.json({ ok: true, username: acc.username });
+});
+
+app.get('/api/logs', authAdmin, (req, res) => {
+  res.json(readLogs());
+});
+
+app.delete('/api/logs', authAdmin, requireClearLogsPermission, (req, res) => {
+  const prevCount = readLogs().length;
+  const fresh = [
+    {
+      id: `${Date.now()}-clear`,
+      actor: req.adminActor.username,
+      action: `Limpió logs (${prevCount} previos)`,
+      targetId: 'logs.json',
+      createdAt: nowRD()
+    }
+  ];
   safeWriteJson(LOGS_FILE, fresh);
   res.json({ ok: true, cleared: prevCount });
-}
-
-app.delete('/api/logs', authPanel, clearLogsHandler);
-app.delete('/api/tcc/logs', authPanel, clearLogsHandler);
+});
 
 app.get('/api/config', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -304,14 +517,24 @@ app.get('/api/config', (req, res) => {
   res.json({ staffOpen: cfg.staffOpen, whitelistOpen: false });
 });
 
-app.put('/api/config', authPanel, (req, res) => {
+app.put('/api/config', authAdmin, (req, res) => {
   const current = readConfig();
-  const staffOpen = req.body?.staffOpen !== undefined ? Boolean(req.body.staffOpen) : current.staffOpen;
+  const staffOpen =
+    req.body?.staffOpen !== undefined ? Boolean(req.body.staffOpen) : current.staffOpen;
+
   const updated = writeConfig({ staffOpen, whitelistOpen: false });
   if (req.body?.staffOpen !== undefined && staffOpen !== current.staffOpen) {
-    pushLog(req.panelActor.username, staffOpen ? 'Abrió Staff' : 'Cerró Staff', 'config');
+    pushLog(
+      req.adminActor.username,
+      staffOpen ? 'Abrió convocatoria Staff' : 'Cerró convocatoria Staff',
+      'config'
+    );
   }
-  res.json({ ok: true, staffOpen: updated.staffOpen, whitelistOpen: false });
+  res.json({
+    ok: true,
+    staffOpen: updated.staffOpen,
+    whitelistOpen: false
+  });
 });
 
 app.post('/api/postulaciones', (req, res) => {
@@ -319,9 +542,16 @@ app.post('/api/postulaciones', (req, res) => {
   const b = req.body || {};
   const rawType = String(b.type || 'staff').toLowerCase();
   const type = ALLOWED_TYPES.has(rawType) ? rawType : 'staff';
-  if (type === 'whitelist') return res.status(403).json({ error: 'La Whitelist está en Coming Soon.' });
-  if (!cfg.staffOpen) return res.status(403).json({ error: 'Las postulaciones de Staff están cerradas.' });
-  if (!b.q1 || !b.q2) return res.status(400).json({ error: 'Completa correo y edad.' });
+
+  if (type === 'whitelist') {
+    return res.status(403).json({ error: 'La Whitelist está en Coming Soon.' });
+  }
+  if (!cfg.staffOpen) {
+    return res.status(403).json({ error: 'Las postulaciones de Staff están cerradas.' });
+  }
+  if (!b.q1 || !b.q2) {
+    return res.status(400).json({ error: 'Completa correo y edad.' });
+  }
 
   const db = readDB();
   const maxExisting = db.reduce((max, item) => {
@@ -329,6 +559,7 @@ app.post('/api/postulaciones', (req, res) => {
     const num = match ? parseInt(match[1], 10) : 0;
     return num > max ? num : max;
   }, 0);
+
   const num = Math.max(cfg.nextNumber, maxExisting + 1);
   const id = `POSTULACION ${num}`;
   writeConfig({ nextNumber: num + 1 });
@@ -351,45 +582,59 @@ app.post('/api/postulaciones', (req, res) => {
     q11: String(b.q11 || '').trim(),
     q12: String(b.q12 || '').trim()
   });
+
   writeDB(db);
   res.json({ ok: true, id, type });
 });
 
-app.get('/api/postulaciones', authPanel, (req, res) => {
+app.get('/api/postulaciones', authAdmin, (req, res) => {
   const filterType = String(req.query?.type || '').toLowerCase();
   const rows = readDB();
-  if (ALLOWED_TYPES.has(filterType)) return res.json(rows.filter(r => r.type === filterType));
+  if (ALLOWED_TYPES.has(filterType)) {
+    return res.json(rows.filter(r => r.type === filterType));
+  }
   res.json(rows);
 });
 
-app.patch('/api/postulaciones/:id', authPanel, (req, res) => {
+app.patch('/api/postulaciones/:id', authAdmin, (req, res) => {
   const nextStatus = String(req.body?.status || '').trim();
-  if (!ALLOWED_STATUS.has(nextStatus)) return res.status(400).json({ error: 'Estado no válido' });
+  if (!ALLOWED_STATUS.has(nextStatus)) {
+    return res.status(400).json({ error: 'Estado no válido' });
+  }
   const targetId = decodeURIComponent(req.params.id);
   const db = readDB();
   const item = db.find(x => x.id === targetId);
   if (!item) return res.status(404).json({ error: 'No encontrada' });
+
   item.status = nextStatus;
   writeDB(db);
-  pushLog(req.panelActor.username, `Marcó ${nextStatus} (${item.type})`, item.id);
+  pushLog(req.adminActor.username, `Marcó ${nextStatus} (${item.type})`, item.id);
   res.json({ ok: true, id: item.id, status: item.status, type: item.type });
 });
 
-app.delete('/api/postulaciones/:id', authPanel, (req, res) => {
+app.delete('/api/postulaciones/:id', authAdmin, (req, res) => {
   const targetId = decodeURIComponent(req.params.id);
   const db = readDB();
   const found = db.find(x => x.id === targetId);
   const filtered = db.filter(x => x.id !== targetId);
-  if (filtered.length === db.length) return res.status(404).json({ error: 'No encontrada' });
+  if (filtered.length === db.length) {
+    return res.status(404).json({ error: 'No encontrada' });
+  }
   writeDB(filtered);
-  pushLog(req.panelActor.username, `Eliminó (${found?.type || 'staff'})`, targetId);
+  pushLog(req.adminActor.username, `Eliminó (${found?.type || 'staff'})`, targetId);
   res.json({ ok: true });
 });
 
-process.on('uncaughtException', err => console.error('uncaughtException:', err));
-process.on('unhandledRejection', err => console.error('unhandledRejection:', err));
+process.on('uncaughtException', err => {
+  console.error('uncaughtException:', err);
+});
+process.on('unhandledRejection', err => {
+  console.error('unhandledRejection:', err);
+});
 
-const server = app.listen(PORT, '0.0.0.0', () => console.log('thecity corriendo en puerto ' + PORT));
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log('thecity corriendo en puerto ' + PORT);
+});
 server.on('error', err => {
   console.error('Error al iniciar servidor:', err);
   process.exit(1);
