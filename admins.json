@@ -2,6 +2,13 @@
   {
     "username": "MAFIA",
     "password": "0222",
+    "canClearLogs": false,
     "createdAt": "28/12/2026, 4:35:00 a. m."
+  },
+  {
+    "username": "Blacky",
+    "password": "0333",
+    "canClearLogs": false,
+    "createdAt": "28/12/2026, 11:44:00 a. m."
   }
 ]
