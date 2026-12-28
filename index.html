@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TCC | WEB</title>
+  <title>TheCityCreatives</title>
   <link id="favicon" rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=3" />
   <link rel="shortcut icon" href="/favicon.png?v=3" />
   <style>
@@ -41,14 +41,13 @@
       color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
       cursor: pointer; text-decoration: none;
     }
+    .btn:hover { border-color: var(--border-strong); }
     .btn-primary { background: linear-gradient(135deg, #9333ea, #c084fc); border-color: transparent; color: #fff; }
     .hero { text-align: center; margin: 44px auto 28px; }
     .hero-title {
-      font-size: clamp(40px, 7vw, 68px); font-weight: 900; letter-spacing: 0.04em; line-height: 1;
-      display: inline-flex; align-items: center; gap: 16px;
+      font-size: clamp(36px, 6.5vw, 62px); font-weight: 900; letter-spacing: 0.04em; line-height: 1.05;
+      color: var(--purple-bright); text-shadow: 0 0 28px rgba(192, 132, 252, 0.45);
     }
-    .hero-title .sep { color: rgba(245, 243, 255, 0.85); font-weight: 300; }
-    .hero-title .accent { color: var(--purple-bright); text-shadow: 0 0 28px rgba(192, 132, 252, 0.45); }
     .hero-sub { margin-top: 10px; color: var(--muted); font-size: 15px; }
     .banner-wrap {
       max-width: 780px; margin: 0 auto 36px; border-radius: 18px; overflow: hidden;
@@ -59,17 +58,40 @@
     @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
     .card {
       position: relative; padding: 26px; border-radius: 18px; background: var(--card);
-      border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; min-height: 195px;
+      border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; min-height: 205px;
     }
     .kicker { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
     .card-title { margin-top: 8px; font-size: 24px; font-weight: 800; }
+    .card-desc { margin-top: 8px; font-size: 14px; color: var(--muted); }
     .badge {
       display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 7px;
       font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
       background: rgba(168, 85, 247, 0.18); color: var(--purple-bright); border: 1px solid rgba(168, 85, 247, 0.35);
       width: fit-content;
     }
-    .card-footer { margin-top: 22px; display: flex; }
+    .card-footer { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Modal Whitelist */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6, 4, 12, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; padding: 24px; border-radius: 18px;
+      background: #140d26; border: 1px solid var(--border-strong);
+    }
+    .modal label { display: block; font-size: 13px; color: #d8b4fe; margin: 12px 0 6px; }
+    .modal input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(168, 85, 247, 0.4); background: #090514; color: var(--text);
+    }
+    .coming-box {
+      margin-top: 14px; padding: 14px; border-radius: 12px; text-align: center;
+      background: rgba(147, 51, 234, 0.18); border: 1px solid var(--purple-bright);
+      color: #f5f3ff; font-weight: 900; letter-spacing: 0.14em; display: none;
+    }
+    .coming-box.show { display: block; }
   </style>
 </head>
 <body>
@@ -77,102 +99,57 @@
   <div class="app">
     <header class="topbar">
       <a class="brand" href="/thecity">
-        <img id="logo-img" class="brand-logo" src="/logo-circle.png?v=3" alt="Logo TCC" />
+        <img id="logo-img" class="brand-logo" src="/logo-circle.png?v=3" alt="Logo TheCityCreatives" />
         <div>
-          <div class="brand-sub">Convocatorias</div>
-          <div class="brand-name">The City Creatives</div>
+          <div class="brand-sub">Servidor</div>
+          <div class="brand-name">TheCityCreatives</div>
         </div>
       </a>
       <a class="btn" href="/thecity/admin">Panel Admin</a>
     </header>
 
     <section class="hero">
-      <h1 class="hero-title"><span>TCC</span><span class="sep">|</span><span class="accent">WEB</span></h1>
-      <p class="hero-sub">Portal oficial de The City Creatives.</p>
+      <h1 class="hero-title">TheCityCreatives</h1>
+      <p class="hero-sub">Portal oficial de solicitudes y whitelist del servidor.</p>
     </section>
 
     <div class="banner-wrap">
-      <img id="banner-img" class="banner-img" src="/banner.png?v=3" alt="Banner TCC" />
+      <img id="banner-img" class="banner-img" src="/banner.png?v=3" alt="Banner TheCityCreatives" />
     </div>
 
     <main class="grid">
       <article class="card">
         <div>
-          <div class="kicker">Inicio</div>
-          <h2 class="card-title">Novedades</h2>
-          <span class="badge">Próximamente</span>
+          <div class="kicker">Acceso al servidor</div>
+          <h2 class="card-title">Whitelist</h2>
+          <p class="card-desc">Formulario de ingreso para jugadores.</p>
+          <span class="badge">Coming Soon</span>
         </div>
         <div class="card-footer">
-          <button class="btn" type="button" onclick="alert('Pronto publicaremos novedades.')">Abrir ↗</button>
+          <button id="open-wl-btn" class="btn" type="button">Abrir Whitelist</button>
         </div>
       </article>
 
       <article class="card">
         <div>
           <div class="kicker">Equipo</div>
-          <h2 class="card-title">Postulación al Staff</h2>
+          <h2 class="card-title">Solicitudes</h2>
+          <p class="card-desc">Formulario oficial para postularte al Staff.</p>
           <span id="staff-badge" class="badge">Cargando...</span>
         </div>
         <div class="card-footer">
-          <a id="postular-btn" class="btn btn-primary" href="/thecity/postular">Solicitar ↗</a>
+          <a id="postular-btn" class="btn btn-primary" href="/thecity/postular">Form de Staff ↗</a>
         </div>
       </article>
     </main>
   </div>
 
-  <script>
-    const favEl = document.getElementById('favicon');
-    const fallbackFavicon = 'data:image/svg+xml,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#120b22" stroke="#c084fc" stroke-width="5"/><text x="32" y="40" text-anchor="middle" fill="#f5f3ff" font-family="sans-serif" font-weight="900" font-size="22">TCC</text></svg>'
-    );
-    const probeFav = new Image();
-    probeFav.onload = () => { favEl.href = '/favicon.png?v=3'; };
-    probeFav.onerror = () => { favEl.href = fallbackFavicon; };
-    probeFav.src = '/favicon.png?v=3';
-
-    const logoEl = document.getElementById('logo-img');
-    const bannerEl = document.getElementById('banner-img');
-    logoEl.onerror = () => { logoEl.style.display = 'none'; };
-    bannerEl.onerror = () => { bannerEl.style.display = 'none'; };
-
-    fetch('/api/config', { cache: 'no-store' })
-      .then(r => r.json())
-      .then(cfg => {
-        const open = cfg.staffOpen !== false;
-        const badge = document.getElementById('staff-badge');
-        const btn = document.getElementById('postular-btn');
-        badge.textContent = open ? 'Abierta' : 'Cerrada';
-        if (!open) {
-          btn.textContent = 'Cerrada';
-          btn.style.pointerEvents = 'none';
-          btn.style.opacity = '0.55';
-        }
-      })
-      .catch(() => { document.getElementById('staff-badge').textContent = 'Abierta'; });
-
-    const canvas = document.getElementById('snow-canvas');
-    const ctx = canvas.getContext('2d');
-    let flakes = [];
-    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    function createFlakes() {
-      flakes = Array.from({ length: 100 }, () => ({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-        r: 1.2 + Math.random() * 2.6, speedY: 0.6 + Math.random() * 1.4,
-        drift: (Math.random() - 0.5) * 0.6, alpha: 0.35 + Math.random() * 0.55
-      }));
-    }
-    function drawSnow() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const f of flakes) {
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
-        f.y += f.speedY; f.x += f.drift;
-        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
-      }
-      requestAnimationFrame(drawSnow);
-    }
-    resizeSnow(); createFlakes(); drawSnow();
-    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
-  </script>
-</body>
-</html>
+  <div id="wl-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wl-title">
+    <div class="modal">
+      <h2 id="wl-title">Whitelist — TheCityCreatives</h2>
+      <p class="card-desc">Completa los datos previos; el envío de whitelist aún no está habilitado.</p>
+      <form id="wl-form">
+        <label for="wl-nick">Nombre en el servidor / Discord</label>
+        <input id="wl-nick" type="text" placeholder="Ej: Mafia#0000" required />
+        <label for="wl-age">Edad</label>
+        <input id="wl-age" type="text" placeholder="Ej
