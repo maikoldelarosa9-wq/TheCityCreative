@@ -70,28 +70,6 @@
       width: fit-content;
     }
     .card-footer { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; }
-
-    /* Modal Whitelist */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(6, 4, 12, 0.78);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 480px; padding: 24px; border-radius: 18px;
-      background: #140d26; border: 1px solid var(--border-strong);
-    }
-    .modal label { display: block; font-size: 13px; color: #d8b4fe; margin: 12px 0 6px; }
-    .modal input {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid rgba(168, 85, 247, 0.4); background: #090514; color: var(--text);
-    }
-    .coming-box {
-      margin-top: 14px; padding: 14px; border-radius: 12px; text-align: center;
-      background: rgba(147, 51, 234, 0.18); border: 1px solid var(--purple-bright);
-      color: #f5f3ff; font-weight: 900; letter-spacing: 0.14em; display: none;
-    }
-    .coming-box.show { display: block; }
   </style>
 </head>
 <body>
@@ -132,11 +110,8 @@
         <div>
           <div class="kicker">Acceso al servidor</div>
           <h2 class="card-title">Whitelist</h2>
-          <p class="card-desc">Formulario de ingreso para jugadores.</p>
+          <p class="card-desc">Aún no disponible para jugadores.</p>
           <span class="badge">Coming Soon</span>
-        </div>
-        <div class="card-footer">
-          <button id="open-wl-btn" class="btn" type="button">Abrir Whitelist</button>
         </div>
       </article>
 
@@ -154,48 +129,11 @@
     </main>
   </div>
 
-  <div id="wl-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wl-title">
-    <div class="modal">
-      <h2 id="wl-title">Whitelist — TheCityCreatives</h2>
-      <p class="card-desc">Completa los datos previos; el envío de whitelist aún no está habilitado.</p>
-      <form id="wl-form">
-        <label for="wl-nick">Nombre en el servidor / Discord</label>
-        <input id="wl-nick" type="text" placeholder="Ej: Mafia#0000" required />
-        <label for="wl-age">Edad</label>
-        <input id="wl-age" type="text" placeholder="Ej: 18" required />
-        <div class="card-footer">
-          <button class="btn btn-primary" type="submit">Hacer Whitelist</button>
-          <button id="close-wl-btn" class="btn" type="button">Cerrar</button>
-        </div>
-      </form>
-      <div id="wl-coming" class="coming-box">COMING SOON</div>
-    </div>
-  </div>
-
   <script>
     const logoEl = document.getElementById('logo-img');
     const bannerEl = document.getElementById('banner-img');
     logoEl.onerror = () => { logoEl.style.display = 'none'; };
     bannerEl.onerror = () => { bannerEl.style.display = 'none'; };
-
-    const wlModal = document.getElementById('wl-modal');
-    const wlForm = document.getElementById('wl-form');
-    const wlComing = document.getElementById('wl-coming');
-
-    document.getElementById('open-wl-btn').addEventListener('click', () => {
-      wlComing.classList.remove('show');
-      wlModal.classList.add('open');
-    });
-    document.getElementById('close-wl-btn').addEventListener('click', () => {
-      wlModal.classList.remove('open');
-    });
-    wlModal.addEventListener('click', (e) => {
-      if (e.target === wlModal) wlModal.classList.remove('open');
-    });
-    wlForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      wlComing.classList.add('show');
-    });
 
     fetch('/api/config', { cache: 'no-store' })
       .then(r => r.json())
