@@ -1,12 +1,11 @@
 {
-  "name": "mfa-api",
+  "name": "tcc-staff-web",
   "version": "1.0.0",
-  "description": "API .gg",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node server.js"
   },
   "dependencies": {
-    "express": "^4.19.2"
+    "express": "^4.21.2"
   }
 }
