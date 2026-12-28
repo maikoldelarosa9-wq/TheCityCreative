@@ -5,82 +5,58 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TCC | Solicitudes</title>
 <style>
-:root{color-scheme:dark;--gold:#ffd27b;--bg:#09090c;--panel:#121217;--line:#2d2d37;--accent:#f5c2c7}
+:root{color-scheme:dark;--purple:#a855f7;--purple-bright:#c084fc;--bg:#090710;--panel:#130f1f;--line:#32244d;--accent:#9333ea}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0,#251d0b 0,#0d0e13 42%,#070709 85%);color:#f4f4f6;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
-.wrap{max-width:980px;margin:0 auto;padding:28px 18px 80px}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#3b1666 0,#140c24 42%,#07060c 85%);color:#f5f3ff;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:940px;margin:0 auto;padding:28px 18px 80px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:48px;height:48px;border-radius:12px;object-fit:cover;border:1px solid var(--gold)}
+.mark{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#7e22ce,#c084fc);color:#0b0714;font-weight:900;letter-spacing:.04em}
 h1{margin:2px 0 6px;font-size:clamp(28px,4vw,40px)}
-.lead{margin:0;color:#b4b7c4}
-.banner{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--line);margin:18px 0 26px}
-.sec{letter-spacing:.18em;font-size:11px;color:#9699a6;text-transform:uppercase;margin:26px 0 12px}
+.lead{margin:0;color:#c4b5fd}
+.banner-box{border:1px solid var(--line);border-radius:16px;padding:26px 22px;margin:18px 0 26px;background:linear-gradient(125deg,rgba(126,34,206,.36),rgba(19,15,31,.92) 55%,rgba(88,28,135,.28))}
+.banner-tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--purple-bright)}
+.banner-title{margin:6px 0 4px;font-size:clamp(22px,3.5vw,30px);font-weight:800;color:#fff}
+.sec{letter-spacing:.18em;font-size:11px;color:#a78bfa;text-transform:uppercase;margin:24px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
-.slot{position:relative;background:var(--panel);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:230px}
-.slot::before,.slot::after{content:"";position:absolute;width:14px;height:14px;border-color:#d4d4dc;pointer-events:none}
+.slot{position:relative;background:var(--panel);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:220px}
+.slot::before,.slot::after{content:"";position:absolute;width:14px;height:14px;border-color:var(--purple-bright);pointer-events:none}
 .slot::before{top:-1px;left:-1px;border-top:2px solid;border-left:2px solid}
 .slot::after{bottom:-1px;right:-1px;border-bottom:2px solid;border-right:2px solid}
-.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:4px;background:#22232b;color:#cfd2dc;margin:8px 0 10px}
-.pill.open{background:rgba(255,210,123,.16);color:var(--gold);border:1px solid rgba(255,210,123,.35)}
-.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#1b1c24;color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;text-decoration:none;cursor:pointer}
-.btn-accent{background:var(--accent);color:#141013;border-color:transparent}
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:4px;background:rgba(168,85,247,.18);color:var(--purple-bright);border:1px solid rgba(192,132,252,.35);margin:8px 0 10px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#1d1530;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;cursor:pointer}
+.btn-accent{background:linear-gradient(100deg,#7e22ce,#a855f7);color:#fff;border-color:transparent}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="topbar">
     <div class="brand">
-      <img class="logo" src="/LOGO_GIRATORIO_GORRO.gif" onerror="this.style.display='none'" alt="Logo TCC">
-      <div><div style="font-size:11px;letter-spacing:.18em;color:#9ea1ad">FACCIONES, TRABAJOS Y MÁS</div><strong style="color:var(--gold)">THE CITY CREATIVES</strong></div>
+      <div class="mark">TCC</div>
+      <div><div style="font-size:11px;letter-spacing:.18em;color:#a78bfa">CONVOCATORIAS</div><strong>THE CITY CREATIVES</strong></div>
     </div>
     <a class="btn" href="/admin.html">Panel Admin</a>
   </div>
-  <h1>Solicitudes</h1>
-  <p class="lead">Rellena el formulario, el staff lo revisa y gestiona tu solicitud desde el panel administrativo.</p>
-  <img class="banner" src="/BANNER_PERFIL_NAVIDAD.gif" onerror="this.style.display='none'" alt="Banner TCC">
 
-  <div class="sec">Comunidad</div>
-  <div class="grid">
-    <article class="slot">
-      <div>
-        <div style="font-size:11px;letter-spacing:.18em;color:#8c909d">FORMULARIO-SOPORTE-TCC</div>
-        <h2 style="margin:6px 0 0">Soporte MTA:SA</h2>
-        <span class="pill open">ABIERTA</span>
-        <p class="lead">Formulario para formar parte del staff de soporte de TCC.</p>
-      </div>
-      <div style="margin-top:14px"><a class="btn btn-accent" href="/postular.html">Solicitar ↗</a></div>
-    </article>
-    <article class="slot">
-      <div>
-        <div style="font-size:11px;letter-spacing:.18em;color:#8c909d">FORMULARIO-DE-STREAMERS</div>
-        <h2 style="margin:6px 0 0">Formulario de Streamers</h2>
-        <span class="pill">BLOQUEADA</span>
-        <p class="lead">Necesitas cumplir requisitos de comunidad.</p>
-      </div>
-      <div style="margin-top:14px"><button class="btn" disabled>No disponible</button></div>
-    </article>
+  <h1>Solicitudes</h1>
+  <p class="lead">Postulación abierta únicamente para el equipo de Staff de The City Creatives.</p>
+
+  <div class="banner-box">
+    <div class="banner-tag">Identidad oficial · Morado</div>
+    <div class="banner-title">The City Creatives — Staff</div>
+    <div class="lead">Revisión directa por administración desde el panel protegido.</div>
   </div>
 
-  <div class="sec">Trabajos</div>
+  <div class="sec">Equipo</div>
   <div class="grid">
     <article class="slot">
       <div>
-        <div style="font-size:11px;letter-spacing:.18em;color:#8c909d">APLICACION-DE-EMS</div>
-        <h2 style="margin:6px 0 0">Aplicación de EMS</h2>
-        <span class="pill">BLOQUEADA</span>
-        <p class="lead">Convocatoria médica cerrada por ahora.</p>
+        <div style="font-size:11px;letter-spacing:.18em;color:#a78bfa">POSTULACION-STAFF</div>
+        <h2 style="margin:6px 0 0">Postulación al Staff</h2>
+        <span class="pill">ABIERTA</span>
+        <p class="lead">Completa las 12 preguntas para solicitar ingreso al staff de TCC.</p>
       </div>
-      <div style="margin-top:14px"><button class="btn" disabled>No disponible</button></div>
-    </article>
-    <article class="slot">
-      <div>
-        <div style="font-size:11px;letter-spacing:.18em;color:#8c909d">FORMULARIO-POLICIA</div>
-        <h2 style="margin:6px 0 0">Formulario Policía</h2>
-        <span class="pill">BLOQUEADA</span>
-        <p class="lead">Convocatoria policial cerrada por ahora.</p>
-      </div>
-      <div style="margin-top:14px"><button class="btn" disabled>No disponible</button></div>
+      <div style="margin-top:14px"><a class="btn btn-accent" href="/postular.html">Solicitar ↗</a></div>
     </article>
   </div>
 </div>
