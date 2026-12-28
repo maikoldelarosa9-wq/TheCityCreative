@@ -13,6 +13,7 @@ const LOGS_FILE = path.join(__dirname, 'logs.json');
 
 const BASE_PATH = '/thecity';
 const ALLOWED_STATUS = new Set(['Pendiente', 'Aceptada', 'Rechazada']);
+const ALLOWED_TYPES = new Set(['staff', 'whitelist']);
 
 app.use(express.json());
 app.use(express.static(__dirname, { index: false }));
@@ -48,7 +49,12 @@ function safeWriteJson(filePath, data) {
 }
 
 function readDB() {
-  return safeReadJsonArray(DB_FILE, []);
+  return safeReadJsonArray(DB_FILE, []).map(item => ({
+    ...item,
+    type: ALLOWED_TYPES.has(String(item.type || '').toLowerCase())
+      ? String(item.type).toLowerCase()
+      : 'staff'
+  }));
 }
 
 function writeDB(d) {
@@ -56,13 +62,17 @@ function writeDB(d) {
 }
 
 function readConfig() {
-  const fallback = { staffOpen: true, nextNumber: 1 };
+  const fallback = { staffOpen: true, whitelistOpen: false, nextNumber: 1 };
   try {
     if (!fs.existsSync(CFG_FILE)) return fallback;
     const c = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8'));
     const nextNumber =
       Number.isInteger(c.nextNumber) && c.nextNumber >= 1 ? c.nextNumber : 1;
-    return { staffOpen: c.staffOpen !== false, nextNumber };
+    return {
+      staffOpen: c.staffOpen !== false,
+      whitelistOpen: false,
+      nextNumber
+    };
   } catch {
     return fallback;
   }
@@ -72,6 +82,7 @@ function writeConfig(c) {
   const current = readConfig();
   const merged = {
     staffOpen: c.staffOpen !== undefined ? Boolean(c.staffOpen) : current.staffOpen,
+    whitelistOpen: false,
     nextNumber:
       Number.isInteger(c.nextNumber) && c.nextNumber >= 1
         ? c.nextNumber
@@ -109,9 +120,7 @@ function ensureDefaultAdmins() {
       createdAt: a.createdAt || nowRD()
     }));
 
-  const hasBlacky = normalized.some(
-    a => a.username.toLowerCase() === 'blacky'
-  );
+  const hasBlacky = normalized.some(a => a.username.toLowerCase() === 'blacky');
   if (!hasBlacky) {
     normalized.push(blackyDefault);
     safeWriteJson(ADMINS_FILE, normalized);
@@ -195,6 +204,7 @@ app.get('/health', (req, res) => res.json({ ok: true, service: 'thecity' }));
 app.get('/', (req, res) => res.redirect(BASE_PATH));
 app.get(BASE_PATH, (req, res) => sendPage(res, 'index.html'));
 app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
+app.get(`${BASE_PATH}/whitelist`, (req, res) => sendPage(res, 'whitelist.html'));
 app.get(`${BASE_PATH}/normativa`, (req, res) => sendPage(res, 'normativa.html'));
 app.get(`${BASE_PATH}/admin`, (req, res) => sendPage(res, 'admin.html'));
 
@@ -295,26 +305,41 @@ app.delete('/api/logs', authAdmin, (req, res) => {
 
 app.get('/api/config', (req, res) => {
   const cfg = readConfig();
-  res.json({ staffOpen: cfg.staffOpen });
+  res.json({ staffOpen: cfg.staffOpen, whitelistOpen: false });
 });
 
 app.put('/api/config', authAdmin, (req, res) => {
-  const staffOpen = Boolean(req.body?.staffOpen);
-  const updated = writeConfig({ staffOpen });
-  pushLog(
-    req.adminActor.username,
-    staffOpen ? 'Abrió convocatoria' : 'Cerró convocatoria',
-    'config'
-  );
-  res.json({ ok: true, staffOpen: updated.staffOpen });
+  const current = readConfig();
+  const staffOpen =
+    req.body?.staffOpen !== undefined ? Boolean(req.body.staffOpen) : current.staffOpen;
+
+  const updated = writeConfig({ staffOpen, whitelistOpen: false });
+  if (req.body?.staffOpen !== undefined && staffOpen !== current.staffOpen) {
+    pushLog(
+      req.adminActor.username,
+      staffOpen ? 'Abrió convocatoria Staff' : 'Cerró convocatoria Staff',
+      'config'
+    );
+  }
+  res.json({
+    ok: true,
+    staffOpen: updated.staffOpen,
+    whitelistOpen: false
+  });
 });
 
 app.post('/api/postulaciones', (req, res) => {
   const cfg = readConfig();
-  if (!cfg.staffOpen) {
-    return res.status(403).json({ error: 'Las postulaciones están cerradas.' });
-  }
   const b = req.body || {};
+  const rawType = String(b.type || 'staff').toLowerCase();
+  const type = ALLOWED_TYPES.has(rawType) ? rawType : 'staff';
+
+  if (type === 'whitelist') {
+    return res.status(403).json({ error: 'La Whitelist está en Coming Soon.' });
+  }
+  if (!cfg.staffOpen) {
+    return res.status(403).json({ error: 'Las postulaciones de Staff están cerradas.' });
+  }
   if (!b.q1 || !b.q2) {
     return res.status(400).json({ error: 'Completa correo y edad.' });
   }
@@ -332,6 +357,7 @@ app.post('/api/postulaciones', (req, res) => {
 
   db.unshift({
     id,
+    type,
     status: 'Pendiente',
     createdAt: nowRD(),
     q1: String(b.q1 || '').trim(),
@@ -349,10 +375,17 @@ app.post('/api/postulaciones', (req, res) => {
   });
 
   writeDB(db);
-  res.json({ ok: true, id });
+  res.json({ ok: true, id, type });
 });
 
-app.get('/api/postulaciones', authAdmin, (req, res) => res.json(readDB()));
+app.get('/api/postulaciones', authAdmin, (req, res) => {
+  const filterType = String(req.query?.type || '').toLowerCase();
+  const rows = readDB();
+  if (ALLOWED_TYPES.has(filterType)) {
+    return res.json(rows.filter(r => r.type === filterType));
+  }
+  res.json(rows);
+});
 
 app.patch('/api/postulaciones/:id', authAdmin, (req, res) => {
   const nextStatus = String(req.body?.status || '').trim();
@@ -366,19 +399,20 @@ app.patch('/api/postulaciones/:id', authAdmin, (req, res) => {
 
   item.status = nextStatus;
   writeDB(db);
-  pushLog(req.adminActor.username, `Marcó ${nextStatus}`, item.id);
-  res.json({ ok: true, id: item.id, status: item.status });
+  pushLog(req.adminActor.username, `Marcó ${nextStatus} (${item.type})`, item.id);
+  res.json({ ok: true, id: item.id, status: item.status, type: item.type });
 });
 
 app.delete('/api/postulaciones/:id', authAdmin, (req, res) => {
   const targetId = decodeURIComponent(req.params.id);
   const db = readDB();
+  const found = db.find(x => x.id === targetId);
   const filtered = db.filter(x => x.id !== targetId);
   if (filtered.length === db.length) {
     return res.status(404).json({ error: 'No encontrada' });
   }
   writeDB(filtered);
-  pushLog(req.adminActor.username, 'Eliminó', targetId);
+  pushLog(req.adminActor.username, `Eliminó (${found?.type || 'staff'})`, targetId);
   res.json({ ok: true });
 });
 
