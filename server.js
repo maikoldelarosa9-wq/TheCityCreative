@@ -5,8 +5,8 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const EFFECTIVE_ADMIN_PASS = process.env.ADMIN_PASS || 'CHANGE_ME_ADMIN_PASS';
-const EFFECTIVE_TCC_PASS = process.env.TCC_PASS || 'TCC';
+const EFFECTIVE_ADMIN_PASS = process.env.ADMIN_PASS || '';
+const EFFECTIVE_TCC_PASS = process.env.TCC_PASS || '';
 const SESSION_SECRET =
   process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
@@ -25,7 +25,6 @@ const TOKEN_TTL_MS = 1000 * 60 * 60 * 12;
 app.disable('x-powered-by');
 app.use(express.json({ limit: '256kb' }));
 
-// Bloquear acceso directo a archivos sensibles por URL
 app.use((req, res, next) => {
   const cleanUrl = decodeURIComponent(req.path || '').toLowerCase();
   if (
@@ -51,7 +50,7 @@ function checkRateLimit(req, res, next) {
   }
   entry.count += 1;
   loginAttempts.set(ip, entry);
-  if (entry.count > 15) {
+  if (entry.count > 25) {
     return res.status(429).json({ error: 'Demasiados intentos. Espera un minuto.' });
   }
   next();
@@ -206,38 +205,21 @@ function normalizeAdminsArray(list) {
     }));
 }
 
-function ensureDefaultAdmins() {
-  const blackyDefault = {
-    username: 'Blacky',
-    password: process.env.BLACKY_PASS || '0333',
-    canClearLogs: false,
-    createdAt: nowRD()
-  };
-
+function ensureAdminsStore() {
   if (!fs.existsSync(ADMINS_FILE)) {
-    const initial = [blackyDefault];
-    safeWriteJson(ADMINS_FILE, initial);
-    return initial;
+    safeWriteJson(ADMINS_FILE, []);
+    return [];
   }
-
   const existing = safeReadJsonArray(ADMINS_FILE, null);
   if (!Array.isArray(existing)) {
-    const initial = [blackyDefault];
-    safeWriteJson(ADMINS_FILE, initial);
-    return initial;
+    safeWriteJson(ADMINS_FILE, []);
+    return [];
   }
-
-  const normalized = normalizeAdminsArray(existing);
-  const hasBlacky = normalized.some(a => a.username.toLowerCase() === 'blacky');
-  if (!hasBlacky) {
-    normalized.push(blackyDefault);
-    safeWriteJson(ADMINS_FILE, normalized);
-  }
-  return normalized;
+  return normalizeAdminsArray(existing);
 }
 
 function readAdmins() {
-  return ensureDefaultAdmins();
+  return ensureAdminsStore();
 }
 
 function writeAdmins(d) {
@@ -268,7 +250,7 @@ function createAdminInFile({ username, password, canClearLogs }) {
     a => a.username.toLowerCase() === cleanUser.toLowerCase()
   );
   if (!persisted) {
-    return { error: 'No se pudo guardar la cuenta en admins.json.', status: 500 };
+    return { error: 'No se pudo guardar la cuenta.', status: 500 };
   }
   return { account: newAccount };
 }
@@ -294,10 +276,10 @@ function resolveTokenActor(req) {
   const data = verifyToken(token);
   if (!data) return null;
   if (data.role === 'tcc') {
-    return { username: 'ALTO RANGO (TCC)', isOwner: true, canClearLogs: true, role: 'tcc' };
+    return { username: 'TCC', isOwner: true, canClearLogs: true, role: 'tcc' };
   }
   if (data.role === 'owner') {
-    return { username: 'OWNER (TCC)', isOwner: true, canClearLogs: true, role: 'owner' };
+    return { username: 'OWNER', isOwner: true, canClearLogs: true, role: 'owner' };
   }
   if (data.role === 'admin' && data.username) {
     const found = readAdmins().find(
@@ -325,7 +307,7 @@ function requireClearLogsPermission(req, res, next) {
   const actor = req.adminActor;
   const allowed = actor && (actor.isOwner === true || actor.canClearLogs === true);
   if (!allowed) {
-    return res.status(403).json({ error: 'Tu cuenta no tiene permiso para limpiar logs.' });
+    return res.status(403).json({ error: 'Sin permiso para limpiar logs.' });
   }
   next();
 }
@@ -333,7 +315,7 @@ function requireClearLogsPermission(req, res, next) {
 function authOwnerOnly(req, res, next) {
   const actor = resolveTokenActor(req);
   if (!actor || !actor.isOwner) {
-    return res.status(403).json({ error: 'Solo el dueño puede administrar cuentas' });
+    return res.status(403).json({ error: 'Acceso restringido' });
   }
   req.adminActor = actor;
   next();
@@ -342,7 +324,7 @@ function authOwnerOnly(req, res, next) {
 function authTccGate(req, res, next) {
   const actor = resolveTokenActor(req);
   if (!actor || actor.role !== 'tcc') {
-    return res.status(401).json({ error: 'Sesión TCC inválida o expirada' });
+    return res.status(401).json({ error: 'Sesión inválida o expirada' });
   }
   req.tccActor = actor;
   next();
@@ -373,7 +355,7 @@ function sendPage(res, name) {
 }
 
 migrateLegacyData();
-ensureDefaultAdmins();
+ensureAdminsStore();
 
 app.get('/health', (req, res) => res.json({ ok: true, service: 'thecity' }));
 app.get('/', (req, res) => res.redirect(BASE_PATH));
@@ -387,11 +369,11 @@ app.get(`${BASE_PATH}/tcc`, (req, res) => sendPage(res, 'tcc.html'));
 
 app.post('/api/tcc/login', checkRateLimit, (req, res) => {
   const pass = String(req.body?.password || '').trim();
-  if (pass !== EFFECTIVE_TCC_PASS) {
-    return res.status(401).json({ error: 'Contraseña TCC incorrecta' });
+  if (!EFFECTIVE_TCC_PASS || pass !== EFFECTIVE_TCC_PASS) {
+    return res.status(401).json({ error: 'Credenciales inválidas' });
   }
   const token = signToken({ role: 'tcc', exp: Date.now() + TOKEN_TTL_MS });
-  res.json({ ok: true, token, username: 'ALTO RANGO (TCC)', isOwner: true, canClearLogs: true });
+  res.json({ ok: true, token, username: 'TCC', isOwner: true, canClearLogs: true });
 });
 
 app.get('/api/tcc/admins', authTccGate, (req, res) => {
@@ -412,11 +394,11 @@ app.post('/api/tcc/admins', authTccGate, (req, res) => {
     return res.status(400).json({ error: 'Completa usuario y contraseña.' });
   }
   if (username.toUpperCase() === 'OWNER') {
-    return res.status(400).json({ error: 'Nombre de usuario reservado.' });
+    return res.status(400).json({ error: 'Nombre reservado.' });
   }
   const result = createAdminInFile({ username, password, canClearLogs });
   if (result.error) return res.status(result.status).json({ error: result.error });
-  pushLog(req.tccActor.username, 'Creó cuenta admin (TCC)', `${result.account.username} (logs:${canClearLogs ? 'SI' : 'NO'})`);
+  pushLog(req.tccActor.username, 'Creó cuenta', `${result.account.username} (logs:${canClearLogs ? 'SI' : 'NO'})`);
   res.status(201).json({ ok: true, username: result.account.username, canClearLogs: result.account.canClearLogs });
 });
 
@@ -428,7 +410,7 @@ app.patch('/api/tcc/admins/:username/permissions', authTccGate, (req, res) => {
   if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
   acc.canClearLogs = canClearLogs;
   writeAdmins(admins);
-  pushLog(req.tccActor.username, canClearLogs ? 'Dio permiso borrar logs (TCC)' : 'Quitó permiso borrar logs (TCC)', acc.username);
+  pushLog(req.tccActor.username, canClearLogs ? 'Dio permiso logs' : 'Quitó permiso logs', acc.username);
   res.json({ ok: true, username: acc.username, canClearLogs });
 });
 
@@ -439,7 +421,7 @@ app.delete('/api/tcc/admins/:username', authTccGate, (req, res) => {
   const acc = admins.find(a => a.username.toLowerCase() === target);
   if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
   writeAdmins(admins.filter(a => a.username.toLowerCase() !== target));
-  pushLog(req.tccActor.username, 'Eliminó cuenta admin (TCC)', acc.username);
+  pushLog(req.tccActor.username, 'Eliminó cuenta', acc.username);
   res.json({ ok: true, username: acc.username });
 });
 
@@ -454,15 +436,23 @@ app.delete('/api/tcc/logs', authTccGate, (req, res) => {
 app.post('/api/auth/login', checkRateLimit, (req, res) => {
   const user = String(req.body?.username || '').trim();
   const pass = String(req.body?.password || '').trim();
-  if (user.toUpperCase() === 'OWNER' && pass === EFFECTIVE_ADMIN_PASS) {
+
+  if (
+    user.toUpperCase() === 'OWNER' &&
+    EFFECTIVE_ADMIN_PASS &&
+    pass === EFFECTIVE_ADMIN_PASS
+  ) {
     const token = signToken({ role: 'owner', exp: Date.now() + TOKEN_TTL_MS });
-    return res.json({ ok: true, token, username: 'OWNER (TCC)', isOwner: true, canClearLogs: true });
+    return res.json({ ok: true, token, username: 'OWNER', isOwner: true, canClearLogs: true });
   }
-  if (!user || !pass) return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+
+  if (!user || !pass) return res.status(401).json({ error: 'Credenciales inválidas' });
+
   const found = readAdmins().find(
     a => a.username.toLowerCase() === user.toLowerCase() && a.password === pass
   );
-  if (!found) return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
+  if (!found) return res.status(401).json({ error: 'Credenciales inválidas' });
+
   const token = signToken({ role: 'admin', username: found.username, exp: Date.now() + TOKEN_TTL_MS });
   res.json({ ok: true, token, username: found.username, isOwner: false, canClearLogs: found.canClearLogs === true });
 });
@@ -476,10 +466,10 @@ app.post('/api/admins', authOwnerOnly, (req, res) => {
   const password = String(req.body?.password || '').trim();
   const canClearLogs = req.body?.canClearLogs === true;
   if (!username || !password) return res.status(400).json({ error: 'Completa usuario y contraseña.' });
-  if (username.toUpperCase() === 'OWNER') return res.status(400).json({ error: 'Nombre de usuario reservado.' });
+  if (username.toUpperCase() === 'OWNER') return res.status(400).json({ error: 'Nombre reservado.' });
   const result = createAdminInFile({ username, password, canClearLogs });
   if (result.error) return res.status(result.status).json({ error: result.error });
-  pushLog(req.adminActor.username, 'Creó cuenta admin', `${result.account.username} (logs:${canClearLogs ? 'SI' : 'NO'})`);
+  pushLog(req.adminActor.username, 'Creó cuenta', `${result.account.username} (logs:${canClearLogs ? 'SI' : 'NO'})`);
   res.status(201).json({ ok: true, username: result.account.username, canClearLogs: result.account.canClearLogs });
 });
 
@@ -491,7 +481,7 @@ app.patch('/api/admins/:username/permissions', authOwnerOnly, (req, res) => {
   if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
   acc.canClearLogs = canClearLogs;
   writeAdmins(admins);
-  pushLog(req.adminActor.username, canClearLogs ? 'Dio permiso borrar logs' : 'Quitó permiso borrar logs', acc.username);
+  pushLog(req.adminActor.username, canClearLogs ? 'Dio permiso logs' : 'Quitó permiso logs', acc.username);
   res.json({ ok: true, username: acc.username, canClearLogs });
 });
 
@@ -502,7 +492,7 @@ app.delete('/api/admins/:username', authOwnerOnly, (req, res) => {
   const acc = admins.find(a => a.username.toLowerCase() === target);
   if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
   writeAdmins(admins.filter(a => a.username.toLowerCase() !== target));
-  pushLog(req.adminActor.username, 'Eliminó cuenta admin', acc.username);
+  pushLog(req.adminActor.username, 'Eliminó cuenta', acc.username);
   res.json({ ok: true, username: acc.username });
 });
 
@@ -532,7 +522,7 @@ app.put('/api/config', authAdmin, (req, res) => {
   const staffOpen = req.body?.staffOpen !== undefined ? Boolean(req.body.staffOpen) : current.staffOpen;
   const updated = writeConfig({ staffOpen, whitelistOpen: false });
   if (req.body?.staffOpen !== undefined && staffOpen !== current.staffOpen) {
-    pushLog(req.adminActor.username, staffOpen ? 'Abrió convocatoria Staff' : 'Cerró convocatoria Staff', 'config');
+    pushLog(req.adminActor.username, staffOpen ? 'Abrió Staff' : 'Cerró Staff', 'config');
   }
   res.json({ ok: true, staffOpen: updated.staffOpen, whitelistOpen: false });
 });
