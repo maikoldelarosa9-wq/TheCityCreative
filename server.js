@@ -139,7 +139,7 @@ function ensureDefaultAdmins() {
     .map(a => ({
       username: String(a.username).trim(),
       password: String(a.password ?? ''),
-      canClearLogs: Boolean(a.canClearLogs),
+      canClearLogs: a.canClearLogs === true,
       createdAt: a.createdAt || nowRD()
     }));
 
@@ -180,10 +180,13 @@ function resolveActor(req) {
   const pass = String(req.headers['x-admin-pass'] || '').trim();
   if (!pass) return null;
 
-  if ((!user || user.toUpperCase() === 'OWNER') && pass === ADMIN_PASS) {
+  // Owner explícito: requiere usuario OWNER exacto y contraseña ADMIN_PASS
+  if (user.toUpperCase() === 'OWNER' && pass === ADMIN_PASS) {
     return { username: 'OWNER (TCC)', isOwner: true, canClearLogs: true };
   }
 
+  // Cuentas creadas en admins.json: requiere usuario existente (distinto de OWNER)
+  if (!user) return null;
   const found = readAdmins().find(
     a => a.username.toLowerCase() === user.toLowerCase() && a.password === pass
   );
@@ -191,7 +194,7 @@ function resolveActor(req) {
     return {
       username: found.username,
       isOwner: false,
-      canClearLogs: Boolean(found.canClearLogs)
+      canClearLogs: found.canClearLogs === true
     };
   }
   return null;
@@ -259,7 +262,7 @@ app.get('/api/tcc/admins', authTccGate, (req, res) => {
   res.json(
     readAdmins().map(a => ({
       username: a.username,
-      canClearLogs: Boolean(a.canClearLogs),
+      canClearLogs: a.canClearLogs === true,
       createdAt: a.createdAt
     }))
   );
@@ -268,9 +271,12 @@ app.get('/api/tcc/admins', authTccGate, (req, res) => {
 app.post('/api/tcc/admins', authTccGate, (req, res) => {
   const username = String(req.body?.username || '').trim();
   const password = String(req.body?.password || '').trim();
-  const canClearLogs = Boolean(req.body?.canClearLogs);
+  const canClearLogs = req.body?.canClearLogs === true;
   if (!username || !password) {
     return res.status(400).json({ error: 'Completa usuario y contraseña.' });
+  }
+  if (username.toUpperCase() === 'OWNER') {
+    return res.status(400).json({ error: 'Nombre de usuario reservado.' });
   }
   const admins = readAdmins();
   if (admins.some(a => a.username.toLowerCase() === username.toLowerCase())) {
@@ -288,7 +294,7 @@ app.post('/api/tcc/admins', authTccGate, (req, res) => {
 
 app.patch('/api/tcc/admins/:username/permissions', authTccGate, (req, res) => {
   const target = decodeURIComponent(req.params.username).toLowerCase();
-  const canClearLogs = Boolean(req.body?.canClearLogs);
+  const canClearLogs = req.body?.canClearLogs === true;
   const admins = readAdmins();
   const acc = admins.find(a => a.username.toLowerCase() === target);
   if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
@@ -316,13 +322,16 @@ app.delete('/api/tcc/logs', authTccGate, (req, res) => {
 app.post('/api/auth/login', (req, res) => {
   const user = String(req.body?.username || '').trim();
   const pass = String(req.body?.password || '').trim();
-  if ((!user || user.toUpperCase() === 'OWNER') && pass === ADMIN_PASS) {
+  if (user.toUpperCase() === 'OWNER' && pass === ADMIN_PASS) {
     return res.json({
       ok: true,
       username: 'OWNER (TCC)',
       isOwner: true,
       canClearLogs: true
     });
+  }
+  if (!user) {
+    return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
   }
   const found = readAdmins().find(
     a => a.username.toLowerCase() === user.toLowerCase() && a.password === pass
@@ -334,7 +343,7 @@ app.post('/api/auth/login', (req, res) => {
     ok: true,
     username: found.username,
     isOwner: false,
-    canClearLogs: Boolean(found.canClearLogs)
+    canClearLogs: found.canClearLogs === true
   });
 });
 
@@ -342,7 +351,7 @@ app.get('/api/admins', authOwnerOnly, (req, res) => {
   res.json(
     readAdmins().map(a => ({
       username: a.username,
-      canClearLogs: Boolean(a.canClearLogs),
+      canClearLogs: a.canClearLogs === true,
       createdAt: a.createdAt
     }))
   );
@@ -351,9 +360,12 @@ app.get('/api/admins', authOwnerOnly, (req, res) => {
 app.post('/api/admins', authOwnerOnly, (req, res) => {
   const username = String(req.body?.username || '').trim();
   const password = String(req.body?.password || '').trim();
-  const canClearLogs = Boolean(req.body?.canClearLogs);
+  const canClearLogs = req.body?.canClearLogs === true;
   if (!username || !password) {
     return res.status(400).json({ error: 'Completa usuario y contraseña.' });
+  }
+  if (username.toUpperCase() === 'OWNER') {
+    return res.status(400).json({ error: 'Nombre de usuario reservado.' });
   }
   const admins = readAdmins();
   if (admins.some(a => a.username.toLowerCase() === username.toLowerCase())) {
@@ -371,7 +383,7 @@ app.post('/api/admins', authOwnerOnly, (req, res) => {
 
 app.patch('/api/admins/:username/permissions', authOwnerOnly, (req, res) => {
   const target = decodeURIComponent(req.params.username).toLowerCase();
-  const canClearLogs = Boolean(req.body?.canClearLogs);
+  const canClearLogs = req.body?.canClearLogs === true;
   const admins = readAdmins();
   const acc = admins.find(a => a.username.toLowerCase() === target);
   if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
@@ -391,7 +403,7 @@ app.get('/api/logs', authAdmin, (req, res) => {
 });
 
 app.delete('/api/logs', authAdmin, (req, res) => {
-  if (!req.adminActor.canClearLogs) {
+  if (req.adminActor.canClearLogs !== true) {
     return res.status(403).json({ error: 'Tu cuenta no tiene permiso para limpiar logs.' });
   }
   const prevCount = readLogs().length;
