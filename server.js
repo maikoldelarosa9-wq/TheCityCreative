@@ -305,3 +305,100 @@ app.get('/api/config', (req, res) => {
 });
 
 app.put('/api/config', authPanel, (req, res) => {
+  const current = readConfig();
+  const staffOpen = req.body?.staffOpen !== undefined ? Boolean(req.body.staffOpen) : current.staffOpen;
+  const updated = writeConfig({ staffOpen, whitelistOpen: false });
+  if (req.body?.staffOpen !== undefined && staffOpen !== current.staffOpen) {
+    pushLog(req.panelActor.username, staffOpen ? 'Abrió Staff' : 'Cerró Staff', 'config');
+  }
+  res.json({ ok: true, staffOpen: updated.staffOpen, whitelistOpen: false });
+});
+
+app.post('/api/postulaciones', (req, res) => {
+  const cfg = readConfig();
+  const b = req.body || {};
+  const rawType = String(b.type || 'staff').toLowerCase();
+  const type = ALLOWED_TYPES.has(rawType) ? rawType : 'staff';
+  if (type === 'whitelist') return res.status(403).json({ error: 'La Whitelist está en Coming Soon.' });
+  if (!cfg.staffOpen) return res.status(403).json({ error: 'Las postulaciones de Staff están cerradas.' });
+  if (!b.q1 || !b.q2) return res.status(400).json({ error: 'Completa correo y edad.' });
+
+  const db = readDB();
+  const maxExisting = db.reduce((max, item) => {
+    const match = String(item.id || '').match(/(\d+)$/);
+    const num = match ? parseInt(match[1], 10) : 0;
+    return num > max ? num : max;
+  }, 0);
+  const num = Math.max(cfg.nextNumber, maxExisting + 1);
+  const id = `POSTULACION ${num}`;
+  writeConfig({ nextNumber: num + 1 });
+
+  db.unshift({
+    id,
+    type,
+    status: 'Pendiente',
+    createdAt: nowRD(),
+    q1: String(b.q1 || '').trim(),
+    q2: String(b.q2 || '').trim(),
+    q3: String(b.q3 || '').trim(),
+    q4: String(b.q4 || '').trim(),
+    q5: String(b.q5 || '').trim(),
+    q6: String(b.q6 || '').trim(),
+    q7: String(b.q7 || '').trim(),
+    q8: String(b.q8 || '').trim(),
+    q9: String(b.q9 || '').trim(),
+    q10: String(b.q10 || '').trim(),
+    q11: String(b.q11 || '').trim(),
+    q12: String(b.q12 || '').trim()
+  });
+  writeDB(db);
+  res.json({ ok: true, id, type });
+});
+
+function listPostulaciones(req, res) {
+  const filterType = String(req.query?.type || '').toLowerCase();
+  const rows = readDB();
+  if (ALLOWED_TYPES.has(filterType)) return res.json(rows.filter(r => r.type === filterType));
+  res.json(rows);
+}
+
+function patchPostulacion(req, res) {
+  const nextStatus = String(req.body?.status || '').trim();
+  if (!ALLOWED_STATUS.has(nextStatus)) return res.status(400).json({ error: 'Estado no válido' });
+  const targetId = decodeURIComponent(req.params.id);
+  const db = readDB();
+  const item = db.find(x => x.id === targetId);
+  if (!item) return res.status(404).json({ error: 'No encontrada' });
+  item.status = nextStatus;
+  writeDB(db);
+  pushLog(req.panelActor.username, `Marcó ${nextStatus} (${item.type})`, item.id);
+  res.json({ ok: true, id: item.id, status: item.status, type: item.type });
+}
+
+function deletePostulacion(req, res) {
+  const targetId = decodeURIComponent(req.params.id);
+  const db = readDB();
+  const found = db.find(x => x.id === targetId);
+  const filtered = db.filter(x => x.id !== targetId);
+  if (filtered.length === db.length) return res.status(404).json({ error: 'No encontrada' });
+  writeDB(filtered);
+  pushLog(req.panelActor.username, `Eliminó (${found?.type || 'staff'})`, targetId);
+  res.json({ ok: true });
+}
+
+app.get('/api/postulaciones', authPanel, listPostulaciones);
+app.patch('/api/postulaciones/:id', authPanel, patchPostulacion);
+app.delete('/api/postulaciones/:id', authPanel, deletePostulacion);
+
+app.get('/api/tcc/postulaciones', authPanel, listPostulaciones);
+app.patch('/api/tcc/postulaciones/:id', authPanel, patchPostulacion);
+app.delete('/api/tcc/postulaciones/:id', authPanel, deletePostulacion);
+
+process.on('uncaughtException', err => console.error('uncaughtException:', err));
+process.on('unhandledRejection', err => console.error('unhandledRejection:', err));
+
+const server = app.listen(PORT, '0.0.0.0', () => console.log('thecity corriendo en puerto ' + PORT));
+server.on('error', err => {
+  console.error('Error al iniciar servidor:', err);
+  process.exit(1);
+});
