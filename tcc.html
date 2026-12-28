@@ -127,6 +127,12 @@
       font-size: 12px;
       color: #ddd6fe;
     }
+    a[href*="/admin"],
+    button[data-panel="admin"],
+    .panel-admin-btn,
+    .admin-badge {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -189,6 +195,12 @@
     const $ = id => document.getElementById(id);
     const getToken = () => sessionStorage.getItem(TOKEN_KEY) || '';
     const setToken = t => t ? sessionStorage.setItem(TOKEN_KEY, t) : sessionStorage.removeItem(TOKEN_KEY);
+
+    document.querySelectorAll('a[href*="/admin"], button').forEach(el => {
+      if (el.textContent && el.textContent.trim().toLowerCase() === 'panel admin') {
+        el.remove();
+      }
+    });
 
     async function api(url, opts = {}) {
       const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
