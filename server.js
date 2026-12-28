@@ -4,7 +4,7 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
-const ADMIN_PASS = process.env.ADMIN_PASS || 'TCC';
+const ADMIN_PASS = process.env.ADMIN_PASS || 'CHANGE_ME_ADMIN_PASS';
 const TCC_PASS = process.env.TCC_PASS || 'TCC';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DB_FILE = path.join(__dirname, 'postulaciones.json');
@@ -178,32 +178,38 @@ function pushLog(actor, action, targetId) {
 function resolveActor(req) {
   const user = String(req.headers['x-admin-user'] || '').trim();
   const pass = String(req.headers['x-admin-pass'] || '').trim();
-  if (!pass) return null;
+  if (!user || !pass) return null;
 
-  // Owner explícito: requiere usuario OWNER exacto y contraseña ADMIN_PASS
   if (user.toUpperCase() === 'OWNER' && pass === ADMIN_PASS) {
     return { username: 'OWNER (TCC)', isOwner: true, canClearLogs: true };
   }
 
-  // Cuentas creadas en admins.json: requiere usuario existente (distinto de OWNER)
-  if (!user) return null;
   const found = readAdmins().find(
     a => a.username.toLowerCase() === user.toLowerCase() && a.password === pass
   );
-  if (found) {
-    return {
-      username: found.username,
-      isOwner: false,
-      canClearLogs: found.canClearLogs === true
-    };
-  }
-  return null;
+  if (!found) return null;
+
+  return {
+    username: found.username,
+    isOwner: false,
+    canClearLogs: found.canClearLogs === true
+  };
 }
 
 function authAdmin(req, res, next) {
   const actor = resolveActor(req);
   if (!actor) return res.status(401).json({ error: 'Acceso denegado' });
   req.adminActor = actor;
+  next();
+}
+
+function requireClearLogsPermission(req, res, next) {
+  const actor = req.adminActor;
+  const allowed = actor && (actor.isOwner === true || actor.canClearLogs === true);
+  if (!allowed) {
+    console.warn(`[AUDIT] Denegado DELETE /api/logs para ${actor?.username || 'desconocido'}`);
+    return res.status(403).json({ error: 'Tu cuenta no tiene permiso para limpiar logs.' });
+  }
   next();
 }
 
@@ -402,10 +408,7 @@ app.get('/api/logs', authAdmin, (req, res) => {
   res.json(readLogs());
 });
 
-app.delete('/api/logs', authAdmin, (req, res) => {
-  if (req.adminActor.canClearLogs !== true) {
-    return res.status(403).json({ error: 'Tu cuenta no tiene permiso para limpiar logs.' });
-  }
+app.delete('/api/logs', authAdmin, requireClearLogsPermission, (req, res) => {
   const prevCount = readLogs().length;
   const fresh = [
     {
