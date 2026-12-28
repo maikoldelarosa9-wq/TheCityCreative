@@ -99,12 +99,12 @@
 
     <section id="login-view" class="card login-box">
       <h1>Acceso TCC</h1>
-      <p class="muted">Panel exclusivo para rangos altos. Ingresa la contraseña para continuar.</p>
+      <p class="muted">Acceso restringido.</p>
       <form id="login-form">
-        <label for="tcc-pass">Contraseña TCC</label>
-        <input id="tcc-pass" type="password" autocomplete="current-password" placeholder="Contraseña" required />
+        <label for="tcc-pass">Clave</label>
+        <input id="tcc-pass" type="password" autocomplete="off" required />
         <div style="margin-top:16px;">
-          <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center;">Entrar a TCC</button>
+          <button class="btn btn-primary" type="submit" style="width:100%; justify-content:center;">Entrar</button>
         </div>
         <div id="login-err" class="err"></div>
       </form>
@@ -113,13 +113,13 @@
     <section id="panel-view" class="hidden">
       <div class="grid-2">
         <article class="card">
-          <h1>Crear cuenta (Rangos altos)</h1>
-          <p class="muted">Crea cuentas administrativas y gestiona permisos desde el panel TCC.</p>
+          <h1>Crear cuenta</h1>
+          <p class="muted">Gestión de cuentas y permisos.</p>
           <form id="create-form">
             <label for="new-user">Usuario</label>
-            <input id="new-user" type="text" placeholder="Ej: Comando" required />
+            <input id="new-user" type="text" autocomplete="off" required />
             <label for="new-pass">Contraseña</label>
-            <input id="new-pass" type="password" placeholder="Contraseña inicial" required />
+            <input id="new-pass" type="password" autocomplete="off" required />
             <label class="check-row"><input id="new-logs" type="checkbox" /> Permitir limpiar logs</label>
             <div style="margin-top:16px;"><button class="btn btn-primary" type="submit">Crear cuenta</button></div>
             <div id="create-msg" class="ok"></div>
@@ -129,7 +129,7 @@
 
         <article class="card">
           <h2>Cuentas registradas</h2>
-          <p class="muted">Activa o revoca el permiso de limpiar logs, o elimina cuentas.</p>
+          <p class="muted">Administrar permisos o eliminar cuentas.</p>
           <div id="accounts-msg" class="ok"></div>
           <div id="accounts-err" class="err"></div>
           <div id="accounts-list"></div>
@@ -139,10 +139,10 @@
       <article class="card">
         <div class="card-head">
           <div>
-            <h2>Auditoría TCC</h2>
-            <p class="muted" style="margin-bottom:0;">Últimas acciones registradas en el servidor.</p>
+            <h2>Auditoría</h2>
+            <p class="muted" style="margin-bottom:0;">Registro de acciones del servidor.</p>
           </div>
-          <button id="clear-logs-btn" class="btn btn-danger" type="button">Limpiar todos los logs</button>
+          <button id="clear-logs-btn" class="btn btn-danger" type="button">Limpiar logs</button>
         </div>
         <div id="logs-msg" class="ok"></div>
         <div id="logs-err" class="err"></div>
@@ -221,7 +221,7 @@
       const pass = document.getElementById('tcc-pass').value.trim();
       const res = await fetch('/api/tcc/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass }) });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.token) { loginErr.textContent = data.error || 'Contraseña incorrecta.'; return; }
+      if (!res.ok || !data.token) { loginErr.textContent = data.error || 'Credenciales inválidas.'; return; }
       tccToken = data.token; sessionStorage.setItem(TOKEN_KEY, tccToken); showPanel(); await loadData();
     });
 
