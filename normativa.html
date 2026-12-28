@@ -60,12 +60,18 @@
     }
     .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      appearance: none;
+      padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
       background: rgba(168, 85, 247, 0.14); border: 1px solid rgba(168, 85, 247, 0.3);
-      color: var(--text); text-decoration: none;
+      color: var(--text); cursor: pointer;
     }
     .pill:hover { border-color: var(--border-strong); background: rgba(168, 85, 247, 0.28); }
+    .pill.active {
+      background: linear-gradient(135deg, #9333ea, #c084fc);
+      border-color: transparent; color: #fff;
+    }
     .rule-section {
+      scroll-margin-top: 24px;
       margin-bottom: 22px; padding: 24px; border-radius: 18px;
       background: var(--card); border: 1px solid var(--border);
     }
@@ -78,6 +84,10 @@
       white-space: pre-wrap; word-break: break-word; font-family: inherit;
       font-size: 14px; color: #ede9fe; background: #0d081a;
       border: 1px solid rgba(168, 85, 247, 0.2); border-radius: 12px; padding: 16px;
+    }
+    .empty-msg {
+      padding: 24px; border-radius: 16px; text-align: center;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
     }
     .hidden { display: none !important; }
 
@@ -137,20 +147,21 @@
 
     <section class="hero">
       <h1 class="hero-title">Normativa Oficial</h1>
-      <p class="hero-sub">The City Creatives RP — Lectura obligatoria para todos los jugadores.</p>
+      <p class="hero-sub">The City Creatives RP — Cambia de normativa con los botones o busca en todo el texto.</p>
     </section>
 
     <div class="controls">
       <input id="search" class="search-input" type="text" placeholder="Buscar en toda la normativa..." />
-      <nav class="nav-pills">
-        <a class="pill" href="#s-general">General RP</a>
-        <a class="pill" href="#s-vdv">VDV</a>
-        <a class="pill" href="#s-generales">Generales</a>
-        <a class="pill" href="#s-delictivas">Delictivas</a>
-        <a class="pill" href="#s-zonas">Pelea por Zonas</a>
-        <a class="pill" href="#s-ems">EMS Corrupto</a>
-        <a class="pill" href="#s-policia">Policial</a>
-        <a class="pill" href="#s-sanciones">Sanciones</a>
+      <nav id="nav-pills" class="nav-pills" aria-label="Selector de normativa">
+        <button type="button" class="pill active" data-target="all">Todas</button>
+        <button type="button" class="pill" data-target="s-general">General RP</button>
+        <button type="button" class="pill" data-target="s-vdv">VDV</button>
+        <button type="button" class="pill" data-target="s-generales">Generales</button>
+        <button type="button" class="pill" data-target="s-delictivas">Delictivas</button>
+        <button type="button" class="pill" data-target="s-zonas">Pelea por Zonas</button>
+        <button type="button" class="pill" data-target="s-ems">EMS Corrupto</button>
+        <button type="button" class="pill" data-target="s-policia">Policial</button>
+        <button type="button" class="pill" data-target="s-sanciones">Sanciones</button>
       </nav>
     </div>
 
@@ -158,120 +169,339 @@
       <section id="s-general" class="rule-section">
         <h2>NORMATIVA GENERAL DEL SERVIDOR DE ROLEPLAY – The City Creatives</h2>
         <div class="raw-rules">1. Autoridad y Modificaciones
-1.1. La presente normativa ha sido elaborada por el equipo administrativo del servidor The City Creatives.
-1.2. El equipo administrativo se reserva el derecho de modificar estas reglas en cualquier momento.
-1.3. Es responsabilidad de todos los usuarios leer y aceptar esta normativa antes de ingresar.
-1.4. El desconocimiento no exime de sanciones.</div>
+1.1. La presente normativa ha sido elaborada por el equipo administrativo del servidor The City Creatives
+1.2. El equipo administrativo de The City Creatives se reserva el derecho de modificar estas reglas en cualquier momento y sin previo aviso.
+1.3. Es responsabilidad de todos los usuarios leer y aceptar esta normativa antes de ingresar al servidor The City Creatives
+1.4. El desconocimiento de estas normas no exime de su cumplimiento ni de las posibles sanciones por su incumplimiento.
+2. Resolución de Conflictos
+2.1. En situaciones que no estén expresamente contempladas en estas normas, el equipo administrativo aplicará su criterio y experiencia para resolver los conflictos.
+2.2. Las decisiones se tomarán con el objetivo de:
+- Garantizar el correcto desarrollo del roleplay.
+- Minimizar cualquier daño o malentendido.
+- Actuar con objetividad e imparcialidad.
+3. Evidencias y Reportes
+3.1. Para facilitar la resolución de conflictos, se recomienda grabar los roles o contar con algún tipo de repetición visual que sirva como prueba en caso de reclamos.
+3.2. En caso de que un administrador haya sido espectador del rol, su testimonio será considerado como prueba principal en la toma de decisiones.
+3.3. Si un administrador estuvo involucrado directamente en el rol o situación en cuestión, deberá abstenerse de participar en el proceso de resolución para evitar influencias o conflictos de interés.
+
+4. Definición de Roleplay
+4.1. El roleplay consiste en crear e interpretar un personaje con su propia historia, personalidad y motivaciones. El objetivo es actuar como lo haría ese personaje si existiera en la vida real.
+5. Reglas del Roleo
+5.1. Todo personaje debe tener una historia coherente y bien desarrollada.
+5.2. Al interpretar a tu personaje, deberás considerar:
+- Edad
+- Personalidad
+- Estado social
+- Cultura
+- Creencias
+- Miedos
+- Experiencias previas
+5.3. Las propiedades y vehículos deben estar acordes a su rol.
+5.4. Se recomienda elegir empleos acordes al personaje.
+5.5. Cualquier cambio debe estar justificado IC.
+6. Interpretación del Personaje
+6.1. Interpretación coherente con la historia.
+6.2. Evolución válida con lógica.
+6.3. Historia sólida obligatoria.
+6.4. Edad mínima: 18 años.
+6.5. Traumas solo con aprobación del staff.
+6.6. Nombres troll = CK administrativo o sanción grave.
+6.7. El staff puede aceptar o rechazar interpretaciones.
+
+7. Ejemplos de Interpretación Coherente
+7.1. Un asesino no puede ser jefe de policía.
+7.2. Un delincuente no puede tener mansión sin desarrollo de rol.
+7.3. Una buena interpretación mejora el servidor.
+8. Normas de Comportamiento y Apariencia
+8.1. Pistoleras = arma IC.
+8.2. Máscaras solo con justificación y prohibidas en zonas seguras.
+8.3. No se reconoce por voz, ropa o peinado directamente.
+9. Conceptos Básicos del Rol
+9.1 In Character (IC)
+Todo lo que ocurre dentro del juego.
+9.1.2 Out of Character (OOC)
+Todo lo que ocurre fuera del personaje.
+
+9.2 Lenguaje OOC Prohibido
+Prohibido usar:
+- "Músculo"
+- "Usa el músculo K"
+- "Estoy Bugatti"
+- "Error de matrix"
+- "Error de mente"
+- "Sin mentes"
+- "Voy a reiniciar mi matrix"
+- "Me va muy mal"
+- "Me va lenta la matrix"
+- "Me van lentos los lentes"
+9.3 Metagaming (MG)
+Usar información externa (Discord, streams, voz, etc.) para beneficio IC = SANCIÓN.
+10. Reglas Complementarias
+10.1 Reconocimiento
+Reconocer enmascarados = MG.
+10.2 Comunicación Externa
+Discord en roles = MG grave.
+10.3 /me y /do
+Uso correcto obligatorio.
+
+10.4 Valorar la Vida
+Nada de celular o radio encañonado.
+Sanción severa.
+10.5 Deathmatch (DM)
+Matar sin rol = sanción.
+10.6 Knock Out (KO)
+15 segundos indefenso.
+10.7 Powergaming (PG)
+Corrección oficial:
+En The City Creatives, el PG es libre en creatividad, siempre que no obligue a otros jugadores ni rompa la lógica del rol.
+10.8 Vehicle Deathmatch (VDM)
+Auto como arma sin rol = sanción.
+10.9 Player Kill (PK)
+Olvido total del evento.
+
+10.10 PKT Delictivo Parcial
+- Pierde todo lo criminal
+- Pierde dinero y bienes
+- Conserva vida civil
+- Espera:
+  - 10 días para crimen
+  - 7 días para policía
+10.11 PKT Delictivo Policial
+10.12 CK Voluntario
+- Solo con ticket
+- Sin roles pendientes
+- Aprobado por staff
+10.13 Revenge Kill (RK)
+Volver a vengarse = sanción.
+10.14 Forzar Rol
+Binds, animaciones, y forzar resultados = PROHIBIDO.
+10.16 Invasión de Rol
+Meterse en rol ajeno sin justificación = sanción.
+
+10.17 Rol de Entorno
+Siempre asumir policías, cámaras, testigos y seguridad.
+10.18 Comando /entorno
+Debe incluir:
+- Ropa
+- Vehículo
+- Lugar
+- Delito
+10.19 Fair Play
+- No jugar solo para ganar.
+- Aceptar derrotas.
+- No abusar de bugs.
+- AFK máximo 10 minutos.
+- La administración puede intervenir.</div>
       </section>
+
       <section id="s-vdv" class="rule-section">
-        <h2>NORMATIVA: VALORACIÓN DE VIDA (VDV)</h2>
-        <div class="raw-rules">Todo jugador debe interpretar a su personaje como si su vida tuviera el mismo valor que en la vida real. Quien apunta primero tiene la ventaja.</div>
+        <h2>NORMATIVA: VALORACIÓN DE VIDA (VDV) The City Creatives</h2>
+        <div class="raw-rules">1. PRINCIPIO GENERAL
+Todo jugador debe interpretar a su personaje como si su vida tuviera el mismo valor y fragilidad que en la vida real.
+La supervivencia, la lógica IC y el sentido común siempre deben primar sobre decisiones impulsivas, imprudentes o suicidas.
+Cualquier acción que atente contra este principio será considerada Antirol.
+2. VALORACIÓN DE VIDA PROPIA
+Ante una amenaza directa (encañonado, rodeado, secuestro, desventaja clara):
+NO está permitido:
+- Sacar arma
+- Usar teléfono
+- Usar radio
+- Hacer gestos provocativos
+- Realizar acciones que aumenten el riesgo de muerte
+- (Sin justificación IC válida)
+Obligaciones:
+- Quien apunta primero tiene la ventaja, sin importar el número de personas.
+- El resto de involucrados debe valorar su vida y evitar acciones suicidas.
+- Provocar, desafiar o incitar al agresor será considerado mala valoración de vida.
+Cualquier conducta suicida o irracional será sancionada como ANTIROL.
+3. VALORACIÓN DE VIDA DE TERCEROS
+- Presenciar una amenaza a un aliado NO justifica disparar sin pensar.
+- Se debe actuar con lógica, estrategia y cálculo de consecuencias.
+- Disparar sin evaluar el entorno o poner en riesgo a terceros será falta grave.
+En enfrentamientos:
+- La prioridad siempre será preservar la vida de todos.
+- Aunque haya superioridad numérica, se debe respetar la regla de:
+- Quien apunta primero tiene ventaja.
+4. VALORACIÓN DE VIDA EN ORGANIZACIONES
+Aplica a:
+- Bandas
+- Mafias
+- Carteles
+- Cuerpos policiales
+- Fuerzas oficiales
+Toda operación debe cumplir:
+- No lanzarse a fuego cruzado sin respaldo IC justificado.
+- Planificar y coordinar acciones para minimizar bajas.
+- Respetar la vida de rehenes y enemigos.
+- Está terminantemente prohibido ejecutar o herir sin rol claro, salvo CK aprobado.
+Regla clave:
+Quien señala primero tiene ventaja; los demás deben retroceder o buscar cobertura para proteger su vida
+5. EXCEPCIÓN: CK APROBADO
+SOLO se permite no valorar la vida cuando:
+- Existe un Character Kill (CK)
+- Está aprobado por la administración
+- Tiene justificación IC sólida y válida
+Sin CK aprobado, toda ejecución es ilegal y sancionable.
+6. EJEMPLOS DE MALA VALORACIÓN DE VIDA
+- Sacar un arma cuando te apuntan varios jugadores
+- Hacer gestos, burlas o emotes durante un secuestro
+- Desafiar a que te disparen sin temor
+- Ejecutar rehenes sin CK administrativo
+- Lanzarse contra policías o criminales sin respaldo lógico
+- Ignorar que estás en clara desventaja
+DISPOSICIÓN FINAL
+El incumplimiento de la Valoración de Vida (VDV) será sancionado por el Staff de The City Creatives según la gravedad:
+- Advertencia
+- Jail administrativo
+- Suspensión temporal
+- Ban permanente
+Esta normativa es de cumplimiento obligatorio para TODOS los jugadores, sin excepción alguna.</div>
       </section>
+
       <section id="s-generales" class="rule-section">
-        <h2>NORMATIVAS GENERALES</h2>
-        <div class="raw-rules">Nombres coherentes, respeto, no programas externos, no multicuentas, no abusar de bugs, pruebas máximo 48 horas.</div>
+        <h2>NORMATIVAS GENERALES – The City Creatives</h2>
+        <div class="raw-rules">(Aplicables dentro y fuera del servidor)
+1. NOMBRES DE USUARIO
+Para mantener un entorno serio y organizado:
+- Deben ser claros, legibles y coherentes.
+- Prohibidos nombres al azar, con exceso de símbolos o letras deformadas.
+- Prohibidos nombres ofensivos, provocadores, trolls o con referencias a cheats.
+El uso de nombres troll será sancionado con expulsión inmediata sin aviso.
+2. COINCIDENCIA DE NOMBRES EN PLATAFORMAS
+- El nombre en Discord, MTA y Steam debe ser el mismo.
+- El incumplimiento puede conllevar sanción administrativa.
+3. ABANDONO DEL DISCORD
+Si abandonas el Discord de The City Creatives :
+- Deberás reiniciar TODO el proceso de whitelist desde cero.
+- Nueva historia de personaje.
+- Nueva entrevista.
+Piensa bien antes de salir del servidor.
+4. RESPETO Y COMPORTAMIENTO
+- Cualquier insulto, falta de respeto o actitud tóxica será sancionada.
+- Las sanciones van desde advertencia hasta ban permanente.
+ROLES HIRIENTES
+- Si te sientes incómodo en un rol, puedes avisar por /pm.
+- Si el agresor no se detiene → puedes reportar.
+Que algo sea “rol” NO justifica humillaciones sin consentimiento.
+CASOS ESPECIALES
+Violaciones: Prohibidas de forma absoluta. Cualquier intento = BAN PERMANENTE.
+Torturas, mutilaciones o amputaciones:
+- Requieren consentimiento previo por MP.
+- Deben estar justificadas por historia.
+PROGRAMACIÓN Y MTA
+- Bugs de colisiones no se reportan: se resuelven por /ooc.
+- Si caes al vacío en persecución → debes mandar /entorno al volver.
+PROGRAMAS EXTERNOS
+Prohibido cualquier programa externo que otorgue ventajas:
+- Aimbot
+- Macros
+- Modificadores de rendimiento
+- Citizens modificados
+Solo se permiten programas de grabación o shaders visuales simples.
+El uso de ventajas externas conlleva BAN PERMANENTE.
+RESOLUCIONES NO PERMITIDAS
+Prohibido usar 4:3 / 5:4 estirado
+Prohibido forzar resoluciones con ReShade u otros programas
+El sistema expulsará automáticamente.
+BUGS Y GLITCH
+- El abuso de bugs = BAN PERMANENTE.
+- Si encuentras un bug debes reportarlo inmediatamente.
+DUPEO
+Dupes de dinero, armas u objetos = EXPULSIÓN INMEDIATA.
+Saber de un dupe y no reportarlo = MISMA SANCIÓN.
+DONACIONES
+- Las donaciones NO serán Pay To Win.
+- Solo se otorgan beneficios estéticos.
+- Prohibido vender, intercambiar o transferir ítems donados IC u OOC.
+INTERCAMBIOS OOC / VENTAS
+Prohibido vender o intercambiar bienes por:
+- Dinero real
+- Favores
+- Regalos externos
+Resultado: BAN PARA TODOS LOS IMPLICADOS
+MULTICUENTAS
+- Prohibidas totalmente.
+- Resultado: BAN PERMANENTE DE TODAS LAS CUENTAS
+EVENTOS
+Durante eventos queda prohibido:
+- Gritar sin sentido
+- Golpear por broma
+- Molestar jugadores
+- Reproducir música para fastidiar
+- Asistir solo para trollear
+Estas normas aplican también para eventos administrativos.
+TOXICIDAD
+Se sancionará:
+- Burlas
+- Provocaciones
+- Sarcasmo hiriente
+- Indirectas
+- Desprestigio de roles
+Solo se sanciona si el afectado reporta.
+RESPETO ENTRE MUJERES
+No se tolerarán agresiones, disputas ni faltas de respeto entre mujeres.
+The City Creatives exige un entorno sano, maduro y respetuoso.
+USO DE /OOC
+Solo permitido para errores técnicos:
+- /ooc Me bugueé
+- /ooc Tengo que reiniciar
+- /ooc No te escucho
+Prohibido discutir, reclamar o pelear por /ooc.
+REPORTES
+- Todo reporte debe incluir pruebas claras.
+- Buscar vacíos legales en las normas = Sanción.
+- Tres sanciones iguales = Sanción mayor.
+- El staff puede sancionar sin previo aviso.
+APELACIONES
+- Solo por ticket de apelación.
+- Revisadas por Asuntos Internos (AI.).
+- Tiempo máximo de respuesta: 5 días.
+Faltar el respeto al staff = SANCIONES GRAVES
+SEGUNDO SLOT
+- No pueden tener relación entre sí.
+- Policía no puede tener criminal en segundo slot.
+- Criminal no puede tener policía en segundo slot.
+- Prohibido transferir bienes entre tus personajes.
+- Segundo personaje debe comenzar desde cero en la ciudad.
+CAMBIO DE HISTORIA
+- Cuenta como sanción
+- Debe tener justificación fuerte
+- Será evaluado por la administración
+TIEMPO PARA PRUEBAS
+- Tiempo máximo para presentar pruebas: 48 horas
+- Pasado ese tiempo → Reporte rechazado
+REPORTES A TERCEROS
+- Solo puede reportar quien fue parte directa del rol
+- Reportar por otros = RECHAZO AUTOMÁTICO</div>
       </section>
+
       <section id="s-delictivas" class="rule-section">
-        <h2>NORMATIVAS DELICTIVAS</h2>
-        <div class="raw-rules">WL Delictiva obligatoria, horarios de atracos, zonas seguras, zona roja y reglas de robos/secuestros.</div>
-      </section>
-      <section id="s-zonas" class="rule-section">
-        <h2>PELEA POR ZONAS ENTRE CARTELES</h2>
-        <div class="raw-rules">2 días de paz tras conquista, NPC de reclamo con 3 minutos de defensa, sin campeo ni bugs.</div>
-      </section>
-      <section id="s-ems" class="rule-section">
-        <h2>NORMATIVA EMS CORRUPTO</h2>
-        <div class="raw-rules">Solo con autorización escrita del Staff y reporte semanal.</div>
-      </section>
-      <section id="s-policia" class="rule-section">
-        <h2>NORMATIVA POLICIAL</h2>
-        <div class="raw-rules">Cero tolerancia a la corrupción, apodo RANGO | APELLIDO y PKT policial al salir.</div>
-      </section>
-      <section id="s-sanciones" class="rule-section">
-        <h2>NORMATIVA DE SANCIONES</h2>
-        <div class="raw-rules">Evaluación administrativa según gravedad, contexto y pruebas válidas.</div>
-      </section>
-    </main>
-  </div>
+        <h2>Normativas Delictivas – The City Creatives RP</h2>
+        <div class="raw-rules">1. NORMATIVA GENERAL
+- La normativa es establecida por la administración The City Creatives RP.
+- La administración puede modificar esta normativa sin previo aviso.
+- Todo jugador está obligado a leerla antes de ingresar al servidor.
+- El desconocimiento NO exime de sanción.
+- En situaciones no contempladas, el staff decidirá bajo criterio objetivo.
+- Se recomienda grabar todos los roles.
+- Si un admin presencia un rol, su palabra es prioritaria.
+- Si un admin participa en el rol, no podrá intervenir en la sanción.
+WL Delictiva obligatoria para pertenecer a organizaciones criminales.
+El incumplimiento sanciona tanto al criminal como al civil.
 
-  <div class="left-dock">
-    <a
-      class="discord-fab"
-      href="https://discord.gg/VgyXUKD65E"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Unirse al Discord de TheCityCreatives"
-      title="Discord Oficial"
-    >
-      <svg viewBox="0 0 128 128" aria-hidden="true">
-        <defs>
-          <linearGradient id="dc3dGrad" x1="16%" y1="10%" x2="86%" y2="92%">
-            <stop offset="0%" stop-color="#6c7bff" />
-            <stop offset="55%" stop-color="#4e5cf2" />
-            <stop offset="100%" stop-color="#3641c9" />
-          </linearGradient>
-        </defs>
-        <rect x="10" y="10" width="108" height="108" rx="28" fill="url(#dc3dGrad)" />
-        <path
-          fill="#ffffff"
-          d="M84.4 42.3c-4.2-1.9-8.7-3.3-13.4-4.1-.6 1.1-1.3 2.6-1.8 3.8-5.1-.8-10.1-.8-15.1 0-.5-1.2-1.2-2.7-1.8-3.8-4.7.8-9.2 2.2-13.4 4.1-8.5 12.7-10.8 25.1-9.6 37.3 5.6 4.1 11 6.6 16.3 8.3 1.3-1.8 2.5-3.7 3.5-5.7-1.9-.7-3.8-1.6-5.5-2.7.5-.3.9-.7 1.4-1 10.6 4.9 22.1 4.9 32.6 0 .5.4.9.7 1.4 1-1.8 1.1-3.6 2-5.5 2.7 1 2 2.2 3.9 3.5 5.7 5.3-1.6 10.7-4.2 16.3-8.3 1.4-14.2-2.4-26.5-9.6-37.3zM53.4 73.1c-3.2 0-5.8-2.9-5.8-6.5s2.6-6.5 5.8-6.5 5.9 2.9 5.8 6.5c0 3.6-2.6 6.5-5.8 6.5zm21.2 0c-3.2 0-5.8-2.9-5.8-6.5s2.6-6.5 5.8-6.5 5.9 2.9 5.8 6.5c0 3.6-2.6 6.5-5.8 6.5z"
-        />
-      </svg>
-    </a>
-    <div class="creator-badge">
-      <img
-        id="creator-img"
-        class="creator-thumb"
-        src="./1093f3a583735fb27a18d84860bd6d92.jpg"
-        alt="BY maf1a.gg"
-      />
-      <span class="creator-label">BY: maf1a.gg</span>
-    </div>
-  </div>
+2. TIPOS DE ORGANIZACIONES CRIMINALES
+MAFIA: Venta de armas, chalecos y lavado de dinero; apadrinar 1 sola ganga; misiones; evaluación de lealtad; desbloqueo de ítems. Máximo 15 miembros (15 en roles agresivos). Armas largas en ciudad. Si baja de 10 miembros: aviso y posible descenso.
+CARTELES: Producción, distribución y control de drogas. 11 miembros oficiales (11 en guerras). Solo apadrinan 1 ganga. Armas largas permitidas. Si baja de 8 miembros: aviso o descenso.
+GANGAS: Robos menores, estafas, drogas callejeras, atracos, tiendas y licorerías. 8 miembros oficiales. Colores representativos, control territorial, vestimenta de barrio. No negocios, sin alianzas entre gangas, sin chalecos visibles. Si baja de 5 miembros: puede ser desmantelada.
 
-  <script>
-    const FALLBACK_LOGO = 'https://media.discordapp.net/attachments/1582904890378817689/1583715543138173098/LOGO_GIRATORIO_GORRO.gif?ex=6b329a49&is=6b3148c9&hm=f68b59299c427c462634de7721a5b2f31a8686716f2467b0207fa11c7a002f4d';
-    const logoEl = document.getElementById('logo-img');
-    const creatorEl = document.getElementById('creator-img');
-    logoEl.onerror = () => { logoEl.style.display = 'none'; };
-    creatorEl.onerror = () => {
-      if (creatorEl.dataset.fallbackApplied) return;
-      creatorEl.dataset.fallbackApplied = '1';
-      creatorEl.src = FALLBACK_LOGO;
-    };
+3. ORGANIZACIONES ILEGALES (POSTULADAS)
+- Deben ser aprobadas por staff.
+- Ex policías, EMS o gobierno deben hacer PKT obligatorio.
+- Enfriamientos PKT: PKT Delictivo (10 días crimen / 7 días policía) | PKT Policial (7 días crimen / 10 días policía).
+- Máximo 3 PKT por temporada. Al superar el límite → 90 días como civil.
 
-    const searchInput = document.getElementById('search');
-    const sections = Array.from(document.querySelectorAll('.rule-section'));
-    searchInput.addEventListener('input', () => {
-      const q = searchInput.value.trim().toLowerCase();
-      for (const sec of sections) {
-        sec.classList.toggle('hidden', q !== '' && !sec.textContent.toLowerCase().includes(q));
-      }
-    });
+4. JEFATURA DE ORGANIZACIONES
+- Solo 1 jefe por organización. No puede ser derrocado. Puede ceder mando solo 2 veces máximo (tras ceder no puede volver a ser jefe). Debe informarse al staff.
 
-    const canvas = document.getElementById('snow-canvas');
-    const ctx = canvas.getContext('2d');
-    let flakes = [];
-    function resizeSnow() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    function createFlakes() {
-      flakes = Array.from({ length: 85 }, () => ({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-        r: 1.2 + Math.random() * 2.5, speedY: 0.6 + Math.random() * 1.3,
-        drift: (Math.random() - 0.5) * 0.6, alpha: 0.3 + Math.random() * 0.5
-      }));
-    }
-    function drawSnow() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (const f of flakes) {
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 240, 255, ${f.alpha})`; ctx.fill();
-        f.y += f.speedY; f.x += f.drift;
-        if (f.y > canvas.height + 8) { f.y = -8; f.x = Math.random() * canvas.width; }
-      }
-      requestAnimationFrame(drawSnow);
-    }
-    resizeSnow(); createFlakes(); drawSnow();
-    window.addEventListener('resize', () => { resizeSnow(); createFlakes(); });
-  </script>
-</body>
-</html>
+5. ROL AGRESIVO
+- Secuestros, tiroteos, amenazas, asesinatos. No ir al hospital y
