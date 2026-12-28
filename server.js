@@ -5,6 +5,7 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 10000;
 const ADMIN_PASS = process.env.ADMIN_PASS || 'TCC';
+const TCC_PASS = process.env.TCC_PASS || 'TCC';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DB_FILE = path.join(__dirname, 'postulaciones.json');
 const CFG_FILE = path.join(__dirname, 'config.json');
@@ -212,6 +213,20 @@ function authOwnerOnly(req, res, next) {
   next();
 }
 
+function authTccGate(req, res, next) {
+  const tccPass = String(req.headers['x-tcc-pass'] || '').trim();
+  if (tccPass && tccPass === TCC_PASS) {
+    req.tccActor = { username: 'ALTO RANGO (TCC)', isOwner: true, canClearLogs: true };
+    return next();
+  }
+  const actor = resolveActor(req);
+  if (actor && actor.isOwner) {
+    req.tccActor = actor;
+    return next();
+  }
+  return res.status(401).json({ error: 'Contraseña TCC incorrecta' });
+}
+
 function sendPage(res, name) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
   const p2 = path.join(__dirname, name);
@@ -230,6 +245,67 @@ app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
 app.get(`${BASE_PATH}/whitelist`, (req, res) => sendPage(res, 'whitelist.html'));
 app.get(`${BASE_PATH}/normativa`, (req, res) => sendPage(res, 'normativa.html'));
 app.get(`${BASE_PATH}/admin`, (req, res) => sendPage(res, 'admin.html'));
+app.get(`${BASE_PATH}/tcc`, (req, res) => sendPage(res, 'tcc.html'));
+
+app.post('/api/tcc/login', (req, res) => {
+  const pass = String(req.body?.password || '').trim();
+  if (pass !== TCC_PASS) {
+    return res.status(401).json({ error: 'Contraseña TCC incorrecta' });
+  }
+  res.json({ ok: true, username: 'ALTO RANGO (TCC)', isOwner: true, canClearLogs: true });
+});
+
+app.get('/api/tcc/admins', authTccGate, (req, res) => {
+  res.json(
+    readAdmins().map(a => ({
+      username: a.username,
+      canClearLogs: Boolean(a.canClearLogs),
+      createdAt: a.createdAt
+    }))
+  );
+});
+
+app.post('/api/tcc/admins', authTccGate, (req, res) => {
+  const username = String(req.body?.username || '').trim();
+  const password = String(req.body?.password || '').trim();
+  const canClearLogs = Boolean(req.body?.canClearLogs);
+  if (!username || !password) {
+    return res.status(400).json({ error: 'Completa usuario y contraseña.' });
+  }
+  const admins = readAdmins();
+  if (admins.some(a => a.username.toLowerCase() === username.toLowerCase())) {
+    return res.status(409).json({ error: 'Ese usuario ya existe.' });
+  }
+  admins.push({ username, password, canClearLogs, createdAt: nowRD() });
+  writeAdmins(admins);
+  pushLog(
+    req.tccActor.username,
+    'Creó cuenta admin (TCC)',
+    `${username} (logs:${canClearLogs ? 'SI' : 'NO'})`
+  );
+  res.status(201).json({ ok: true, username, canClearLogs });
+});
+
+app.patch('/api/tcc/admins/:username/permissions', authTccGate, (req, res) => {
+  const target = decodeURIComponent(req.params.username).toLowerCase();
+  const canClearLogs = Boolean(req.body?.canClearLogs);
+  const admins = readAdmins();
+  const acc = admins.find(a => a.username.toLowerCase() === target);
+  if (!acc) return res.status(404).json({ error: 'Cuenta no encontrada.' });
+
+  acc.canClearLogs = canClearLogs;
+  writeAdmins(admins);
+  pushLog(
+    req.tccActor.username,
+    canClearLogs ? 'Dio permiso borrar logs (TCC)' : 'Quitó permiso borrar logs (TCC)',
+    acc.username
+  );
+  res.json({ ok: true, username: acc.username, canClearLogs });
+});
+
+app.get('/api/tcc/logs', authTccGate, (req, res) => {
+  res.json(readLogs());
+});
 
 app.post('/api/auth/login', (req, res) => {
   const user = String(req.body?.username || '').trim();
