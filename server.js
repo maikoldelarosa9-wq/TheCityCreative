@@ -303,6 +303,7 @@ app.get(BASE_PATH, (req, res) => sendPage(res, 'index.html'));
 app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
 app.get(`${BASE_PATH}/whitelist`, (req, res) => sendPage(res, 'whitelist.html'));
 app.get(`${BASE_PATH}/normativa`, (req, res) => sendPage(res, 'normativa.html'));
+app.get(`${BASE_PATH}/equipo`, (req, res) => sendPage(res, 'equipo.html'));
 app.get(`${BASE_PATH}/admin`, (req, res) => sendPage(res, 'admin.html'));
 app.get(`${BASE_PATH}/tcc`, (req, res) => sendPage(res, 'tcc.html'));
 
