@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The City Creatives | Panel Admin</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd27b;--cyan:#28d8f7;--pink:#f72bb6;--ok:#22c55e;--bad:#ef4444;--pend:#eab308}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#173e36 0,#0b1920 32%,#0b0918 70%);color:#f6f5fa;font:16px system-ui,sans-serif;min-height:100vh}
+main{max-width:860px;margin:auto;padding:30px 16px 70px}
+.card{border:1px solid #ffffff20;border-radius:20px;background:#101724e8;box-shadow:0 14px 35px #0004;padding:24px;margin-bottom:18px}
+.hero{border-color:#ffd27b55;text-align:center}
+h1{font-size:clamp(24px,4vw,32px);margin:0 0 6px;color:var(--gold)}
+h2{margin:0 0 12px;font-size:18px}
+.muted{color:#b9bfd1;font-size:14px}
+input{width:100%;background:#0b101b;border:1px solid #ffffff2a;border-radius:9px;padding:13px;color:white;font:inherit;outline:none;margin-bottom:12px}
+input:focus{border-color:var(--cyan)}
+button{border:0;border-radius:9px;background:linear-gradient(100deg,#24cde9,#b83edc);color:white;padding:12px 18px;font-weight:700;cursor:pointer;font-size:14px}
+.btn-sec{background:#ffffff14;color:#fff;padding:8px 12px;font-size:13px}
+.btn-ok{background:rgba(34,197,94,.2);color:var(--ok);border:1px solid rgba(34,197,94,.4);padding:8px 12px;font-size:13px}
+.btn-bad{background:rgba(239,68,68,.2);color:var(--bad);border:1px solid rgba(239,68,68,.4);padding:8px 12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#0b101b;border:1px solid #ffffff1a;border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--gold)}
+.item{background:#0b101b;border:1px solid #ffffff1c;border-radius:16px;padding:18px;margin-bottom:14px}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.Pendiente{background:rgba(234,179,8,.18);color:var(--pend)}
+.Aceptada{background:rgba(34,197,94,.18);color:var(--ok)}
+.Rechazada{background:rgba(239,68,68,.18);color:var(--bad)}
+.ans{color:#d1d4e0;font-size:14px;line-height:1.55;white-space:pre-line;margin:10px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hidden{display:none}
+footer{text-align:center;color:#9699ad;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+  <div class="card hero">
+    <h1>PANEL ADMIN · THE CITY CREATIVES</h1>
+    <div class="muted">Gestión de postulaciones para Soporte MTA:SA</div>
+  </div>
+
+  <div class="card" id="loginCard">
+    <h2>Acceso Administrativo</h2>
+    <input type="password" id="passInput" placeholder="Contraseña (TCC)">
+    <button type="button" onclick="login()">Entrar</button>
+    <p id="err" style="color:var(--bad);margin-top:10px;"></p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="stats">
+      <div class="stat"><b id="sTotal">0</b><span class="muted">Total</span></div>
+      <div class="stat"><b id="sPend">0</b><span class="muted">Pendientes</span></div>
+      <div class="stat"><b id="sOk">0</b><span class="muted">Aceptadas</span></div>
+      <div class="stat"><b id="sBad">0</b><span class="muted">Rechazadas</span></div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <h2 style="margin:0;">Postulaciones recibidas</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sec" type="button" onclick="loadData()">Actualizar</button>
+          <button class="btn-sec" type="button" onclick="logout()">Salir</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </div>
+  </div>
+
+  <footer>THE CITY CREATIVES · STAFF SYSTEM</footer>
+</main>
+
+<script>
+let pass = localStorage.getItem('tcc_admin_pass') || '';
+if (pass) {
+  document.getElementById('passInput').value = pass;
+  login();
+}
+
+async function login() {
+  pass = document.getElementById('passInput').value.trim();
+  const res = await fetch('/api/postulaciones', { headers: { 'x-admin-pass': pass } });
+  if (!res.ok) {
+    document.getElementById('err').textContent = 'Contraseña incorrecta';
+    return;
+  }
+  localStorage.setItem('tcc_admin_pass', pass);
+  document.getElementById('loginCard').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  render(await res.json());
+}
+
+function logout() {
+  localStorage.removeItem('tcc_admin_pass');
+  location.reload();
+}
+
+async function loadData() {
+  const res = await fetch('/api/postulaciones', { headers: { 'x-admin-pass': pass } });
+  if (res.ok) render(await res.json());
+}
+
+async function setStatus(id, status) {
+  await fetch('/api/postulaciones/' + encodeURIComponent(id), {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'x-admin-pass': pass },
+    body: JSON.stringify({ status })
+  });
+  loadData();
+}
+
+async function removeItem(id) {
+  if (!confirm('¿Eliminar ' + id + '?')) return;
+  await fetch('/api/postulaciones/' + encodeURIComponent(id), {
+    method: 'DELETE',
+    headers: { 'x-admin-pass': pass }
+  });
+  loadData();
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function render(items) {
+  document.getElementById('sTotal').textContent = items.length;
+  document.getElementById('sPend').textContent = items.filter(x => x.status === 'Pendiente').length;
+  document.getElementById('sOk').textContent = items.filter(x => x.status === 'Aceptada').length;
+  document.getElementById('sBad').textContent = items.filter(x => x.status === 'Rechazada').length;
+
+  const list = document.getElementById('list');
+  if (!items.length) {
+    list.innerHTML = '<p class="muted">Todavía no han llegado postulaciones.</p>';
+    return;
+  }
+
+  list.innerHTML = items.map(a => `
+    <div class="item">
+      <div class="head">
+        <div><strong style="color:var(--gold)">${esc(a.id)}</strong> · ${esc(a.q1)} <span class="muted">(${esc(a.createdAt)})</span></div>
+        <span class="badge ${esc(a.status)}">${esc(a.status)}</span>
+      </div>
+      <div class="ans">
+<strong>1. Correo:</strong> ${esc(a.q1)}
+<strong>2. Edad:</strong> ${esc(a.q2)}  |  <strong>3. Horas/día:</strong> ${esc(a.q3)}  |  <strong>10. Tiempo en servidor:</strong> ${esc(a.q10)}  |  <strong>12. Dispuesto a estar activo:</strong> ${esc(a.q12)}
+<strong>4. Por qué quiere ser Staff:</strong> ${esc(a.q4)}
+<strong>5. Staff en otro servidor MTA:SA:</strong> ${esc(a.q5)}
+<strong>6. Experiencia como Staff:</strong> ${esc(a.q6)}
+<strong>7. Manejo de varios reportes:</strong> ${esc(a.q7)}
+<strong>8. Si desconoce una regla/respuesta:</strong> ${esc(a.q8 || 'Sin responder')}
+<strong>9. Por qué seleccionarlo:</strong> ${esc(a.q9)}
+<strong>11. Por qué aceptarlo a él:</strong> ${esc(a.q11 || 'Sin responder')}
+      </div>
+      <div class="actions">
+        <button class="btn-ok" type="button" onclick="setStatus('${a.id}','Aceptada')">Aceptar</button>
+        <button class="btn-bad" type="button" onclick="setStatus('${a.id}','Rechazada')">Rechazar</button>
+        <button class="btn-sec" type="button" onclick="setStatus('${a.id}','Pendiente')">Pendiente</button>
+        <button class="btn-sec" type="button" onclick="removeItem('${a.id}')">Eliminar</button>
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
