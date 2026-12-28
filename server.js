@@ -216,4 +216,96 @@ function pushLog(actor, action, targetId) {
   safeWriteJson(LOGS_FILE, logs.slice(0, 500));
 }
 
-function authPanel(req, res
+function authPanel(req, res, next) {
+  const data = verifyToken(getBearerToken(req));
+  if (!data || data.role !== 'mafia') {
+    return res.status(401).json({ error: 'Acceso denegado' });
+  }
+  req.panelActor = { username: PANEL_USER };
+  next();
+}
+
+if (fs.existsSync(PUBLIC_DIR)) {
+  app.use(
+    express.static(PUBLIC_DIR, {
+      index: false,
+      etag: false,
+      maxAge: 0,
+      setHeaders(res, filePath) {
+        if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        }
+      }
+    })
+  );
+}
+
+function sendPage(res, name) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const p2 = path.join(__dirname, name);
+  const p1 = path.join(PUBLIC_DIR, name);
+  if (fs.existsSync(p2)) return res.type('html').sendFile(p2);
+  if (fs.existsSync(p1)) return res.type('html').sendFile(p1);
+  res.status(404).send('Falta ' + name);
+}
+
+migrateLegacyData();
+
+app.get('/health', (req, res) => res.json({ ok: true, service: 'thecity' }));
+app.get('/', (req, res) => res.redirect(BASE_PATH));
+app.get(BASE_PATH, (req, res) => sendPage(res, 'index.html'));
+app.get(`${BASE_PATH}/postular`, (req, res) => sendPage(res, 'postular.html'));
+app.get(`${BASE_PATH}/whitelist`, (req, res) => sendPage(res, 'whitelist.html'));
+app.get(`${BASE_PATH}/normativa`, (req, res) => sendPage(res, 'normativa.html'));
+app.get(`${BASE_PATH}/equipo`, (req, res) => sendPage(res, 'equipo.html'));
+app.get(`${BASE_PATH}/admin`, (req, res) => res.redirect(`${BASE_PATH}/tcc`));
+app.get(`${BASE_PATH}/tcc`, (req, res) => sendPage(res, 'tcc.html'));
+
+function handleLogin(req, res) {
+  const user = String(req.body?.username || '').trim();
+  const pass = String(req.body?.password || '').trim();
+
+  if (
+    user.toLowerCase() !== PANEL_USER.toLowerCase() ||
+    !safeEqual(pass, PANEL_PASS)
+  ) {
+    return res.status(401).json({ error: 'Credenciales inválidas' });
+  }
+
+  const token = signToken({ role: 'mafia', exp: Date.now() + TOKEN_TTL_MS });
+  res.json({ ok: true, token, username: PANEL_USER });
+}
+
+app.post('/api/auth/login', checkRateLimit, handleLogin);
+app.post('/api/tcc/login', checkRateLimit, handleLogin);
+
+app.get('/api/logs', authPanel, (req, res) => res.json(readLogs()));
+app.get('/api/tcc/logs', authPanel, (req, res) => res.json(readLogs()));
+
+function clearLogsHandler(req, res) {
+  const prevCount = readLogs().length;
+  const fresh = [{
+    id: `${Date.now()}-clear`,
+    actor: req.panelActor.username,
+    action: `Limpió logs (${prevCount} previos)`,
+    targetId: 'logs.json',
+    createdAt: nowRD()
+  }];
+  safeWriteJson(LOGS_FILE, fresh);
+  res.json({ ok: true, cleared: prevCount });
+}
+
+app.delete('/api/logs', authPanel, clearLogsHandler);
+app.delete('/api/tcc/logs', authPanel, clearLogsHandler);
+
+app.get('/api/config', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const cfg = readConfig();
+  res.json({ staffOpen: cfg.staffOpen, whitelistOpen: false });
+});
+
+app.put('/api/config', authPanel, (req, res) => {
+  const current = readConfig();
+  const staffOpen = req.body?.staffOpen !== undefined ? Boolean(req.body.staffOpen) : current.staffOpen;
+  const updated = writeConfig({ staffOpen, whitelistOpen: false });
+  if (req.body?.staffOpen !== undefined && staffOpen !== current.staff
