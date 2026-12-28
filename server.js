@@ -55,9 +55,18 @@ app.post('/api/postulaciones', (req, res) => {
     id,
     status: 'Pendiente',
     createdAt: new Date().toLocaleString('es-DO'),
-    q1: b.q1, q2: b.q2, q3: b.q3 || '', q4: b.q4 || '',
-    q5: b.q5 || '', q6: b.q6 || '', q7: b.q7 || '', q8: b.q8 || '',
-    q9: b.q9 || '', q10: b.q10 || '', q11: b.q11 || '', q12: b.q12 || ''
+    q1: String(b.q1 || '').trim(),
+    q2: String(b.q2 || '').trim(),
+    q3: String(b.q3 || '').trim(),
+    q4: String(b.q4 || '').trim(),
+    q5: String(b.q5 || '').trim(),
+    q6: String(b.q6 || '').trim(),
+    q7: String(b.q7 || '').trim(),
+    q8: String(b.q8 || '').trim(),
+    q9: String(b.q9 || '').trim(),
+    q10: String(b.q10 || '').trim(),
+    q11: String(b.q11 || '').trim(),
+    q12: String(b.q12 || '').trim()
   });
   writeDB(db);
   res.json({ ok: true, id });
