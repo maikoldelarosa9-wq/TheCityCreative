@@ -38,9 +38,19 @@
     }
     .btn:hover, .btn.active { border-color: var(--border-strong); background: rgba(147, 51, 234, 0.3); }
     .btn-primary { background: linear-gradient(135deg, #9333ea, #c084fc); border-color: transparent; color: #fff; }
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.55);
+      background: rgba(127, 29, 29, 0.45);
+      color: #fecaca;
+    }
+    .btn-danger:hover { border-color: #f87171; background: rgba(153, 27, 27, 0.72); }
     .card {
       padding: 24px; border-radius: 18px; background: var(--card);
       border: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .card-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      margin-bottom: 14px;
     }
     .login-box { max-width: 440px; margin: 40px auto; }
     h1 { font-size: 26px; color: var(--purple-bright); margin-bottom: 6px; }
@@ -109,7 +119,7 @@
       <div class="grid-2">
         <article class="card">
           <h1>Crear cuenta (Rangos altos)</h1>
-          <p class="muted">Por ahora este panel está enfocado en crear cuentas administrativas y gestionar permisos.</p>
+          <p class="muted">Crea cuentas administrativas y gestiona permisos desde el panel TCC.</p>
           <form id="create-form">
             <label for="new-user">Usuario</label>
             <input id="new-user" type="text" placeholder="Ej: Comando" required />
@@ -135,8 +145,15 @@
       </div>
 
       <article class="card">
-        <h2>Auditoría TCC</h2>
-        <p class="muted">Últimas acciones registradas en el servidor.</p>
+        <div class="card-head">
+          <div>
+            <h2>Auditoría TCC</h2>
+            <p class="muted" style="margin-bottom:0;">Últimas acciones registradas en el servidor.</p>
+          </div>
+          <button id="clear-logs-btn" class="btn btn-danger" type="button">Limpiar todos los logs</button>
+        </div>
+        <div id="logs-msg" class="ok"></div>
+        <div id="logs-err" class="err"></div>
         <div id="logs-list"></div>
       </article>
     </section>
@@ -162,6 +179,9 @@
     const createErr = document.getElementById('create-err');
     const accountsList = document.getElementById('accounts-list');
     const logsList = document.getElementById('logs-list');
+    const clearLogsBtn = document.getElementById('clear-logs-btn');
+    const logsMsg = document.getElementById('logs-msg');
+    const logsErr = document.getElementById('logs-err');
 
     function headers() {
       return { 'Content-Type': 'application/json', 'x-tcc-pass': tccPass };
@@ -208,7 +228,7 @@
         : '<p class="muted">No hay cuentas creadas.</p>';
 
       logsList.innerHTML = logs.length
-        ? logs.slice(0, 30).map(l => `
+        ? logs.slice(0, 50).map(l => `
             <div class="log-item">
               <strong>${escapeHtml(l.actor)}</strong> · ${escapeHtml(l.action)} · <span class="muted">${escapeHtml(l.targetId || '')}</span>
               <div class="muted" style="margin:2px 0 0;">${escapeHtml(l.createdAt || '')}</div>
@@ -276,6 +296,24 @@
         headers: headers(),
         body: JSON.stringify({ canClearLogs })
       });
+      await loadData();
+    });
+
+    clearLogsBtn.addEventListener('click', async () => {
+      logsMsg.textContent = '';
+      logsErr.textContent = '';
+      if (!confirm('¿Seguro que quieres borrar todos los logs del servidor?')) return;
+
+      const res = await fetch('/api/tcc/logs', {
+        method: 'DELETE',
+        headers: headers()
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        logsErr.textContent = data.error || 'No se pudieron limpiar los logs.';
+        return;
+      }
+      logsMsg.textContent = `Se eliminaron ${data.cleared ?? 0} logs.`;
       await loadData();
     });
 
