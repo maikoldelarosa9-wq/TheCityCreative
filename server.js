@@ -27,24 +27,38 @@ function nowRD() {
   });
 }
 
-function readDB() {
-  if (!fs.existsSync(DB_FILE)) return [];
+function safeReadJsonArray(filePath, fallback = []) {
   try {
-    const d = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-    return Array.isArray(d) ? d : [];
+    if (!fs.existsSync(filePath)) return fallback;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    if (!raw || !raw.trim()) return fallback;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : fallback;
   } catch {
-    return [];
+    return fallback;
   }
 }
 
+function safeWriteJson(filePath, data) {
+  try {
+    fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  } catch (err) {
+    console.error('Error escribiendo ' + path.basename(filePath) + ':', err.message);
+  }
+}
+
+function readDB() {
+  return safeReadJsonArray(DB_FILE, []);
+}
+
 function writeDB(d) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(d, null, 2), 'utf8');
+  safeWriteJson(DB_FILE, d);
 }
 
 function readConfig() {
   const fallback = { staffOpen: true, nextNumber: 1 };
-  if (!fs.existsSync(CFG_FILE)) return fallback;
   try {
+    if (!fs.existsSync(CFG_FILE)) return fallback;
     const c = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8'));
     const nextNumber =
       Number.isInteger(c.nextNumber) && c.nextNumber >= 1 ? c.nextNumber : 1;
@@ -63,7 +77,7 @@ function writeConfig(c) {
         ? c.nextNumber
         : current.nextNumber
   };
-  fs.writeFileSync(CFG_FILE, JSON.stringify(merged, null, 2), 'utf8');
+  safeWriteJson(CFG_FILE, merged);
   return merged;
 }
 
@@ -77,25 +91,32 @@ function ensureDefaultAdmins() {
 
   if (!fs.existsSync(ADMINS_FILE)) {
     const initial = [blackyDefault];
-    fs.writeFileSync(ADMINS_FILE, JSON.stringify(initial, null, 2), 'utf8');
+    safeWriteJson(ADMINS_FILE, initial);
     return initial;
   }
 
-  try {
-    const existing = JSON.parse(fs.readFileSync(ADMINS_FILE, 'utf8'));
-    if (!Array.isArray(existing)) return [blackyDefault];
-
-    const hasBlacky = existing.some(
-      a => String(a.username || '').toLowerCase() === 'blacky'
-    );
-    if (!hasBlacky) {
-      existing.push(blackyDefault);
-      fs.writeFileSync(ADMINS_FILE, JSON.stringify(existing, null, 2), 'utf8');
-    }
-    return existing;
-  } catch {
+  const existing = safeReadJsonArray(ADMINS_FILE, null);
+  if (!Array.isArray(existing)) {
     return [blackyDefault];
   }
+
+  const normalized = existing
+    .filter(a => a && typeof a === 'object' && a.username)
+    .map(a => ({
+      username: String(a.username).trim(),
+      password: String(a.password ?? ''),
+      canClearLogs: Boolean(a.canClearLogs),
+      createdAt: a.createdAt || nowRD()
+    }));
+
+  const hasBlacky = normalized.some(
+    a => a.username.toLowerCase() === 'blacky'
+  );
+  if (!hasBlacky) {
+    normalized.push(blackyDefault);
+    safeWriteJson(ADMINS_FILE, normalized);
+  }
+  return normalized;
 }
 
 function readAdmins() {
@@ -103,17 +124,11 @@ function readAdmins() {
 }
 
 function writeAdmins(d) {
-  fs.writeFileSync(ADMINS_FILE, JSON.stringify(d, null, 2), 'utf8');
+  safeWriteJson(ADMINS_FILE, d);
 }
 
 function readLogs() {
-  if (!fs.existsSync(LOGS_FILE)) return [];
-  try {
-    const d = JSON.parse(fs.readFileSync(LOGS_FILE, 'utf8'));
-    return Array.isArray(d) ? d : [];
-  } catch {
-    return [];
-  }
+  return safeReadJsonArray(LOGS_FILE, []);
 }
 
 function pushLog(actor, action, targetId) {
@@ -125,7 +140,7 @@ function pushLog(actor, action, targetId) {
     targetId,
     createdAt: nowRD()
   });
-  fs.writeFileSync(LOGS_FILE, JSON.stringify(logs.slice(0, 500), null, 2), 'utf8');
+  safeWriteJson(LOGS_FILE, logs.slice(0, 500));
 }
 
 function resolveActor(req) {
@@ -260,4 +275,124 @@ app.get('/api/logs', authAdmin, (req, res) => {
   res.json(readLogs());
 });
 
-app
+app.delete('/api/logs', authAdmin, (req, res) => {
+  if (!req.adminActor.canClearLogs) {
+    return res.status(403).json({ error: 'Tu cuenta no tiene permiso para limpiar logs.' });
+  }
+  const prevCount = readLogs().length;
+  const fresh = [
+    {
+      id: `${Date.now()}-clear`,
+      actor: req.adminActor.username,
+      action: `Limpió logs (${prevCount} previos)`,
+      targetId: 'logs.json',
+      createdAt: nowRD()
+    }
+  ];
+  safeWriteJson(LOGS_FILE, fresh);
+  res.json({ ok: true, cleared: prevCount });
+});
+
+app.get('/api/config', (req, res) => {
+  const cfg = readConfig();
+  res.json({ staffOpen: cfg.staffOpen });
+});
+
+app.put('/api/config', authAdmin, (req, res) => {
+  const staffOpen = Boolean(req.body?.staffOpen);
+  const updated = writeConfig({ staffOpen });
+  pushLog(
+    req.adminActor.username,
+    staffOpen ? 'Abrió convocatoria' : 'Cerró convocatoria',
+    'config'
+  );
+  res.json({ ok: true, staffOpen: updated.staffOpen });
+});
+
+app.post('/api/postulaciones', (req, res) => {
+  const cfg = readConfig();
+  if (!cfg.staffOpen) {
+    return res.status(403).json({ error: 'Las postulaciones están cerradas.' });
+  }
+  const b = req.body || {};
+  if (!b.q1 || !b.q2) {
+    return res.status(400).json({ error: 'Completa correo y edad.' });
+  }
+
+  const db = readDB();
+  const maxExisting = db.reduce((max, item) => {
+    const match = String(item.id || '').match(/(\d+)$/);
+    const num = match ? parseInt(match[1], 10) : 0;
+    return num > max ? num : max;
+  }, 0);
+
+  const num = Math.max(cfg.nextNumber, maxExisting + 1);
+  const id = `POSTULACION ${num}`;
+  writeConfig({ nextNumber: num + 1 });
+
+  db.unshift({
+    id,
+    status: 'Pendiente',
+    createdAt: nowRD(),
+    q1: String(b.q1 || '').trim(),
+    q2: String(b.q2 || '').trim(),
+    q3: String(b.q3 || '').trim(),
+    q4: String(b.q4 || '').trim(),
+    q5: String(b.q5 || '').trim(),
+    q6: String(b.q6 || '').trim(),
+    q7: String(b.q7 || '').trim(),
+    q8: String(b.q8 || '').trim(),
+    q9: String(b.q9 || '').trim(),
+    q10: String(b.q10 || '').trim(),
+    q11: String(b.q11 || '').trim(),
+    q12: String(b.q12 || '').trim()
+  });
+
+  writeDB(db);
+  res.json({ ok: true, id });
+});
+
+app.get('/api/postulaciones', authAdmin, (req, res) => res.json(readDB()));
+
+app.patch('/api/postulaciones/:id', authAdmin, (req, res) => {
+  const nextStatus = String(req.body?.status || '').trim();
+  if (!ALLOWED_STATUS.has(nextStatus)) {
+    return res.status(400).json({ error: 'Estado no válido' });
+  }
+  const targetId = decodeURIComponent(req.params.id);
+  const db = readDB();
+  const item = db.find(x => x.id === targetId);
+  if (!item) return res.status(404).json({ error: 'No encontrada' });
+
+  item.status = nextStatus;
+  writeDB(db);
+  pushLog(req.adminActor.username, `Marcó ${nextStatus}`, item.id);
+  res.json({ ok: true, id: item.id, status: item.status });
+});
+
+app.delete('/api/postulaciones/:id', authAdmin, (req, res) => {
+  const targetId = decodeURIComponent(req.params.id);
+  const db = readDB();
+  const filtered = db.filter(x => x.id !== targetId);
+  if (filtered.length === db.length) {
+    return res.status(404).json({ error: 'No encontrada' });
+  }
+  writeDB(filtered);
+  pushLog(req.adminActor.username, 'Eliminó', targetId);
+  res.json({ ok: true });
+});
+
+process.on('uncaughtException', err => {
+  console.error('uncaughtException:', err);
+});
+process.on('unhandledRejection', err => {
+  console.error('unhandledRejection:', err);
+});
+
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log('thecity corriendo en puerto ' + PORT);
+});
+server.on('error', err => {
+  console.error('Error al iniciar servidor:', err);
+  process.exit(1);
+});
